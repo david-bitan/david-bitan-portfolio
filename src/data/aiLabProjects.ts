@@ -68,7 +68,7 @@ export const aiLabProjects: AILabProject[] = [
 		eyebrow: 'Fitness · 2026',
 		shortDesc:
 			'A members club: five interlinked pages, a booking gate, a live timetable, a shop with a persistent cart, a QR guest pass, and APEX Coach, its AI chatbot, designed state by state.',
-		intro: `APEX Athletic Club is a private gym I invented and built end-to-end. My brief was to go past the marketing page. One screen is easy to fake; five screens that hold together are much harder.
+		intro: `APEX Athletic Club is a private gym I invented and built end-to-end. My goal was to go past the marketing page. One screen is easy to fake; five screens that hold together are much harder.
 
 Most gyms go for soft wellness pastels, and APEX goes the other way: an ink canvas, one hot pink accent, one mint signal, Space Grotesk for display and JetBrains Mono for every number (times, prices, capacities). The timetable reads like a schedule board. The photos are stock from six unrelated shoots, so I gave them one shared treatment in the grid: grayscale and dimmed, with colour coming back on hover.
 

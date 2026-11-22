@@ -6,7 +6,7 @@ import ZoneFilters from '../../components/ZoneFilters.astro';
 import MasonryGallery from '../../components/MasonryGallery.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { imageSizes } from '../../data/imageSizes';
-import { GT_ROWS, GT_ENLARGED, GT_SIZES } from '../../data/gamingtechRows';
+import { GT_ROWS, GT_ENLARGED, GT_SIZES, GT_BANNERS_SR } from '../../data/gamingtechRows';
 import { allProjects } from '../../data/allProjects';
 import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset } from '../../lib/cloudinary';
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
@@ -51,8 +51,10 @@ const gtEnlarged = (url: string) => (gtNames ? GT_ENLARGED[fileName(url)] : unde
 const gtFileSize = (url: string): [number, number] | undefined => {
 	if (!gtNames) return undefined;
 	const e = GT_ENLARGED[fileName(url)];
-	return e ? [e.w, e.h] : GT_SIZES[fileName(url)];
+	return e ? [e.w, e.h] : GT_BANNERS_SR[fileName(url)] ?? GT_SIZES[fileName(url)]; // V13, S149: EDSR x2 banners
 };
+// V13, S149: banners improved with EDSR x2, for the viewer only (the page keeps its files).
+const gtSr = (url: string) => !!gtNames && fileName(url) in GT_BANNERS_SR;
 const gtRows = gtNames
 	? GT_ROWS.map((row) => {
 			const sum = row.reduce((a, i) => a + i.w / i.h, 0);
@@ -98,8 +100,7 @@ const projectJsonLd: Record<string, unknown> = {
 	keywords: project.tags.join(', '),
 	image: seoOgImage,
 	dateCreated: project.year,
-	...(project.client ? { publisher: { '@type': 'Organization', name: project.client } } : {}),
-	...(project.liveUrl ? { url: project.liveUrl } : {}),
+	// V13, S158: no "publisher" (former employer) and no "url" (company site) any more.
 };
 import ProjectTopVisual from '../../components/ProjectTopVisual.astro';
 import LiveSiteButton from '../../components/LiveSiteButton.astro';
@@ -336,6 +337,13 @@ const visual = topLayouts[project.slug];
 			function setLabel(el, text) { if (!el) return; clearTimeout(swapT.get(el)); el.textContent = text; el.style.opacity = ''; }
 			const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 			let topAnim = null;
+			// V13, S148: when the case study is closed before its opening has ended, the closing
+			// starts from where the opening is: the moves still running (top button growing,
+			// bottom button gliding) are taken over from their current state, never restarted
+			// from the fully open state (that caused the small jump).
+			let growAnim = null;
+			let btnAnim = null;
+			const curY = (el) => { const t = getComputedStyle(el).transform; return !t || t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42; };
 			// Étape 18, S114: the block that holds the two buttons and the text changes height
 			// smoothly, so what is under it (the filter bar "All Desktop Mobile | All Light
 			// Dark") moves without any jump. Before, the top button vanished at the end of the
@@ -366,6 +374,7 @@ const visual = topLayouts[project.slug];
 
 			function setExpanded(next) {
 				const m0 = parseFloat(getComputedStyle(btn).marginTop) || 0;
+				const y0 = btnAnim ? curY(btn) : 0; // V13, S148: where the bottom button glide is now
 				btn.setAttribute('aria-expanded', String(next));
 				body.setAttribute('aria-hidden', String(!next));
 				body.toggleAttribute('inert', !next);
@@ -404,15 +413,20 @@ const visual = topLayouts[project.slug];
 							],
 							{ duration: D_OPEN, easing: EASE },
 						);
-						grow.onfinish = grow.oncancel = () => { topBtn.style.display = ''; };
+						growAnim = grow; // V13, S148
+						grow.onfinish = grow.oncancel = () => { if (growAnim !== grow) return; growAnim = null; topBtn.style.display = ''; };
 					}
 				}
 				// Phones: the button’s top margin changes with its state; the new
 				// margin applies at once and the button glides there with a
 				// transform (no margin animation).
 				const dm = (parseFloat(getComputedStyle(btn).marginTop) || 0) - m0;
-				if (dm && !reduce.matches) {
-					btn.animate([{ transform: `translateY(${-dm}px)` }, { transform: 'none' }], { duration: next ? D_OPEN : D, easing: EASE });
+				if ((dm || y0) && !reduce.matches) {
+					// V13, S148: starts from the current glide offset (y0), not from 0.
+					btnAnim?.cancel();
+					const a = btn.animate([{ transform: `translateY(${y0 - dm}px)` }, { transform: 'none' }], { duration: next ? D_OPEN : D, easing: EASE });
+					btnAnim = a;
+					a.onfinish = () => { if (btnAnim === a) btnAnim = null; };
 				}
 			}
 
@@ -432,7 +446,9 @@ const visual = topLayouts[project.slug];
 				const h0 = wrap.getBoundingClientRect().height;
 				btn.style.opacity = '0';
 				btn.style.position = 'absolute';
-				slideWrap(h0, lead() + topBtn.offsetHeight, D, false);
+				// V13, S148: the closed height (one button), not the top button's height of the
+				// moment (it may still be growing if the opening has not ended).
+				slideWrap(h0, lead() + btn.offsetHeight, D, false);
 				const done = () => {
 					body.removeEventListener('transitionend', onEnd);
 					clearTimeout(timer);
@@ -466,11 +482,14 @@ const visual = topLayouts[project.slug];
 				if (!topBtn || topBtn.hidden) return;
 				if (reduce.matches) { topBtn.hidden = true; return; }
 				const cs = getComputedStyle(topBtn);
+				// V13, S148: if it is still growing, it folds from its current height, margins and opacity.
+				const from = { h: topBtn.offsetHeight + 'px', mt: cs.marginTop, mb: cs.marginBottom, o: growAnim ? cs.opacity : 1 };
+				const g = growAnim; growAnim = null; g?.cancel();
 				// Étape 18, S114: block-level while it folds (an inline button keeps a 24 px text line at height 0)
 				topBtn.style.display = 'flex';
 				const anim = topBtn.animate(
 					[
-						{ height: topBtn.offsetHeight + 'px', minHeight: '0px', marginTop: cs.marginTop, marginBottom: cs.marginBottom, opacity: 1, overflow: 'hidden' },
+						{ height: from.h, minHeight: '0px', marginTop: from.mt, marginBottom: from.mb, opacity: from.o, overflow: 'hidden' },
 						{ height: '0px', minHeight: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0, overflow: 'hidden' },
 					],
 					{ duration: D, easing: EASE },
@@ -635,7 +654,38 @@ const visual = topLayouts[project.slug];
 											class="w-full max-w-full img-skeleton"
 											data-desktop-item
 										>
-											<img
+											{/* V13 ajout 2, S165.6: GamingTech banners of GT_SIZES, on a Retina screen (density 2)
+											    from 1024 px: the EDSR x2 file of S149, also in the page. Same width shown as before
+											    (S67 reads naturalWidth): descriptor = 2560 (the Cloudinary candidate picked before)
+											    x EDSR width / original width, with the same sizes. Phones, tablets and other
+											    screens keep the light Cloudinary files (the <img> below). */}
+											{gtSr(url) && <picture style="display:contents">
+												<source
+													media="(min-width: 1024px) and (min-resolution: 2dppx) and (max-resolution: 2dppx)"
+													srcset={`/gamingtech/${fileName(url)}.webp ${Math.round((2560 * GT_BANNERS_SR[fileName(url)][0]) / GT_SIZES[fileName(url)][0])}w`}
+													sizes="(min-width: 1280px) 1200px, 100vw"
+												/>
+												<img
+												src={cld(url, FULL)}
+												srcset={fullSrcset(url, sizeOf(url, imageSizes)?.[0]) ?? landscapeSrcset(url)}
+												sizes="(min-width: 1280px) 1200px, 100vw"
+												alt={project.title}
+												loading="lazy"
+												fetchpriority={zoneIdx === 0 && imgIdx < 2 ? "high" : undefined}
+												class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
+												data-lb
+												data-lb-kind="desktop"
+												data-lb-src={`/gamingtech/${fileName(url)}.webp`}
+												data-lb-w={gtFileSize(url)?.[0]}
+												data-lb-h={gtFileSize(url)?.[1]}
+												data-lb-fit="real"
+												tabindex="0"
+												role="button"
+												aria-label={`${project.title}: open image full size`}
+												onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+												onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+											/></picture>}
+											{!gtSr(url) && <img
 												src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp` : cld(url, FULL)}
 												srcset={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp 1200w, /gamingtech/${fileName(url)}.webp ${gtEnlarged(url)!.w}w` : fullSrcset(url, sizeOf(url, imageSizes)?.[0]) ?? landscapeSrcset(url)}
 												sizes="(min-width: 1280px) 1200px, 100vw"
@@ -645,8 +695,8 @@ const visual = topLayouts[project.slug];
 												class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
 												data-lb
 												data-lb-kind="desktop"
-												data-lb-src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}.webp` : cld(url, FULL)}
-												data-lb-srcset={gtEnlarged(url) ? undefined : fullSrcset(url, sizeOf(url, imageSizes)?.[0])}
+												data-lb-src={gtEnlarged(url) || gtSr(url) ? `/gamingtech/${fileName(url)}.webp` : cld(url, FULL)}
+												data-lb-srcset={gtEnlarged(url) || gtSr(url) ? undefined : fullSrcset(url, sizeOf(url, imageSizes)?.[0])}
 												data-lb-w={gtFileSize(url)?.[0] ?? sizeOf(url, imageSizes)?.[0]}
 												data-lb-h={gtFileSize(url)?.[1]}
 												data-lb-fit={gtNames ? 'real' : undefined}
@@ -655,7 +705,7 @@ const visual = topLayouts[project.slug];
 												aria-label={`${project.title}: open image full size`}
 												onload="this.parentElement.classList.add('is-loaded')"
 												onerror="this.parentElement.classList.add('is-loaded')"
-											/>
+											/>}
 										</div>
 									))}
 								</div>
@@ -750,7 +800,8 @@ const visual = topLayouts[project.slug];
 			animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
 			min-height: 200px;
 		}
-		.img-skeleton > img {
+		/* V13 ajout 2, S165.6: "> picture > img" = the GamingTech banners wrapped in a <picture> */
+		.img-skeleton > img, .img-skeleton > picture > img {
 			opacity: 0;
 			transition: opacity 0.4s ease-out;
 			position: relative;
@@ -761,7 +812,7 @@ const visual = topLayouts[project.slug];
 			background: transparent;
 			min-height: 0;
 		}
-		.img-skeleton.is-loaded > img {
+		.img-skeleton.is-loaded > img, .img-skeleton.is-loaded > picture > img {
 			opacity: 1;
 		}
 		@keyframes img-skeleton-shimmer {
@@ -770,7 +821,7 @@ const visual = topLayouts[project.slug];
 		}
 		@media (prefers-reduced-motion: reduce) {
 			.img-skeleton { animation: none; }
-			.img-skeleton > img { transition: none; }
+			.img-skeleton > img, .img-skeleton > picture > img { transition: none; }
 		}
 
 		/* V11, S121 + S125 (replaces the edge-to-edge of étape 18): GamingTech, phones and
@@ -780,15 +831,15 @@ const visual = topLayouts[project.slug];
 		   One image per row. Desktop and the other pages unchanged. */
 		@media (max-width: 1023.98px) {
 			.gt-fill [data-desktop-item] { width: 100% !important; max-width: 100% !important; margin-inline: 0 !important; }
-			.gt-fill [data-desktop-item] > img { width: 100% !important; max-width: 100% !important; }
+			.gt-fill [data-desktop-item] > img, .gt-fill [data-desktop-item] > picture > img { width: 100% !important; max-width: 100% !important; }
 			section[data-zone-label="Gallery"] .gt-fill .narrow-masonry > [data-desktop-item] { flex: 1 1 100%; width: 100% !important; }
 		}
 		/* V11 ajout 1, S125.2: GamingTech only, phones AND desktop: every gallery image has
 		   squircle corners, the same 16 px as the phone screenshots of the other pages
 		   (.pg-card). No outline. The other pages keep their square desktop images. */
-		.gt-fill [data-desktop-item] > img { border-radius: var(--radius-box); }
+		.gt-fill [data-desktop-item] > img, .gt-fill [data-desktop-item] > picture > img { border-radius: var(--radius-box); }
 		@supports (corner-shape: superellipse(3)) {
-			.gt-fill [data-desktop-item] > img { corner-shape: superellipse(3); }
+			.gt-fill [data-desktop-item] > img, .gt-fill [data-desktop-item] > picture > img { corner-shape: superellipse(3); }
 		}
 		/* V12, S129: GamingTech only, every size: the grey loading placeholder that waits
 		   for an image has the same 16 px squircle corners as the image (S125.2). */
@@ -818,7 +869,7 @@ const visual = topLayouts[project.slug];
 			width: auto;
 			max-width: 100%;
 		}
-		[data-desktop-narrow-grid] > [data-desktop-item] > img {
+		[data-desktop-narrow-grid] > [data-desktop-item] > img, [data-desktop-narrow-grid] > [data-desktop-item] > picture > img {
 			width: auto;
 			max-width: 100%;
 			height: auto;

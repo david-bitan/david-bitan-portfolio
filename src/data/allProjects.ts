@@ -99,12 +99,12 @@ Design system extended from the Sonary Website foundation (already almost 7 year
 			},
 			{
 				heading: 'Key challenge',
-				body: `An initial visual direction, defined collectively upfront, didn’t pass top-level review, deemed too close to what competitors were shipping.
+				body: `The first visual direction was judged too close to what competitors were shipping.
 
-I then brought forward the alternative I had been proposing from the start; once validated, it required a full re-design: new palette, new iconography, addition of a dark mode (only one mode existed at first), applied across a project of 2,000+ frames. Delivered on time.`,
+I proposed an alternative; once validated, it required a full redesign: new palette, new iconography, addition of a dark mode (only one mode existed at first), applied across a project of 2,000+ frames. Delivered on time.`,
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `6 core surfaces (Software Stack, Calculators, User Settings, Login, Dashboard, AI Chat Bot). Design system with variants, auto-layout, nested and interactive components. The full project runs over 2,000 frames: the screens shown here are a representative sample.`,
 			},
 			{
@@ -261,7 +261,7 @@ The design system was built for the site starting in 2019 (color tokens, Inter t
 Addressed through a strict smart-component hierarchy and a library of editorial patterns (illustrated headers, quote blocks, category chips) that break up the dense sections.`,
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `Templates covering homepage, article hub, article, review, comparison, alternative/lineup, about and category pages: 1,400+ indexed pages generated through the CMS across 37 software categories.
 
 Notable components: homepage, 37-category mega menu, review card, comparison table, interactive lineup: all built as smart components reused across templates.
@@ -339,7 +339,7 @@ Five breakpoints designed systematically (Desktop 1920, Laptop 1280, Tablet land
 Addressed through a parametric design system in Figma: each smart component reads its color tokens from its parent frame via Figma variables. Result: a drag-and-drop into a pre-themed section re-skins all colored elements automatically (buttons, chips, cards, accents): a single asset serving all 40+ verticals, just by changing the parent container.`,
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `Parametric design system covering homepage, article, comparison, lineup, review, about and category pages, deployed across 40+ verticals. Five breakpoints designed systematically (Desktop 1920, Laptop 1280, Tablet landscape, Tablet portrait, Mobile 375). WordPress to Webflow migration on the latest redesign, with a handoff to the content team. Cross-functional work with PM, front-end and back-end developers, content writers, marketing and SEO.`,
 			},
 			{
@@ -403,7 +403,7 @@ Addressed through a parametric design system in Figma: each smart component read
 The solution: a system of abstract illustrations (colored geometric shapes, textured patterns) used as a visual thread across the entire site. More narrative explorations (illustrated characters) were carried out during the process: a few remain visible in the selection presented here.`,
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `Full marketing website: homepage, product showcases (Sonary Dashboard, Website, Top5, Playright), about, team, careers, legal. Design system built for this project (typography, palette derived from the existing brand, radius, illustration system, light and dark modes). Five breakpoints (Desktop 1920, Laptop 1280, Tablet landscape, Tablet portrait, Mobile 375). Cross-functional work with PM, front-end and back-end developers, content writers, marketing and SEO.`,
 			},
 			{
@@ -488,7 +488,7 @@ The solution: a system of abstract illustrations (colored geometric shapes, text
 Addressed through a master template with two strict breakpoints (Desktop 600, Mobile 375) and components that restructure vertically on mobile: each block designed to be added, removed, or duplicated without breaking the layout.`,
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `Master email template (header, hero, article sections, CTA, footer) ready to spin off into multiple variants (editorial newsletter, product campaign, alert, digest). Two breakpoints designed (Desktop 600, Mobile 375). Light and dark modes consistent with the rest of the Sonary ecosystem. Dev handoff.`,
 			},
 			{
@@ -544,12 +544,10 @@ Addressed through a master template with two strict breakpoints (Desktop 600, Mo
 			},
 			{
 				heading: 'Key challenge',
-				body: `Balancing UK regulatory constraints (UKGC framework, responsible gambling notices, transparency on bonuses and wagering) with a compelling design that had to convert on a saturated market of comparators. Adding trust blocks (18+, GamStop, responsible gambling) without crushing the visual hierarchy.
-
-The project also held a particular status in the Ryze roadmap: design often ran ahead of production, with engineering priorities allocated elsewhere. My contribution continued steadily over the years: some designs integrated quickly, others still pending.`,
+				body: `Balancing UK regulatory constraints (UKGC framework, responsible gambling notices, transparency on bonuses and wagering) with a compelling design that had to convert on a saturated market of comparators. Adding trust blocks (18+, GamStop, responsible gambling) without crushing the visual hierarchy.`, // V13, S155: the "particular status in the Ryze roadmap" paragraph removed
 			},
 			{
-				heading: 'Deliverables',
+				heading: 'What I shipped', // V13, S165.1
 				body: `Redesigned homepage and ranking pages, with hover animations coded in HTML/CSS and handed to the developers ready to integrate. Cross-functional work with PM, front-end and back-end developers, content writers, marketing and SEO.`,
 			},
 		],
@@ -655,7 +653,7 @@ The captures below gather a selection of 13 pieces of work from that period.`,
 		year: '2015 – 2017',
 		category: 'iGaming',
 		shortDesc: `Sole designer on GamingTech’s three brands (10Bet, Real Deal Bet, Bet Rally), each running a casino and a sports betting vertical, from 2015 to 2017.`,
-		pageIntro: "Sole designer on GamingTech’s three brands (10Bet, Real Deal Bet, Bet Rally), each running a casino and a sports betting vertical, from 2015 to 2017. I handled all six sites in parallel and owned the branding, specifications and design of the three brands. For mobile and web, I drew the sketches and wireframes, then the full UI: game lobbies, bonus systems, deposit funnels and responsive landing pages. I also produced a large volume of promotional banners and interactive calendars, with animations delivered as videos, Flash (SWF) files and animated HTML5 / CSS3 banners. I built each banner as a complete, unique composition in Photoshop, a long and careful piece of work.", // V12, S144: last sentence added; V12 ajout 3, S144.13: new wording
+		pageIntro: "Sole designer on GamingTech’s three brands (10Bet, Real Deal Bet, Bet Rally), each running a casino and a sports betting vertical, from 2015 to 2017. I handled all six sites in parallel and owned the branding, specifications and design of the three brands. For mobile and web, I drew the sketches and wireframes, then the full UI: game lobbies, bonus systems, deposit funnels and responsive landing pages. I also produced a large volume of promotional banners and interactive calendars, with animations delivered as videos, Flash (SWF) files and animated HTML5 / CSS3 banners. I built each banner as a complete, unique composition in Photoshop, a long and careful piece of work. Only some of the product screens I designed are shown here: the others were still confidential at the time.", // V12, S144: last sentence added; V12 ajout 3, S144.13: new wording; V13, S153: last sentence added
 		/* Étape 14, ajout 2 (B): repeated the text on the left (pageIntro),
 		   no longer shown on this page, kept here:
 		fullDesc: `Selection of work produced at GamingTech (SBTech Group) between 2015 and 2017. Sole designer on the three brands operated by the company: 10Bet, Real Deal Bet and Bet Rally. Each brand ran two operational verticals (a casino and a sports betting site) for a total of six sites evolving in parallel.

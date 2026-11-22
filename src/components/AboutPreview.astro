@@ -43,9 +43,8 @@ const groups = [
 			<div class="mt-8 border-l-2 border-accent pl-5">
 				<p class="font-semibold">Mentor at heart.</p>
 				<p class="mt-1.5 text-muted">
-					At every company I’ve worked for, I helped onboard the designers who joined the team,
-					with honest, encouraging design reviews, and shared tips and design-system practices
-					with them.
+					Wherever designers joined the team, I helped onboard them, with honest, encouraging
+					design reviews, and shared tips and design-system practices with them.
 				</p>
 			</div>
 			<a href="/about" class="btn-secondary mt-btn hidden min-h-11 items-center justify-center self-start whitespace-nowrap rounded-pill px-6 text-sm font-semibold lg:inline-flex">
@@ -60,7 +59,7 @@ const groups = [
 					groups.map((g) => (
 						<div class="py-5 first:pt-0 last:pb-0">
 							<h3 class="text-sm font-semibold uppercase tracking-widest text-muted">{g.title}</h3>
-							<ul class="mt-3 flex flex-col gap-2.5">
+							<ul class="mt-3 flex flex-col gap-4">{/* V13, S150: 16 px between two bullets (was 10) */}
 								{g.skills.map((skill) => (
 									<li class="flex items-start gap-3">
 										<span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />

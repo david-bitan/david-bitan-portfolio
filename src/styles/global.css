@@ -585,7 +585,7 @@ html.theme-switching::view-transition-new(root) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: 32px;
-  row-gap: 8px;
+  row-gap: 16px; /* V13, S150: 16 px between two bullets (was 8) */
 }
 @media (min-width: 768px) {
   .scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

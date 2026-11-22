@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ZoneFilters from '../components/ZoneFilters.astro';
 import Chevron from '../components/Chevron.astro';
+import ContactDrawing from '../components/ContactDrawing.astro';
 
 const email = 'advance26@gmail.com';
 const linkedinUrl = 'https://www.linkedin.com/in/david-bitan';
@@ -29,20 +30,25 @@ const defaultNote = hasFormspree
 	{/* V12, S131.3: no sticky back bar on Contact, at any size (the page is too short). */}
 	<ZoneFilters backHref="/" backLabel="Back to home" noBar />
 
-	<section class="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-10 min-[1248px]:px-0" data-reveal>
+	<section class="mx-auto max-w-[1200px] px-6 pt-4 sm:pt-10 min-[1248px]:px-0" data-reveal>{/* V13, S147.2: 16 px above "Back" on mobile (was 32) */}
 		{/* Étape 12, 6: a "← Back" link at the top of every inner page. */}
 		<a href="/" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back</a>
-		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">Contact</p>
+		<p class="mt-4 text-sm font-semibold uppercase tracking-widest text-muted sm:mt-8">Contact</p>{/* V13, S147.3: 16 px on mobile (was 32) */}
 		<h1 class="mt-4 max-w-2xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">Hiring a senior product designer?</h1>
 		{/* Étape 13, 16: smaller text, 3 lines on desktop; the form moves up. */}
-		<p class="mt-4 max-w-xl text-base text-muted">
+		{/* V13, S147.1: mobile 15 px / 22 px (was 16 / 24) */}
+		<p class="mt-4 max-w-xl text-[15px] leading-[22px] text-muted sm:text-base sm:leading-6">
 			I’m available now for senior and lead product design roles: based in Ashkelon, Israel,
 			hybrid or remote in the Tel Aviv area. Send me a note and I’ll reply within 24 hours.
 		</p>
 
 		{/* Étape 13, 17: e-mail, phone, LinkedIn and location are in the footer;
 		    the column beside the form is gone. */}
-		<div class="mt-title max-w-[816px]">
+		{/* V13, S146: from 640 px, the form takes 55 % of the content and the desk drawing
+		    45 %, 48 px apart; from 1440 px the drawing sits 650 px from the left of the
+		    content (ContactDrawing.astro, anchored on the "Send message" button). */}
+		<div class="mt-title max-w-[816px] sm:grid sm:max-w-none sm:grid-cols-[55fr_45fr] sm:gap-x-12 min-[1440px]:grid-cols-[650px_1fr] min-[1440px]:gap-x-0">
+			<div class="contact-col">
 			<form id="contact-form" class="flex flex-col gap-4" novalidate>
 				{/* Étape 16, S83: 16 px from a field to the next label (was 24); the button
 				    block keeps its 24 px (32 px from 640 px) via its own margin. */}
@@ -76,6 +82,7 @@ const defaultNote = hasFormspree
 					/>
 				</div>
 
+				{/* V13, S147.4: Message field 112 px high on mobile (was 169) */}
 				<div>
 					<label for="message" class="block text-sm font-semibold">Message</label>
 					<textarea
@@ -83,11 +90,12 @@ const defaultNote = hasFormspree
 						name="message"
 						rows="6"
 						required
-						class="radius-box mt-2 block w-full lg:max-w-xl resize-none rounded-box border border-ink/10 bg-card px-4 py-3 text-ink outline-none focus:border-accent"
+						class="radius-box mt-2 block w-full max-sm:h-[112px] lg:max-w-xl resize-none rounded-box border border-ink/10 bg-card px-4 py-3 text-ink outline-none focus:border-accent"
 					></textarea>
 				</div>
 
 				<div class="mt-2 flex flex-col items-stretch gap-4 sm:mt-4 lg:max-w-xl">{/* Étape 18 ajout (V10, David 18/11 14:10): button and note as wide as the fields */}
+					<div class="relative">
 					<button
 						id="submit-btn"
 						type="submit"
@@ -95,9 +103,12 @@ const defaultNote = hasFormspree
 					>
 						Send message
 					</button>
+					<ContactDrawing />
+					</div>
 					<p id="form-note" class="text-center text-sm text-muted" role="status" aria-live="polite">{defaultNote}</p>
 				</div>
 			</form>
+			</div>
 
 		</div>
 	</section>
@@ -194,3 +205,8 @@ const defaultNote = hasFormspree
 		}
 	});
 </script>
+
+<style>
+	/* V13, S146: the desk drawing measures its place and size from the width of the form column. */
+	.contact-col { container-type: inline-size; }
+</style>

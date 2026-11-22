@@ -101,11 +101,36 @@
 		function place() {
 			nav.hidden = items().length < 2;
 		}
-		function show(k: number) {
+		// V13, S152: Craft gallery only (thumbnails marked data-lb-inpage="column"), a swipe
+		// sideways: the current picture leaves to the side and the next one slides in from the
+		// other side, growing from 80 % to 100 % with a fade (opacity 0 -> 100 %), about 0.4 s.
+		// Other viewers (Work, AI Lab, GamingTech): unchanged. Instant with "reduce motion".
+		const SLIDE = 400;
+		const SLIDE_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+		let ghost: HTMLImageElement | null = null;
+		const dropGhost = () => { ghost?.remove(); ghost = null; };
+		function show(k: number, dir = 0) {
 			const list = items();
 			if (!list.length) return;
 			index = (k + list.length) % list.length;
 			const t = list[index];
+			// V13, S152: the picture on screen leaves to the side (a copy of it does, while the
+			// viewer loads the next one).
+			const slide = dir !== 0 && t.dataset.lbInpage === 'column' && !reduce.matches;
+			dropGhost();
+			if (slide && img.getAttribute('src') && img.style.visibility !== 'hidden') {
+				const r = img.getBoundingClientRect();
+				const g = img.cloneNode() as HTMLImageElement;
+				g.removeAttribute('srcset');
+				g.src = img.currentSrc || img.src;
+				g.setAttribute('aria-hidden', 'true');
+				g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;max-width:none;pointer-events:none;`;
+				dlg!.insertBefore(g, closeBtn);
+				ghost = g;
+				const out = dir > 0 ? -r.right : window.innerWidth - r.left;
+				const a = g.animate([{ transform: 'none' }, { transform: `translateX(${out}px)` }], { duration: SLIDE, easing: SLIDE_EASE, fill: 'forwards' });
+				a.onfinish = () => { if (ghost === g) dropGhost(); };
+			}
 			opener = t;
 			// V12, S142: a Craft thumbnail opens the viewer at the size the piece had in the
 			// page before (the width of the column), not at the thumbnail's small width.
@@ -127,9 +152,51 @@
 			const reveal = () => {
 				if (mine !== shown) return;
 				img.style.visibility = '';
-				if (!reduce.matches) img.animate([{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+				if (slide) {
+					// V13, S152: in from the other side, 80 % -> 100 %, opacity 0 -> 100 %
+					const r = img.getBoundingClientRect();
+					const from = dir > 0 ? window.innerWidth - r.left : -r.right;
+					img.animate(
+						[
+							{ opacity: 0, transform: `translateX(${from}px) scale(0.8)`, transformOrigin: '50% 50%' },
+							{ opacity: 1, transform: 'none', transformOrigin: '50% 50%' },
+						],
+						{ duration: SLIDE, easing: SLIDE_EASE },
+					);
+				} else if (!reduce.matches) img.animate([{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
 			};
 			img.decode().then(reveal, reveal);
+			preloadAround(list); // V13 ajout 2, S165.5
+		}
+		// V13 ajout 2, S165.5: Craft gallery only (data-lb-inpage="column"): while a picture is
+		// shown, the one before and the one after are loaded in advance (only these 2, never the
+		// whole gallery), with the size the viewer will ask for, so a change never shows a gap.
+		const ahead: HTMLImageElement[] = [];
+		function widthFor(t: HTMLElement) {
+			// the same width as size() before the file is known (not for GamingTech real size)
+			if (window.innerWidth < 640) return window.innerWidth;
+			const nat = +(t.dataset.lbW || 0) || +(t.dataset.lbOrig || 0) || Infinity;
+			const dpr = window.devicePixelRatio || 1;
+			const want = Math.max(inPage * 1.25, (t.dataset.lbKind || 'desktop') === 'mobile' ? 390 : 0);
+			let w = Math.min(want, document.documentElement.clientWidth - 48);
+			if (nat < w * dpr) w = nat / dpr;
+			return w;
+		}
+		function preloadAround(list: HTMLImageElement[]) {
+			ahead.length = 0;
+			const t = list[index];
+			if (!t || t.dataset.lbInpage !== 'column' || list.length < 2) return;
+			for (const k of new Set([(index - 1 + list.length) % list.length, (index + 1) % list.length])) {
+				if (k === index) continue;
+				const n = list[k];
+				const pre = new Image();
+				pre.decoding = 'async';
+				pre.sizes = Math.ceil(widthFor(n)) + 'px';
+				if (n.dataset.lbSrcset) pre.srcset = n.dataset.lbSrcset;
+				pre.src = n.dataset.lbSrc || n.currentSrc || n.src;
+				pre.decode().catch(() => {}); // decoded ahead too, so it shows at once
+				ahead.push(pre);
+			}
 		}
 		let shown = 0;
 		let returnTo: HTMLElement | null = null;
@@ -156,6 +223,8 @@
 		dlg.addEventListener('close', () => {
 			// empty the viewer, so the next opening never starts on this picture
 			shown++;
+			dropGhost(); // V13, S152
+			ahead.length = 0; // V13 ajout 2, S165.5
 			resetZoom();
 			img.style.visibility = 'hidden';
 			img.removeAttribute('srcset');
@@ -170,8 +239,10 @@
 			dlg.close();
 		});
 		dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
-		dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
-		dlg.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
+		// V13 ajout 2, S165.4: the arrows and the keyboard pass their direction too, so the Craft
+		// gallery slides like a swipe (S152); the other viewers ignore it (see `slide` in show()).
+		dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1, -1));
+		dlg.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1, 1));
 		// Étape 13, 24: on a phone, pinching zooms the IMAGE only (the browser’s
 		// own page zoom is off inside the viewer): the X, the counter, the
 		// arrows, the veil and the site behind never move or grow. Zoomed in,
@@ -252,11 +323,11 @@
 			if (e.touches.length === 0) pan = null;
 			if (gestured || e.touches.length) return; // a pinch or a zoomed move is not a swipe
 			const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-			if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && items().length > 1) show(index + (dx < 0 ? 1 : -1));
+			if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && items().length > 1) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); // V13, S152: the swipe's direction
 		}, { passive: true });
 		dlg.addEventListener('keydown', (e) => {
-			if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
-			if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+			if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1, -1); } // V13 ajout 2, S165.4
+			if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1, 1); }
 		});
 		document.addEventListener('click', (e) => {
 			const t = (e.target as HTMLElement).closest<HTMLImageElement>('[data-lb]');

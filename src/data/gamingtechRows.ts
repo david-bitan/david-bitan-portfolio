@@ -64,3 +64,13 @@ export const GT_SIZES: Record<string, [number, number]> = {
 	'casino-34': [1899, 327],
 	'casino-36': [1904, 432],
 };
+
+// V13, S149: the banners of the stack above (GT_SIZES, "Easter Gift" aside), improved in resolution
+// with EDSR x2 (from the file shown in the page, Cloudinary e_improve + e_sharpen, 2,000 px max),
+// in public/gamingtech/<name>.webp. Used by the viewer only (real size, S144.12), so on a Retina
+// screen they open as wide as "Easter Gift"; the page keeps its own files. Pixel size of each file.
+export const GT_BANNERS_SR: Record<string, [number, number]> = Object.fromEntries(
+	Object.entries(GT_SIZES)
+		.filter(([name]) => !(name in GT_ENLARGED))
+		.map(([name, [w, h]]) => [name, [w * 2, h * 2]]),
+);

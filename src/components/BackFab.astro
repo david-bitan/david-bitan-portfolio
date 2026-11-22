@@ -55,4 +55,55 @@ const { href, label, history = true } = Astro.props;
 		/* the orange button goes 16 px above this one: 24 + 40 + 16 = 80 px */
 		body:has(#back-fab) #back-to-top { bottom: 80px; }
 	}
+	/* V13, S151: on mobile (< 640 px) the round grows in and out (script below) instead
+	   of the opacity fades (200 ms, and the 320 ms .zf-leave fade with the phone menu). */
+	@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+		.back-fab { transition: none; }
+		.back-fab.bf-gone { opacity: 0; }
+	}
 </style>
+
+<script>
+	// V13, S151: mobile only (< 640 px). It appears when the page opens (and when the page
+	// comes back from the browser's history): opacity 0 -> 100 % and size 80 % -> 100 %, with a
+	// slight overshoot at the end, 0.4 s. It disappears (it leaves with the phone menu,
+	// .zf-leave, Nav.astro) with the same move backwards, without the overshoot. "Reduce
+	// motion": no animation. Tablet: unchanged. Drawing, place and colours unchanged.
+	const fab = document.getElementById('back-fab');
+	if (fab) {
+		const phone = window.matchMedia('(max-width: 639px)');
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let pop: Animation | null = null;
+		const popRound = (show: boolean) => {
+			const cs = getComputedStyle(fab);
+			const from = pop ? { opacity: cs.opacity, transform: cs.transform === 'none' ? 'scale(1)' : cs.transform } : show ? { opacity: '0', transform: 'scale(0.8)' } : { opacity: '1', transform: 'scale(1)' };
+			pop?.cancel();
+			pop = fab.animate(
+				[from, show ? { opacity: '1', transform: 'scale(1)' } : { opacity: '0', transform: 'scale(0.8)' }],
+				{ duration: 400, easing: show ? 'cubic-bezier(0.34, 1.56, 0.64, 1)' : 'cubic-bezier(0.32, 0, 0.67, 0)' },
+			);
+			const a = pop;
+			a.onfinish = () => {
+				if (pop !== a) return;
+				pop = null;
+				if (!show) fab.classList.add('bf-gone');
+			};
+		};
+		const animated = () => phone.matches && !still.matches;
+		if (animated()) popRound(true);
+		// The phone menu marks it .zf-leave (a 320 ms fade forced with !important, which no
+		// animation can override): on mobile the mark is taken off and the move replaces it.
+		let gone = false;
+		new MutationObserver(() => {
+			if (!fab.classList.contains('zf-leave') || !animated()) return;
+			fab.classList.remove('zf-leave');
+			if (!gone) { gone = true; popRound(false); }
+		}).observe(fab, { attributes: true, attributeFilter: ['class'] });
+		window.addEventListener('pageshow', () => {
+			if (!gone) return;
+			gone = false;
+			fab.classList.remove('bf-gone');
+			if (animated()) popRound(true);
+		});
+	}
+</script>

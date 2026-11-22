@@ -190,7 +190,7 @@ const method = [
 		<div class="mt-title gap-cards grid grid-cols-1 sm:grid-cols-2">
 			<div class="box-line rounded-lg bg-card p-card">
 				<p class="text-sm font-semibold uppercase tracking-widest text-accent-text">Claude did</p>
-				<ul class="mt-4 flex flex-col gap-3">
+				<ul class="mt-4 flex flex-col gap-4">{/* V13, S150: 16 px between two bullets (was 12) */}
 					{
 						claudeDid.map((line) => (
 							<li class="flex items-start gap-3 text-muted">
@@ -204,7 +204,7 @@ const method = [
 
 			<div class="box-line rounded-lg bg-card p-card">
 				<p class="text-sm font-semibold uppercase tracking-widest text-accent-text">I did</p>
-				<ul class="mt-4 flex flex-col gap-3">
+				<ul class="mt-4 flex flex-col gap-4">{/* V13, S150: 16 px between two bullets (was 12) */}
 					{
 						davidDid.map((line) => (
 							<li class="flex items-start gap-3 text-muted">

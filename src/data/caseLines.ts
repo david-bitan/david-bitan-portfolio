@@ -54,7 +54,7 @@ export const caseLines: Record<string, CaseLines> = {
 	'sonary-dashboard': {
 		role: "Senior Product Designer, end to end: the design system, the dark mode and the natural-language assistant.",
 		challenge: "Give Sonary a visual direction of its own, clearly apart from its competitors.",
-		did: "I championed the alternative I had proposed from the start, then redesigned everything: palette, icons and a new dark mode.",
+		did: "I proposed an alternative direction, then redesigned everything: palette, icons and a new dark mode.", // V13, S159
 		result: "Delivered on time, in light and dark, with an AI chat.",
 	},
 	'top5': {
@@ -103,7 +103,7 @@ export const caseLines: Record<string, CaseLines> = {
 		role: "UI/UX Designer, the only one on 10Bet, Real Deal Bet and Bet Rally, animations included.",
 		challenge: "Push three brands forward at once, each with its own casino and sports betting site.",
 		did: "I designed game lobbies, bonus offers and deposit flows, plus promotional banners in large numbers.",
-		result: "One person kept all six live sites moving: three casinos and three sports betting sites, on desktop and mobile.",
+		result: "As the only designer, I covered all six live sites: three casinos and three sports betting sites, on desktop and mobile.", // V13, S162
 	},
 	'tradologic': {
 		role: "Interactive Art Designer in a team of several designers.",

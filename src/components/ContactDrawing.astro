@@ -1,0 +1,42 @@
+---
+// V13, S146 (+ v13-ajout-2.md): the desk drawing beside the Contact form, tablet and
+// desktop only (640 px and up). The two files from CL2 (consignes-CL1\v13\), unchanged,
+// inlined so the light / dark swap is instant with the theme button (no layout shift).
+// Decorative: hidden from screen readers.
+// Placed inside a `relative` wrapper around the "Send message" button, so the floor line
+// (y 640 of the 560 x 660 viewBox) sits on the bottom edge of the button at any width:
+// top: 100% = bottom of the button; translateY(-640/660 of its own height).
+// Its column is the form column (container-type: inline-size on .contact-col):
+// below 1440 px the drawing starts 48 px after the form column (55 % / 45 % split),
+// from 1440 px it starts 650 px from the left of the content, 504 x 594 px (scale 0.9).
+import light from '../assets/contact/contact-dessin-clair.svg?raw';
+import dark from '../assets/contact/contact-dessin-sombre.svg?raw';
+---
+<div class="contact-drawing" aria-hidden="true">
+	<div class="cd-light" set:html={light} />
+	<div class="cd-dark" set:html={dark} />
+</div>
+
+<style>
+	.contact-drawing { display: none; }
+	@media (min-width: 640px) {
+		.contact-drawing {
+			display: block;
+			position: absolute;
+			top: 100%;
+			left: calc(100cqw + 48px);
+			width: calc(100cqw * 45 / 55);
+			aspect-ratio: 560 / 660;
+			transform: translateY(calc(-100% * 640 / 660));
+			pointer-events: none;
+		}
+	}
+	@media (min-width: 1440px) {
+		.contact-drawing { left: 650px; width: 504px; }
+	}
+	.contact-drawing :global(svg) { display: block; width: 100%; height: 100%; }
+	.cd-dark { display: none; }
+	:global(:root[data-theme='dark']) .cd-light { display: none; }
+	:global(:root[data-theme='dark']) .cd-dark { display: block; }
+	.cd-light, .cd-dark { width: 100%; height: 100%; }
+</style>

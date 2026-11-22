@@ -17,11 +17,11 @@ const track = [...employers, ...employers, ...employers];
 <section class="overflow-hidden" data-reveal>
 	{/* V12, S138: 16 px more between the title and the names (mb-4 16 px -> mb-8 32 px). */}
 	<p class="mb-8 text-center text-xs font-semibold uppercase tracking-widest text-muted">
-		Companies I have designed for
+		Companies I have worked at
 	</p>
 	{/* Focusable region so keyboard users can pause the strip too. Only the
 	    first copy is read out; the two loop copies are aria-hidden. */}
-	<div class="marquee-mask logos-mask" tabindex="0" role="region" aria-label="Companies I have designed for">
+	<div class="marquee-mask logos-mask" tabindex="0" role="region" aria-label="Companies I have worked at">
 		<div class="marquee-track">
 			{
 				track.map((name, i) => (
