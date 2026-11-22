@@ -6,10 +6,13 @@ import CraftFilters from '../components/CraftFilters.astro';
 import { craftItems } from '../data/craftItems';
 import { cld, FULL, landscapeSrcset, fullSrcset } from '../lib/cloudinary';
 import Lightbox from '../components/Lightbox.astro';
+import Chevron from '../components/Chevron.astro';
 
 // Distinct categories in first-appearance order — auto-updates when the data
 // source gets new categories (Drawings, Icons, etc.).
 const categories = Array.from(new Set(craftItems.map((i) => i.category)));
+// V12, S142: square thumbnails, the same crop as the home Craft strip (CraftSection.astro).
+const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q_auto,f_auto`);
 ---
 
 <Layout title="Personal work · David Bitan">
@@ -17,7 +20,7 @@ const categories = Array.from(new Set(craftItems.map((i) => i.category)));
 	<main id="main" tabindex="-1">
 
 	<article class="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-10 min-[1248px]:px-0" data-reveal>
-		<a href="/" data-top-back class="text-sm font-semibold text-accent-text"><span class="arr-back" aria-hidden="true">→</span>Back</a>
+		<a href="/" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back</a>
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">Craft</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
 			Personal work
@@ -32,32 +35,39 @@ const categories = Array.from(new Set(craftItems.map((i) => i.category)));
 	<CraftFilters categories={categories} />
 
 	<div class="mx-auto max-w-[1200px] px-6 min-[1248px]:px-0">
-		<div class="mt-sec space-y-16">
+		{/* V12, S142: the pieces as thumbnails: 4 per row on desktop and laptop (>= 1024 px),
+		    3 on tablets (640 to 1023 px), 2 on phones. A thumbnail opens the viewer (the
+		    same gallery as before) on that piece, full size. Built from craftItems, so a
+		    new piece adds a thumbnail with no other setting. */}
+		<div data-lb-column class="craft-grid mt-sec gap-cards grid grid-cols-2 min-[640px]:grid-cols-3 lg:grid-cols-4">
 			{
 				craftItems.map((item) => (
 					<figure
 						id={item.slug}
 						data-category={item.category}
-						class="craft-figure scroll-mt-48"
+						class="craft-figure min-w-0 scroll-mt-48"
 					>
 						<img
-							src={cld(item.image, FULL)}
-							srcset={landscapeSrcset(item.image)}
-							sizes="(min-width: 1280px) 1200px, 100vw"
+							src={sq(item.image, 600)}
+							srcset={`${sq(item.image, 300)} 300w, ${sq(item.image, 400)} 400w, ${sq(item.image, 600)} 600w, ${sq(item.image, 800)} 800w`}
+							sizes="(min-width: 1248px) 282px, (min-width: 1024px) 23vw, (min-width: 640px) 30vw, 46vw"
+							width="600"
+							height="600"
 							alt={item.title}
 							loading="lazy"
 							data-lb
+							data-lb-inpage="column"
 							tabindex="0"
 							role="button"
 							aria-label={`${item.title}: open full size`}
 							data-lb-kind="desktop"
 							data-lb-src={cld(item.image, FULL)}
 							data-lb-srcset={fullSrcset(item.image)}
-							class="craft-img mx-auto block h-auto w-full cursor-zoom-in rounded-md"
+							class="craft-thumb block aspect-square h-auto w-full cursor-zoom-in rounded-md bg-card object-cover"
 						/>
-						<figcaption class="mt-4 flex flex-wrap items-baseline gap-x-4">
-							<h2 class="text-lg font-bold tracking-tight text-ink">{item.title}</h2>
-							<span class="text-sm text-muted">
+						<figcaption class="craft-cap">
+							<h2 class="craft-title min-w-0 max-w-full break-words font-bold tracking-tight text-ink">{item.title}</h2>
+							<span class="craft-label text-sm text-muted">
 								{item.category}<span class="eb-gap"> </span>{item.year}
 							</span>
 						</figcaption>
@@ -69,6 +79,33 @@ const categories = Array.from(new Set(craftItems.map((i) => i.category)));
 
 	<div class="sec-gap"></div>
 	</main>
+
+	<style>
+		/* V12 ajout 1, S144.7: titles 14 px bold, line height 17 px, every size. The label
+		   (category + year, 14 px grey, unchanged) always on its own line under the title.
+		   On each row of thumbnails, every label sits at the same height, under the
+		   longest title of the row: each figure spans 3 rows of the grid (thumbnail,
+		   title, label) shared with its row (subgrid), so the title row is as tall as the
+		   longest title; a row whose titles all fit on one line keeps no extra space.
+		   Filtered-out figures (.hidden) stay hidden. */
+		.craft-title { font-size: 14px; line-height: 17px; }
+		.craft-cap { margin-top: 1rem; } /* thumbnail to title: 16 px, as before (mt-4) */
+		.craft-label { display: block; }
+		@supports (grid-template-rows: subgrid) {
+			.craft-figure:not(.hidden) {
+				display: grid;
+				grid-row: span 3;
+				grid-template-rows: subgrid;
+				row-gap: 0;
+			}
+			.craft-cap {
+				display: grid;
+				grid-row: span 2;
+				grid-template-rows: subgrid;
+				row-gap: 0;
+			}
+		}
+	</style>
 	<Lightbox />
 	<Footer />
 

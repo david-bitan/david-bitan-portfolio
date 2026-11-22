@@ -19,11 +19,11 @@
 	</button>
 	<div class="lb-nav" role="group" aria-label="Images">
 		<button class="lb-arrow lb-prev" type="button" aria-label="Previous image">
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 18l-6-6 6-6"></path></svg>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
 		</button>
 		<span class="lb-count" aria-live="polite"></span>
 		<button class="lb-arrow lb-next" type="button" aria-label="Next image">
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
 		</button>
 	</div>
 </dialog>
@@ -42,8 +42,46 @@
 
 		const count = dlg.querySelector<HTMLElement>('.lb-count')!;
 		let inPage = 0;
+		// V12 ajout 2, S144.12 (GamingTech only, images marked data-lb-fit="real"): the image opens at
+		// its real size, 1 file pixel per screen pixel (width of the largest file / screen density),
+		// never smaller than in the page and never stretched past its real size otherwise; if that
+		// is larger than the space available (width OR height), it shrinks in proportion to fit
+		// entirely; that rule comes first. Same rule on every screen size.
+		// V12 ajout 3, S144.14: phones (< 640 px): 0 px on the sides, the image takes the full width
+		// of the screen (tablet and desktop keep 24 px on each side).
+		// S144.15: the height available stops 8 px under the close button and 8 px above the
+		// "3 / 12" pill, so the image never touches either; it is centred in that space.
+		const stage = dlg.querySelector<HTMLElement>('.lb-stage')!;
+		const closeBtn = dlg.querySelector<HTMLElement>('.lb-close')!;
+		const GAP = 8;
+		function sizeReal(t: HTMLElement) {
+			place();
+			const dpr = window.devicePixelRatio || 1;
+			const fw = +(t.dataset.lbW || 0), fh = +(t.dataset.lbH || 0);
+			const real = fw / dpr;
+			let w = Math.max(inPage, real);
+			const vh = window.innerHeight;
+			const side = window.innerWidth < 640 ? 0 : 24;
+			const cr = closeBtn.getBoundingClientRect();
+			const nr = nav.getBoundingClientRect();
+			// before the dialog is open the buttons have no box yet: their CSS places (close
+			// 16 + 48 px from the top, pill 24 px from the bottom, 48 px high); the real boxes
+			// are used again once the image has loaded (size() runs on load and on resize)
+			const top = (cr.height ? cr.bottom : 64) + GAP;
+			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 72) + GAP;
+			stage.style.padding = `${top}px ${side}px ${bottom}px`;
+			const maxW = document.documentElement.clientWidth - 2 * side;
+			const maxH = vh - top - bottom;
+			if (w > maxW) w = maxW;
+			if (fw && fh && (w * fh) / fw > maxH) w = (maxH * fw) / fh;
+			w = Math.floor(w); // never 1 px over the space after rounding
+			img.sizes = w + 'px';
+			img.style.width = w + 'px';
+		}
 		function size() {
 			const t = opener;
+			if (t?.dataset.lbFit === 'real' && t.dataset.lbW) return sizeReal(t);
+			stage.style.padding = ''; // S144.15: other pages keep the viewer's own margins
 			// original width: known from the data, or learnt once from the first file loaded (see learn())
 			const nat = +(t?.dataset.lbW || 0) || +(t?.dataset.lbOrig || 0) || Infinity;
 			const vw = document.documentElement.clientWidth;
@@ -69,7 +107,9 @@
 			index = (k + list.length) % list.length;
 			const t = list[index];
 			opener = t;
-			inPage = t.getBoundingClientRect().width;
+			// V12, S142: a Craft thumbnail opens the viewer at the size the piece had in the
+			// page before (the width of the column), not at the thumbnail's small width.
+			inPage = t.dataset.lbInpage === 'column' ? (t.closest<HTMLElement>('[data-lb-column]')?.clientWidth || t.getBoundingClientRect().width) : t.getBoundingClientRect().width;
 			img.removeAttribute('style');
 			resetZoom();
 			// Étape 11, 3: the previous picture never shows; the new one appears,
@@ -78,7 +118,8 @@
 			const mine = ++shown;
 			img.dataset.kind = t.dataset.lbKind || 'desktop';
 			img.alt = t.alt;
-			if (t.dataset.lbSrcset) img.srcset = t.dataset.lbSrcset; else img.removeAttribute('srcset');
+			// S144.12: in real-size mode the viewer always loads the largest file (no srcset choice)
+			if (t.dataset.lbSrcset && t.dataset.lbFit !== 'real') img.srcset = t.dataset.lbSrcset; else img.removeAttribute('srcset');
 			img.src = t.dataset.lbSrc || t.currentSrc || t.src;
 			count.textContent = `${index + 1} / ${list.length}`;
 			scroll.scrollTop = 0;

@@ -1,0 +1,58 @@
+---
+// V12, S131: phones and tablets (< 1024 px) only. The sticky bar with the round
+// "←" pill is gone; instead a black round button, 8 px smaller than the orange
+// "back to top" button (40 px against 48 px), with a white arrow to the left
+// (the same arrow drawing as the orange button, turned), sits bottom right,
+// 16 px under the orange button. It shows as soon as the page opens; the
+// orange button still appears only when scrolling, above it (see the CSS:
+// the orange button moves up while this one is on the page).
+// A tap does the same as the round "←" pill of the same page: `history` true =
+// the .zf-back-link behaviour (Layout.astro: history.back() when the previous
+// page is on this site, otherwise the link); false = a plain link (Craft).
+// Desktop and laptop (>= 1024 px): not shown, the bar stays.
+interface Props { href: string; label: string; history?: boolean }
+const { href, label, history = true } = Astro.props;
+---
+<a
+	href={href}
+	aria-label={label}
+	id="back-fab"
+	class:list={['back-fab', { 'zf-back-link': history }]}
+>
+	<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M19 12H5M12 19l-7-7 7-7"></path>
+	</svg>
+</a>
+
+<style is:global>
+	.back-fab { display: none; }
+	@media (max-width: 1023px) {
+		.back-fab {
+			position: fixed;
+			z-index: 40;
+			bottom: 24px;
+			right: 28px; /* centred under the 48 px orange button (right 24 px) */
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 40px;
+			height: 40px;
+			border-radius: 9999px;
+			background: #0A0A0A;
+			color: #FFFFFF;
+			box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+			transition: opacity 200ms;
+		}
+		/* tap area of 44 px (site rule), the round itself stays 40 px */
+		.back-fab::before { content: ''; position: absolute; inset: -2px; border-radius: 9999px; }
+		@media (hover: hover) and (pointer: fine) {
+			.back-fab:hover { opacity: 0.9; }
+		}
+		/* V12 ajout 1, S144.1: dark mode, a white round #EEF0F4 with a black arrow, the
+		   colours of the active "All" filter in dark mode (ink #EEF0F4, text #0D101A).
+		   Light mode unchanged (black round, white arrow). Same arrow, size, place. */
+		:root[data-theme='dark'] .back-fab { background: #EEF0F4; color: #0D101A; }
+		/* the orange button goes 16 px above this one: 24 + 40 + 16 = 80 px */
+		body:has(#back-fab) #back-to-top { bottom: 80px; }
+	}
+</style>

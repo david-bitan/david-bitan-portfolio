@@ -6,6 +6,7 @@ import ZoneFilters from '../../components/ZoneFilters.astro';
 import MasonryGallery from '../../components/MasonryGallery.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { imageSizes } from '../../data/imageSizes';
+import { GT_ROWS, GT_ENLARGED, GT_SIZES } from '../../data/gamingtechRows';
 import { allProjects } from '../../data/allProjects';
 import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset } from '../../lib/cloudinary';
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
@@ -39,6 +40,40 @@ const isNarrow = (url: string) => {
 	const s = sizeOf(url, imageSizes);
 	return !!s && s[0] < 900;
 };
+// V12 ajout 1, S144.6: GamingTech, the images under the banners leave the stack and
+// the narrow grid; they are laid out in the rows of GT_ROWS (layout B), after the banners.
+const fileName = (url: string) => url.split('/').pop()!.replace(/\.\w+$/, '');
+const gtNames = project.slug === 'gamingtech' ? new Set(GT_ROWS.flat().map((i) => i.name)) : null;
+const inGtRows = (url: string) => !!gtNames && gtNames.has(fileName(url));
+// V12 ajout 2, S144.11 + S144.12: GamingTech stack images: the enlarged "Easter Gift", and the
+// size of the largest file for the viewer (real size, data-lb-fit="real").
+const gtEnlarged = (url: string) => (gtNames ? GT_ENLARGED[fileName(url)] : undefined);
+const gtFileSize = (url: string): [number, number] | undefined => {
+	if (!gtNames) return undefined;
+	const e = GT_ENLARGED[fileName(url)];
+	return e ? [e.w, e.h] : GT_SIZES[fileName(url)];
+};
+const gtRows = gtNames
+	? GT_ROWS.map((row) => {
+			const sum = row.reduce((a, i) => a + i.w / i.h, 0);
+			return row.map((i) => {
+				const url = project.gallery.find((u) => fileName(u) === i.name)!;
+				const frac = i.w / i.h / sum; // share of the row width (gaps aside): same height for all
+				const gaps = 40 * (row.length - 1);
+				const big = i.local ? `/gamingtech/${i.name}.webp` : cld(url, FULL);
+				const srcset = i.local ? `/gamingtech/${i.name}-1200.webp 1200w, ${big} ${i.w}w` : fullSrcset(url, i.w);
+				return {
+					...i,
+					url,
+					ar: i.w / i.h,
+					big,
+					src: i.local ? `/gamingtech/${i.name}-1200.webp` : cld(url, FULL),
+					srcset,
+					sizes: `(min-width: 1248px) ${Math.round((1200 - gaps) * frac)}px, (min-width: 1024px) calc((100vw - ${48 + gaps}px) * ${frac.toFixed(4)}), calc(100vw - 48px)`,
+				};
+			});
+		})
+	: [];
 
 // SEO — per-project meta. Description falls back to shortDesc; OG image is
 // the same landscape thumbnail crop used on the Selected Work grid so social
@@ -69,6 +104,7 @@ const projectJsonLd: Record<string, unknown> = {
 import ProjectTopVisual from '../../components/ProjectTopVisual.astro';
 import LiveSiteButton from '../../components/LiveSiteButton.astro';
 import { topLayouts } from '../../data/topVisuals';
+import Chevron from '../../components/Chevron.astro';
 const visual = topLayouts[project.slug];
 ---
 
@@ -82,7 +118,7 @@ const visual = topLayouts[project.slug];
 	<main id="main" tabindex="-1">
 
 	<article class="mx-auto max-w-[1200px] px-6 pt-4 sm:pt-5 min-[1248px]:px-0" data-reveal>
-		<a href="/#work" data-top-back class="text-sm font-semibold text-accent-text"><span class="arr-back" aria-hidden="true">→</span>Back to work</a>
+		<a href="/#work" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back to work</a>
 
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">{project.category}</p>
 		{/* Étape 14, ajout 1: the text on the left, the composition over the
@@ -139,17 +175,23 @@ const visual = topLayouts[project.slug];
 			   legacy fullDesc paragraph when sections are absent. */
 			project.sections ? (
 				<div class="mt-btn max-w-3xl">
+					{/* V12, S140: a small "Case study" title above the button (the same style as the
+					    other small uppercase section titles, e.g. "States designed"), 8 px above it. */}
+					<p class="mb-2 text-sm font-semibold uppercase tracking-widest text-muted">Case study</p>
 					{/* Étape 11, 6: once open, a "Show less" sits where "Read the full
 					    case study" was; the one under the text stays as it was. */}
+					{/* V12, S140: the buttons read "Read more" / "Read less" (the top one "Read less").
+					    The label keeps the width of "Read more" (an invisible copy under it), so the
+					    chevron, 7 px after it, never moves when the text changes. */}
 					<button
 						type="button"
 						id="case-study-toggle-top"
 						aria-controls="case-study-body"
 						aria-expanded="true"
 						hidden
-						class="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent-text sm:mb-8"
+						class="mb-6 inline-flex min-h-11 items-center gap-[7px] text-sm font-semibold text-accent-text sm:mb-8"
 					>
-						<span>Show less</span>
+						<span class="cs-lab"><span class="cs-lab-size" aria-hidden="true">Read more</span><span data-cs-label>Read less</span></span>
 						<svg
 							aria-hidden="true"
 							xmlns="http://www.w3.org/2000/svg"
@@ -159,7 +201,7 @@ const visual = topLayouts[project.slug];
 							stroke-width="2.4"
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							class="h-4 w-4"
+							class="cs-chev h-4 w-4"
 							style="transform: rotate(180deg)"
 						>
 							<path d="M6 9l6 6 6-6" />
@@ -195,9 +237,9 @@ const visual = topLayouts[project.slug];
 						id="case-study-toggle"
 						aria-controls="case-study-body"
 						aria-expanded="false"
-						class="mt-0 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent-text aria-expanded:mt-6 sm:aria-expanded:mt-8"
+						class="mt-0 inline-flex min-h-11 items-center gap-[7px] text-sm font-semibold text-accent-text aria-expanded:mt-6 sm:aria-expanded:mt-8"
 					>
-						<span data-toggle-label>Read the full case study</span>
+						<span class="cs-lab"><span class="cs-lab-size" aria-hidden="true">Read more</span><span data-toggle-label>Read more</span></span>
 						<svg
 							aria-hidden="true"
 							xmlns="http://www.w3.org/2000/svg"
@@ -207,7 +249,7 @@ const visual = topLayouts[project.slug];
 							stroke-width="2.4"
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							class="h-4 w-4 transition-transform"
+							class="cs-chev h-4 w-4"
 							data-toggle-chevron
 						>
 							<path d="M6 9l6 6 6-6" />
@@ -232,19 +274,29 @@ const visual = topLayouts[project.slug];
 			/* closing: a touch quicker than opening */
 			/* Étape 18, S114: slower and softer both ways (was 450 / 350 ms, ease-out):
 			   650 ms to close, 750 ms to open, ease-in-out (starts and ends gently). */
+			/* V12, S140 (replaces S114's 650 / 750 ms): opening and closing are the same,
+			   0.75 s on cubic-bezier(0.65, 0, 0.35, 1); the block goes to its real height
+			   (measured, steady speed) and its content fades in and out at the same time. */
 			transition:
-				max-height 650ms cubic-bezier(0.65, 0, 0.35, 1),
-				opacity 400ms ease-out;
+				max-height 750ms cubic-bezier(0.65, 0, 0.35, 1),
+				opacity 750ms cubic-bezier(0.65, 0, 0.35, 1);
 		}
 		.case-study-body[aria-hidden='false'] {
 			opacity: 1;
-			transition:
-				max-height 750ms cubic-bezier(0.65, 0, 0.35, 1),
-				opacity 450ms ease-out 150ms;
 		}
+		/* V12, S140: label with the reserved width of "Read more" (both lines in the
+		   same grid cell, the size copy invisible); the label fades out then in
+		   (0.18 s + 0.18 s, script); the chevron turns on itself for the whole 0.75 s. */
+		.cs-lab { display: inline-grid; justify-items: start; }
+		.cs-lab > * { grid-area: 1 / 1; }
+		.cs-lab-size { visibility: hidden; }
+		[data-cs-label], [data-toggle-label] { transition: opacity 180ms ease; }
+		.cs-chev { transition: transform 750ms cubic-bezier(0.65, 0, 0.35, 1); }
 		@media (prefers-reduced-motion: reduce) {
 			.case-study-body,
-			.case-study-body[aria-hidden='false'] {
+			.case-study-body[aria-hidden='false'],
+			[data-cs-label], [data-toggle-label],
+			.cs-chev {
 				transition: none;
 			}
 		}
@@ -267,8 +319,21 @@ const visual = topLayouts[project.slug];
 			const chevron = btn.querySelector('[data-toggle-chevron]');
 			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 			// Étape 18, S114: 750 ms to open, 650 ms to close, ease-in-out (was 450 / 350 ms).
+			// V12, S140: 750 ms both ways.
 			const D_OPEN = 750;
-			const D = 650; // closing
+			const D = 750; // closing
+			// V12, S140: a label fades out (0.18 s), changes, then fades back in (0.18 s);
+			// instant with "reduce motion". A new change cancels the one still waiting.
+			const swapT = new WeakMap();
+			function swapLabel(el, text) {
+				if (!el) return;
+				clearTimeout(swapT.get(el));
+				if (reduce.matches) { el.textContent = text; el.style.opacity = ''; return; }
+				if (el.textContent === text && el.style.opacity !== '0') return;
+				el.style.opacity = '0';
+				swapT.set(el, setTimeout(() => { el.textContent = text; el.style.opacity = ''; }, 180));
+			}
+			function setLabel(el, text) { if (!el) return; clearTimeout(swapT.get(el)); el.textContent = text; el.style.opacity = ''; }
 			const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 			let topAnim = null;
 			// Étape 18, S114: the block that holds the two buttons and the text changes height
@@ -276,6 +341,10 @@ const visual = topLayouts[project.slug];
 			// Dark") moves without any jump. Before, the top button vanished at the end of the
 			// close (and the bottom one changed its margin), so the bar jumped 24 to 76 px.
 			const wrap = btn.parentElement;
+			// V12, S140: the "Case study" title at the top of the block stays; its height is
+			// part of every height the block slides to.
+			const csTitle = wrap.firstElementChild;
+			const lead = () => (csTitle && csTitle.tagName === 'P') ? csTitle.offsetHeight + (parseFloat(getComputedStyle(csTitle).marginBottom) || 0) : 0;
 			let wrapAnim = null;
 			let topFull = 0; // full height of the top button with its margins, measured when it opens
 			const releaseWrap = () => { wrapAnim?.cancel(); wrapAnim = null; wrap.style.overflowY = ''; };
@@ -313,9 +382,7 @@ const visual = topLayouts[project.slug];
 					void body.offsetHeight;
 					body.style.maxHeight = '0px';
 				}
-				if (labelEl) {
-					labelEl.textContent = next ? 'Show less' : 'Read the full case study';
-				}
+				swapLabel(labelEl, next ? 'Read less' : 'Read more');
 				if (chevron) {
 					chevron.style.transform = next ? 'rotate(180deg)' : '';
 				}
@@ -357,15 +424,15 @@ const visual = topLayouts[project.slug];
 			function foldTop() {
 				if (!topBtn || topBtn.hidden) return;
 				if (reduce.matches) { topBtn.hidden = true; return; }
-				const lab = topBtn.querySelector('span');
+				const lab = topBtn.querySelector('[data-cs-label]');
 				const chev = topBtn.querySelector('svg');
-				if (lab) lab.textContent = 'Read the full case study';
+				swapLabel(lab, 'Read more');
 				if (chev) chev.style.transform = '';
 				// Étape 18, S114: the block shrinks smoothly to the height of one button.
 				const h0 = wrap.getBoundingClientRect().height;
 				btn.style.opacity = '0';
 				btn.style.position = 'absolute';
-				slideWrap(h0, topBtn.offsetHeight, D, false);
+				slideWrap(h0, lead() + topBtn.offsetHeight, D, false);
 				const done = () => {
 					body.removeEventListener('transitionend', onEnd);
 					clearTimeout(timer);
@@ -375,8 +442,8 @@ const visual = topLayouts[project.slug];
 					topBtn.hidden = true;
 					btn.style.position = '';
 					releaseWrap();
-					if (lab) lab.textContent = 'Show less';
-					if (chev) chev.style.transform = 'rotate(180deg)';
+					setLabel(lab, 'Read less');
+					if (chev) { chev.style.transition = 'none'; chev.style.transform = 'rotate(180deg)'; void chev.offsetWidth; chev.style.transition = ''; }
 					btn.style.opacity = '';
 					if (hadFocus) btn.focus({ preventScroll: true });
 				};
@@ -388,7 +455,7 @@ const visual = topLayouts[project.slug];
 					clearTimeout(timer);
 					btn.style.position = '';
 					releaseWrap();
-					if (lab) lab.textContent = 'Show less';
+					setLabel(lab, 'Read less');
 					if (chev) chev.style.transform = 'rotate(180deg)';
 					btn.style.opacity = '';
 				} };
@@ -437,14 +504,14 @@ const visual = topLayouts[project.slug];
 					openedAt = btn.getBoundingClientRect().top;
 					setExpanded(true);
 					// the block grows from its height to its full open height
-					slideWrap(h0, topFull + body.scrollHeight + btn.offsetHeight + (parseFloat(getComputedStyle(btn).marginTop) || 0), D_OPEN, true);
+					slideWrap(h0, lead() + topFull + body.scrollHeight + btn.offsetHeight + (parseFloat(getComputedStyle(btn).marginTop) || 0), D_OPEN, true);
 					return;
 				}
 				const keep = openedAt ?? window.innerHeight * 0.4;
 				const from = btn.getBoundingClientRect().top;
 				setExpanded(false);
 				// the block shrinks to the height of one button (released when the top one is gone)
-				slideWrap(h0, btn.offsetHeight, D, !topBtn || topBtn.hidden);
+				slideWrap(h0, lead() + btn.offsetHeight, D, !topBtn || topBtn.hidden);
 				foldTopAway();
 				if (reduce.matches) {
 					const top = btn.getBoundingClientRect().top + window.scrollY;
@@ -563,14 +630,14 @@ const visual = topLayouts[project.slug];
 							//     full-width in the stack.
 							<div class:list={['mt-title', { 'gt-fill': project.slug === 'gamingtech' }]} data-desktop-zone data-dark-zone={isDarkZone ? '1' : '0'}>
 								<div class="space-y-10" data-desktop-stack>
-									{zone.images.filter(({ url }) => !isNarrow(url)).map(({ url }, imgIdx) => (
+									{zone.images.filter(({ url }) => !isNarrow(url) && !inGtRows(url)).map(({ url }, imgIdx) => (
 										<div
 											class="w-full max-w-full img-skeleton"
 											data-desktop-item
 										>
 											<img
-												src={cld(url, FULL)}
-												srcset={fullSrcset(url, sizeOf(url, imageSizes)?.[0]) ?? landscapeSrcset(url)}
+												src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp` : cld(url, FULL)}
+												srcset={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp 1200w, /gamingtech/${fileName(url)}.webp ${gtEnlarged(url)!.w}w` : fullSrcset(url, sizeOf(url, imageSizes)?.[0]) ?? landscapeSrcset(url)}
 												sizes="(min-width: 1280px) 1200px, 100vw"
 												alt={project.title}
 												loading="lazy"
@@ -578,9 +645,11 @@ const visual = topLayouts[project.slug];
 												class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
 												data-lb
 												data-lb-kind="desktop"
-												data-lb-src={cld(url, FULL)}
-												data-lb-srcset={fullSrcset(url, sizeOf(url, imageSizes)?.[0])}
-												data-lb-w={sizeOf(url, imageSizes)?.[0]}
+												data-lb-src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}.webp` : cld(url, FULL)}
+												data-lb-srcset={gtEnlarged(url) ? undefined : fullSrcset(url, sizeOf(url, imageSizes)?.[0])}
+												data-lb-w={gtFileSize(url)?.[0] ?? sizeOf(url, imageSizes)?.[0]}
+												data-lb-h={gtFileSize(url)?.[1]}
+												data-lb-fit={gtNames ? 'real' : undefined}
 												tabindex="0"
 												role="button"
 												aria-label={`${project.title}: open image full size`}
@@ -613,6 +682,44 @@ const visual = topLayouts[project.slug];
 								{zone.images.some(({ url }) => isNarrow(url)) && (
 									<div class:list={{ 'mt-10': zone.images.some(({ url }) => !isNarrow(url)) }}>
 										<MasonryGallery urls={zone.images.filter(({ url }) => isNarrow(url)).map((i) => i.url)} alt={project.title} framed={!isDarkZone} layout="masonry" kind="desktop" />
+									</div>
+								)}
+								{/* V12 ajout 1, S144.6: GamingTech, layout B (src/data/gamingtechRows.ts):
+								    rows of images at the same height on desktop and laptop (>= 1024 px),
+								    one image per row, full width, below 1024 px. 40 px between images, as
+								    in the stack above. Corners, loading rectangle: the .gt-fill rules. */}
+								{zone.images.some(({ url }) => inGtRows(url)) && (
+									<div class="gt-rows mt-10">
+										{gtRows.map((row) => (
+											<div class="gt-row">
+												{row.map((it) => (
+													<div class="gt-item img-skeleton" data-desktop-item style={`--ar: ${it.ar.toFixed(5)}; aspect-ratio: ${it.w} / ${it.h};`}>
+														<img
+															src={it.src}
+															srcset={it.srcset}
+															sizes={it.sizes}
+															width={it.w}
+															height={it.h}
+															alt={project.title}
+															loading="lazy"
+															class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
+															data-lb
+															data-lb-kind="desktop"
+															data-lb-src={it.big}
+															data-lb-srcset={it.srcset}
+															data-lb-w={it.w}
+															data-lb-h={it.h}
+															data-lb-fit="real"
+															tabindex="0"
+															role="button"
+															aria-label={`${project.title}: open image full size`}
+															onload="this.parentElement.classList.add('is-loaded')"
+															onerror="this.parentElement.classList.add('is-loaded')"
+														/>
+													</div>
+												))}
+											</div>
+										))}
 									</div>
 								)}
 							</div>
@@ -682,6 +789,21 @@ const visual = topLayouts[project.slug];
 		.gt-fill [data-desktop-item] > img { border-radius: var(--radius-box); }
 		@supports (corner-shape: superellipse(3)) {
 			.gt-fill [data-desktop-item] > img { corner-shape: superellipse(3); }
+		}
+		/* V12, S129: GamingTech only, every size: the grey loading placeholder that waits
+		   for an image has the same 16 px squircle corners as the image (S125.2). */
+		.gt-fill [data-desktop-item].img-skeleton { border-radius: var(--radius-box); }
+		@supports (corner-shape: superellipse(3)) {
+			.gt-fill [data-desktop-item].img-skeleton { corner-shape: superellipse(3); }
+		}
+		/* V12 ajout 1, S144.6: GamingTech, layout B. Below 1024 px: one per row, full width
+		   (the .gt-fill rule above). From 1024 px: the images of a row share its width in
+		   proportion to their shape (flex-grow = width / height), so they have the same
+		   height; 40 px between images, across and down, as in the stack. */
+		.gt-rows, .gt-row { display: flex; flex-direction: column; gap: 40px; }
+		@media (min-width: 1024px) {
+			.gt-row { flex-direction: row; }
+			.gt-row > .gt-item { flex: calc(var(--ar) * 100) 1 0%; min-width: 0; } /* × 100: a sum of grows under 1 would leave space */
 		}
 		.narrow-masonry { columns: 1; column-gap: 32px; }
 		.narrow-masonry:empty { display: none; } /* étape 15, S46: no extra space when no narrow item */

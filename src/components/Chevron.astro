@@ -1,0 +1,31 @@
+---
+// V12, S137 (absolute rule 3): the site's chevron, the same drawing as the one of
+// "See the 5 other decisions" (AI Lab pages: 14 px, stroke 2, "m6 9 6 6 6-6"),
+// turned to the right or to the left. It replaces every small horizontal arrow of
+// the buttons and links. Colour = the text colour (currentColor). The parent is
+// an inline-flex row with items-center, so the chevron is centred in height on
+// the text. `gap`: the same visible distance between the text and the chevron's
+// stroke as in the reference (8 px gap + 3.5 px of empty box before the stroke of
+// the down chevron = 11.5 px; turned right or left the stroke starts 5.25 px into
+// the box, so 6 px of margin gives 11.25 px); false when the parent sets its own gap.
+interface Props { dir?: 'right' | 'left'; gap?: boolean; class?: string }
+const { dir = 'right', gap = true, class: cls } = Astro.props;
+---
+<svg
+	class:list={['chev', gap && (dir === 'left' ? 'chev-l' : 'chev-r'), cls]}
+	width="14"
+	height="14"
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+><path d={dir === 'left' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} /></svg>
+
+<style is:global>
+	.chev { display: inline-block; flex-shrink: 0; }
+	.chev-r { margin-left: 6px; }
+	.chev-l { margin-right: 6px; }
+</style>

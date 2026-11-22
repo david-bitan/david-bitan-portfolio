@@ -1,14 +1,17 @@
 ---
 import type { Zone } from '../lib/zones';
+import BackFab from './BackFab.astro';
 
 interface Props {
 	zones?: Zone[];
 	/** Where the sticky back link goes, and its label in the bare bar. */
 	backHref?: string;
 	backLabel?: string;
+	/** V12, S131.3: no sticky back bar at all, on every size (Contact). */
+	noBar?: boolean;
 }
 
-const { zones = [], backHref = '/#work', backLabel = 'Back to work' } = Astro.props;
+const { zones = [], backHref = '/#work', backLabel = 'Back to work', noBar = false } = Astro.props;
 
 // Two independent filter groups: a Device choice AND a Theme choice can be
 // combined (e.g. Desktop + Dark shows only the "Desktop · Dark" zone).
@@ -44,7 +47,11 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
     has gone under the header, and hides when the filter bar sticks (its own
     round pill then takes over at the same place). Placed before the filter
     bar so the Tab order follows the screen; drawn above it (z 31). */}
-{showBar && (
+{/* V12, S131: phones and tablets: the black round back button (BackFab) replaces
+    the round pill of the bars below (hidden under 1024 px, see the CSS). */}
+<BackFab href={backHref} label={backLabel} />
+
+{!noBar && showBar && (
 	<div data-zf-pre class="zf-bare z-[31] w-full border-y border-ink/10 bg-bg">
 		<div class="relative mx-auto max-w-[1200px]">
 			<div class="zone-filters-back absolute inset-y-0 left-0 z-20 flex items-center pl-6 min-[1248px]:pl-0">
@@ -66,7 +73,7 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
     on its left; only the filters scroll behind it (David, 15/11).
     Without filters ("bare"): a thin bar with "← Back to …" fades in, pinned
     under the header, once the page’s own top back link has scrolled away. */}
-<div
+{!noBar && (<div
 	id="zone-filters-bar"
 	data-zf
 	class:list={['z-30 w-full border-y border-ink/10 bg-bg', showBar ? 'sticky zf-sticky' : 'zf-bare']}
@@ -133,7 +140,7 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
 		)}
 		{!showBar && <div class="h-[60px]" aria-hidden="true" />}
 	</div>
-</div>
+</div>)}
 
 
 <script>
@@ -237,9 +244,13 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
 		ticking = true;
 		requestAnimationFrame(() => { update(); ticking = false; });
 	};
+	// V12, S131: under 1024 px, pages without filters keep room for the header only
+	// (CSS below); Contact (no bar, zf-nobar) keeps its old room.
+	document.documentElement.classList.add('has-zf');
+	if (!bar) document.documentElement.classList.add('zf-nobar');
+	else if (bar.classList.contains('zf-sticky')) document.documentElement.classList.add('zf-has-filters');
 	if (bar) {
 		// keyboard focus never lands hidden under the header + this bar (focus not obscured, 2.4.11)
-		document.documentElement.classList.add('has-zf');
 		measure();
 		update();
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -251,6 +262,12 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
 
 <style is:global>
 	html.has-zf { scroll-padding-top: calc(var(--header-h, 65px) + 72px); }
+	/* V12, S131: under 1024 px, pages without filters have no back bar any more: only
+	   the header to clear. Contact (no bar at all, zf-nobar) keeps the room it had, so
+	   the form still lands where it did (the block rises 16 px as it fades in). */
+	@media (max-width: 1023px) {
+		html.has-zf:not(.zf-has-filters):not(.zf-nobar) { scroll-padding-top: var(--header-h, 65px); }
+	}
 	/* Étape 9, I3: 1 px under the header (the header is drawn above it), so no
 	   gap ever shows between the two, at any width or zoom level. */
 	.zf-sticky,
@@ -339,6 +356,18 @@ const showBar = deviceOptions.length > 1 || themeOptions.length > 1;
 		content: '';
 		flex: 0 0 calc(var(--zf-shift, 57px) - 12px);
 		height: 1px;
+	}
+
+	/* V12, S131: phones and tablets (< 1024 px): no bar with the round "←" pill on
+	   any page. Pages without filters: the bare bar never shows. Pages with
+	   filters: the bare bar before the filters never shows, and the stuck filter
+	   bar shows only the filters (no pill, the filters do not slide). The black
+	   round button (BackFab.astro) takes over. Desktop and laptop unchanged. */
+	@media (max-width: 1023px) {
+		.zf-bare { display: none !important; }
+		.zf-sticky .zone-filters-back { display: none; }
+		.zf-sticky.is-stuck .zone-filters-scroll > * { transform: none; }
+		.zf-sticky.is-stuck .zone-filters-scroll::after { content: none; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {

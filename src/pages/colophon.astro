@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import SectionRule from '../components/SectionRule.astro';
 import ZoneFilters from '../components/ZoneFilters.astro';
+import Chevron from '../components/Chevron.astro';
 
 // Dedicated page for the "how this site was built" story. Linked from the
 // /about AI section + the footer micro-mention. Kept medium-length (2-3
@@ -95,7 +96,7 @@ const method = [
 	<ZoneFilters backHref="/about" backLabel="Back to About me" />
 
 	<article class="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-10 min-[1248px]:px-0" data-reveal>
-		<a href="/about" data-top-back class="text-sm font-semibold text-accent-text"><span class="arr-back" aria-hidden="true">→</span>Back</a>
+		<a href="/about" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back</a>
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">Colophon</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
 			How this site was built.

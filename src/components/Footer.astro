@@ -17,7 +17,6 @@
 //   for the keyboard focus ring.
 import { SITE_VERSION } from '../data/siteVersion';
 import Icon from './Icon.astro';
-import DownloadCV from './DownloadCV.astro';
 const { hideCta = false } = Astro.props;
 // on /contact itself the address leads to the form below
 const emailHref = Astro.url.pathname.replace(/\/$/, '') === '/contact' ? '#contact-form' : '/contact';
@@ -29,7 +28,7 @@ const phoneHref = 'tel:+972549248520';
 const pages = [
 	['Work', '/#work', 'briefcase'],
 	['AI Lab Work', '/#ai-lab', 'flask-conical'], // étape 13, 14
-	['Testimonials', '/#testimonials', 'quote'], // étape 13, 5: same target as the top menu
+	// V12 ajout 1, S144.5: "Testimonials" removed (it left the top menu in V12, S136).
 	['About me', '/about', 'user'],
 	['Craft', '/craft', 'palette'],
 	['Contact', '/contact', 'send'],
@@ -64,12 +63,13 @@ const pages = [
 				<ul class="mt-2 flex flex-1 flex-col items-start text-sm font-medium lg:flex-none">
 					<li>
 						<a href={emailHref} class="footer-link inline-flex min-h-11 items-center gap-2.5">
-							<Icon name="mail" class="footer-icon size-4 shrink-0" />{email}
+							{/* V12, S135: the same ↗ as after "LinkedIn", at the same distance. */}
+							<Icon name="mail" class="footer-icon size-4 shrink-0" /><span>{email}<span class="ext-arr" aria-hidden="true">↗</span></span>
 						</a>
 					</li>
 					<li>
 						<a href={phoneHref} class="footer-link inline-flex min-h-11 items-center gap-2.5">
-							<Icon name="phone" class="footer-icon size-4 shrink-0" />{phone}
+							<Icon name="phone" class="footer-icon size-4 shrink-0" /><span>{phone}<span class="ext-arr" aria-hidden="true">↗</span></span>
 						</a>
 					</li>
 					<li>
@@ -77,9 +77,9 @@ const pages = [
 							<Icon name="linkedin" class="footer-icon size-4 shrink-0" /><span>LinkedIn<span class="ext-arr" aria-hidden="true">↗</span></span><span class="sr-only"> (opens in a new tab)</span>
 						</a>
 					</li>
-					{/* Étape 17, S101: pushed to the bottom of the column, so the links sit as far from
-					    the new line above them as from the bottom line of the footer. */}
-					<li class="mt-auto self-stretch pt-2 lg:mt-1.5 lg:self-auto lg:pt-0"><DownloadCV tone="footer" /></li>
+					{/* V12, S134: the CV links (CV Pdf, CV Docx), their icons, the small line between
+					    them and the line above them are gone from the footer (the CVs stay on the
+					    home and About pages). The last line (above the bottom line) stays. */}
 				</ul>
 			</div>
 		</div>

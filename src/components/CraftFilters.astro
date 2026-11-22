@@ -6,11 +6,18 @@
 //   Icons, ...) automatically adds a new pill here — no code change needed.
 // - Filtering is client-side: toggles `.hidden` on `<figure data-category="...">`.
 
+import BackFab from './BackFab.astro';
+
 interface Props {
 	categories: string[];
 }
 const { categories } = Astro.props;
 ---
+
+{/* V12, S131: phones and tablets: the black round back button replaces the round
+    pill of this bar (hidden under 1024 px, see the CSS); a plain link to the home,
+    like the pill. */}
+<BackFab href="/" label="Back to home" history={false} />
 
 <div
 	id="craft-filters"
@@ -161,6 +168,12 @@ const { categories } = Astro.props;
 	}
 	#craft-filters.is-stuck .craft-filters-content > * {
 		transform: translateX(48px);
+	}
+	/* V12, S131: phones and tablets (< 1024 px): no round "←" pill in the stuck bar,
+	   only the filters (they do not slide). Desktop and laptop unchanged. */
+	@media (max-width: 1023px) {
+		#craft-filters .craft-filters-back { display: none; }
+		#craft-filters.is-stuck .craft-filters-content > * { transform: none; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.craft-filters-back,

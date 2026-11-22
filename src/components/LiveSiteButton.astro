@@ -4,18 +4,25 @@
 // new tab). Étape 17, ajout 1: the arrow is the V7 "→" of the small buttons (.arr .arr-x). `place`: 'text' = under the tags (desktop, or any width
 // when the page has no top composition); 'visual' = under the composition
 // (phones and tablets, below 1024 px).
+// V12, S130: below 1024 px (phones and tablets) the button takes the full width of
+// its block, text centred; the page margins stay. Desktop unchanged.
+// V12 ajout 1, S144.2: the button leaves the site, so the V12 chevron becomes the
+// small diagonal arrow ↗ of "LinkedIn" in the footer (same character, same .ext-arr
+// 2 px from the text, text colour, on the text line); it opens in a new tab.
+// V12 ajout 2, S144.9: in this button the ↗ sits 6 px from the text (.ext-arr-btn).
+// S144.4: 'text' is hidden below 1024 px (max-lg:, 1023 px included): at exactly
+// 1023 px the page showed both buttons; now only the 'visual' one, as from 640 to 1022 px.
 interface Props { href: string; place: 'text' | 'visual' | 'always' }
 const { href, place } = Astro.props;
-const show = place === 'text' ? 'max-[1023px]:hidden' : place === 'visual' ? 'min-[1024px]:hidden' : '';
+const show = place === 'text' ? 'max-lg:hidden' : place === 'visual' ? 'min-[1024px]:hidden' : '';
 ---
 <div class:list={['live-site-wrap mt-6', show]}>
 	<a
 		href={href}
 		target="_blank"
 		rel="noopener"
-		class="inline-flex items-center gap-2 rounded-pill bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg"
+		class="inline-flex items-center rounded-pill bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg max-lg:flex max-lg:w-full max-lg:justify-center"
 	>
-		Visit live site
-		<span class="arr arr-x" aria-hidden="true">→</span>
+		<span>Visit live site<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 	</a>
 </div>

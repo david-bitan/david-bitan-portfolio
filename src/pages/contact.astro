@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ZoneFilters from '../components/ZoneFilters.astro';
+import Chevron from '../components/Chevron.astro';
 
 const email = 'advance26@gmail.com';
 const linkedinUrl = 'https://www.linkedin.com/in/david-bitan';
@@ -25,11 +26,12 @@ const defaultNote = hasFormspree
 >
 	<Nav />
 	<main id="main" tabindex="-1">
-	<ZoneFilters backHref="/" backLabel="Back to home" />
+	{/* V12, S131.3: no sticky back bar on Contact, at any size (the page is too short). */}
+	<ZoneFilters backHref="/" backLabel="Back to home" noBar />
 
 	<section class="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-10 min-[1248px]:px-0" data-reveal>
 		{/* Étape 12, 6: a "← Back" link at the top of every inner page. */}
-		<a href="/" data-top-back class="text-sm font-semibold text-accent-text"><span class="arr-back" aria-hidden="true">→</span>Back</a>
+		<a href="/" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back</a>
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">Contact</p>
 		<h1 class="mt-4 max-w-2xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">Hiring a senior product designer?</h1>
 		{/* Étape 13, 16: smaller text, 3 lines on desktop; the form moves up. */}

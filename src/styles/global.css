@@ -620,6 +620,12 @@ html.theme-switching::view-transition-new(root) {
   display: inline-block;
   margin-left: 2px;
 }
+/* V12 ajout 2, S144.9: in BUTTONS (pill, filled or outlined) that leave the
+   site, 6 px between the last letter and the ↗ (the chevron's space in V12).
+   Text links keep 2 px. */
+.ext-arr.ext-arr-btn {
+  margin-left: 6px;
+}
 
 /* Étape 15, S54: About, recommendations in cascade (masonry): 3 columns
    from 1024 px, 2 on tablets, 1 on phones; 24 / 16 px between cards. */

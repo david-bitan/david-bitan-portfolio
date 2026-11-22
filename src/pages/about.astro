@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import ZoneFilters from '../components/ZoneFilters.astro';
 import RecByline from '../components/RecByline.astro';
 import SectionRule from '../components/SectionRule.astro';
+import Chevron from '../components/Chevron.astro';
 
 // Sourced from ../../CV_David_Bitan_2026_v3.docx and ../../portfolio-cms-v2.xlsx (Timeline sheet).
 const timeline = [
@@ -184,7 +185,7 @@ import DownloadCV from '../components/DownloadCV.astro';
 
 	<section class="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-10 min-[1248px]:px-0" data-reveal>
 		{/* Étape 12, 6: a "← Back" link at the top of every inner page. */}
-		<a href="/" data-top-back class="text-sm font-semibold text-accent-text"><span class="arr-back" aria-hidden="true">→</span>Back</a>
+		<a href="/" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back</a>
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">About me</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
 			Product design craft, now <span class="whitespace-nowrap">AI-native.</span>
@@ -220,10 +221,10 @@ import DownloadCV from '../components/DownloadCV.astro';
 			</p>
 			<a
 				href="/colophon"
-				class="-mb-3 mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent-text"
+				class="-mb-3 mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-text"
 			>
 				Read the full colophon
-				<span class="arr arr-x" aria-hidden="true">→</span>
+				<Chevron gap={false} />
 			</a>
 		</div>
 	</section>
@@ -290,9 +291,15 @@ import DownloadCV from '../components/DownloadCV.astro';
 			}
 		</div>
 		{/* Étape 13, 19: centred. */}
+		{/* V12, S133: the link becomes a button like the home page one ("Read the full
+		    recommendations": orange border, .btn-secondary), text "See them on LinkedIn";
+		    phones and tablets: full width of the block (margins kept); desktop: normal width.
+		    V12 ajout 1, S144.2: it leaves the site, so the chevron becomes the ↗ of "LinkedIn"
+		    in the footer (same character, .ext-arr, text colour); V12 ajout 2, S144.9: 6 px
+		    from the text in this button (.ext-arr-btn). */}
 		<div class="mt-btn flex justify-center">
-			<a href={LINKEDIN_RECOMMENDATIONS_URL} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text">
-				Read all recommendations on LinkedIn<span class="sr-only"> (opens in a new tab)</span><span class="ext-arr" aria-hidden="true">↗</span>
+			<a href={LINKEDIN_RECOMMENDATIONS_URL} target="_blank" rel="noopener" class="btn-secondary inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-pill px-6 text-sm font-semibold max-lg:w-full">
+				<span>See them on LinkedIn<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span><span class="sr-only"> (opens in a new tab)</span>
 			</a>
 		</div>
 	</section>
@@ -497,6 +504,9 @@ import DownloadCV from '../components/DownloadCV.astro';
 		function layout() {
 			reset();
 			setCols();
+			// V12, S132: one card per row (phones): every recommendation is shown whole,
+			// no "…", no "Read more" / "Read less". 2 or more per row: unchanged.
+			if (COLS === 1) return;
 			// 1. natural height of every card alone (text whole, no link): the shortest is H0
 			cards.forEach((c) => (c.style.alignSelf = 'start'));
 			const alone = cards.map((c) => c.offsetHeight);

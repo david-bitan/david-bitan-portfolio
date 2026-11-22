@@ -52,10 +52,14 @@ const metrics: Metric[] = [
 		stroke-dasharray: 1;
 		stroke-dashoffset: 1;
 	}
-	:global(.is-visible) .metric-icon path {
+	/* V12, S139 (replaces the start on the section's reveal, 700 ms + 150 / 260 ms):
+	   a figure's icon starts drawing once that figure is half visible on the screen
+	   (script below), 0.3 s later, and lasts 1.5 times longer: 1050 ms per stroke,
+	   each stroke 390 ms after the previous one (same curve). */
+	.metric.m-go .metric-icon path {
 		stroke-dashoffset: 0;
-		transition: stroke-dashoffset 700ms cubic-bezier(0.65, 0, 0.35, 1);
-		transition-delay: calc(150ms + var(--i) * 260ms);
+		transition: stroke-dashoffset 1050ms cubic-bezier(0.65, 0, 0.35, 1);
+		transition-delay: calc(300ms + var(--i) * 390ms);
 	}
 	/* Étape 13, 1: the 2nd small line, quieter. Phones (white / #1A2033
 	   card): light #6E7686 (4.6:1), dark #788193 (about 4:1, accepted by
@@ -71,9 +75,34 @@ const metrics: Metric[] = [
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.metric-icon path,
-		:global(.is-visible) .metric-icon path {
+		.metric.m-go .metric-icon path {
 			stroke-dashoffset: 0;
 			transition: none;
 		}
 	}
 </style>
+
+<script>
+	// V12, S139: each figure's icon is drawn once, when that figure is half visible on
+	// the screen. The block itself fades in a little later (data-reveal, Layout.astro):
+	// if it has not shown yet, the drawing waits for it, so it is never drawn unseen.
+	const figs = document.querySelectorAll<HTMLElement>('.metric');
+	const block = figs[0]?.closest<HTMLElement>('[data-reveal]');
+	const shown = () => !block || block.classList.contains('is-visible');
+	const half = new Set<Element>();
+	const go = () => { if (shown()) half.forEach((f) => f.classList.add('m-go')); };
+	if (!('IntersectionObserver' in window)) figs.forEach((f) => f.classList.add('m-go'));
+	else {
+		const io = new IntersectionObserver((entries) => {
+			entries.forEach((e) => {
+				if (e.intersectionRatio >= 0.5) { half.add(e.target); io.unobserve(e.target); }
+			});
+			go();
+		}, { threshold: 0.5 });
+		figs.forEach((f) => io.observe(f));
+		if (block && !shown()) {
+			const mo = new MutationObserver(() => { if (shown()) { mo.disconnect(); go(); } });
+			mo.observe(block, { attributes: true, attributeFilter: ['class'] });
+		}
+	}
+</script>

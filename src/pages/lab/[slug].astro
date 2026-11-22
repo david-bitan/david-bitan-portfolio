@@ -59,6 +59,7 @@ import { caseLines, nextOf, LAB_ORDER } from '../../data/caseLines';
 import CaseLines from '../../components/CaseLines.astro';
 import ProjectTopVisual from '../../components/ProjectTopVisual.astro';
 import { topLayouts } from '../../data/topVisuals';
+import Chevron from '../../components/Chevron.astro';
 const visual = topLayouts[project.slug];
 ---
 
@@ -73,8 +74,8 @@ const visual = topLayouts[project.slug];
 	<ZoneFilters backHref="/#ai-lab" backLabel="Back to AI Lab Work" />
 
 	<article class="mx-auto max-w-[1200px] px-6 pt-4 sm:pt-5 min-[1248px]:px-0" data-reveal>
-		<a href="/#ai-lab" data-top-back class="text-sm font-semibold text-accent-text"
-			><span class="arr-back" aria-hidden="true">→</span>Back to AI Lab Work</a
+		<a href="/#ai-lab" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"
+			><Chevron dir="left" />Back to AI Lab Work</a
 		>
 
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">
@@ -94,22 +95,10 @@ const visual = topLayouts[project.slug];
 				href={project.demoUrl}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-flex items-center gap-2 rounded-pill bg-accent px-7 py-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg"
+				class="inline-flex items-center rounded-pill bg-accent px-7 py-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg max-lg:w-full max-lg:justify-center"
 			>
-				View live demo
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="14"
-					height="14"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.4"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M7 17L17 7M8 7h9v9"></path>
-				</svg>
+				{/* V12 ajout 2, S144.8 + S144.9: the ↗ of "LinkedIn" in the footer (.ext-arr), 6 px from the text in buttons. */}
+				<span>View live demo<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 			</a>
 			<span class="text-xs uppercase tracking-widest text-muted"
 				>Self-initiated concept</span
@@ -176,16 +165,16 @@ const visual = topLayouts[project.slug];
 						href={project.aiFeature.tryUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn-secondary mt-6 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-pill px-4 sm:w-auto sm:px-7 py-3.5 text-sm font-semibold"
+						class="btn-secondary mt-6 inline-flex w-full items-center justify-center whitespace-nowrap rounded-pill px-4 sm:w-auto sm:px-7 py-3.5 text-sm font-semibold"
 					>
-						{project.aiFeature.tryLabel}
-						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+						{/* V12 ajout 2, S144.8 + S144.9: same ↗ as above. */}
+						<span>{project.aiFeature.tryLabel}<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 					</a>
 
 					<p class="mt-10 text-sm font-semibold uppercase tracking-widest text-muted">States designed</p>
 					{/* Bullets, not pills: long states overflowed their pill on phones
 					    (David, 15/11). Same orange dots as "Scope" on Work pages. */}
-					<ul class="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+					<ul class="lab-states mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
 						{project.aiFeature.states.map((s) => (
 							<li class="flex items-start gap-3 text-sm text-ink">
 								<span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -371,22 +360,10 @@ const visual = topLayouts[project.slug];
 			href={project.demoUrl}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="inline-flex items-center gap-2 rounded-pill border border-ink/15 px-7 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink/40"
+			class="inline-flex items-center rounded-pill border border-ink/15 px-7 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink/40"
 		>
-			Open the live demo
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="14"
-				height="14"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.4"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<path d="M7 17L17 7M8 7h9v9"></path>
-			</svg>
+			{/* V12 ajout 2, S144.8 + S144.9: same ↗ as above. */}
+			<span>Open the live demo<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 		</a>
 	</section>
 
@@ -492,6 +469,15 @@ const visual = topLayouts[project.slug];
 		line-height: 1.55;
 		margin-top: 0.5rem;
 	}
+	/* V12, S141: dark mode only (light unchanged): the bullet text goes from white
+	   100 % to the same white at 90 %, and 8 px more between two bullets
+	   (8 -> 16 px). Also the "States designed" bullets (same white text). */
+	/* V12 ajout 1, S144.3: the 8 px more between two bullets in light mode too (the page
+	   no longer moves when the theme changes); the 90 % white stays dark mode only. */
+	:global(:root[data-theme='dark']) .ds-list li { color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+	.ds-list li + li { margin-top: 1rem; }
+	.lab-states { row-gap: 1rem; }
+	:global(:root[data-theme='dark']) .lab-states > li { color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
 	.ds-list li::before {
 		content: '';
 		position: absolute;

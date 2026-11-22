@@ -12,6 +12,7 @@
 // Phones: "See craft →" under the strip, centred.
 import { craftItems } from '../data/craftItems';
 import { cld } from '../lib/cloudinary';
+import Chevron from './Chevron.astro';
 
 const items = craftItems;
 const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q_auto,f_auto`);
@@ -32,7 +33,7 @@ const track = [...items, ...items];
 				href="/craft"
 				class="btn-secondary hidden min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-pill px-6 text-sm font-semibold sm:inline-flex"
 			>
-				See craft&nbsp;<span class="arr arr-x" aria-hidden="true">→</span>
+				See craft<Chevron />
 			</a>
 		</div>
 
@@ -67,7 +68,7 @@ const track = [...items, ...items];
 
 		<div class="craft-btn flex justify-center sm:hidden">
 			<a href="/craft" class="btn-secondary inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-pill px-6 text-sm font-semibold">
-				See craft&nbsp;<span class="arr arr-x" aria-hidden="true">→</span>
+				See craft<Chevron />
 			</a>
 		</div>
 	</div>

@@ -10,9 +10,10 @@
 const links = [
 	{ href: '/#work', label: 'Work', spy: 'work' },
 	{ href: '/#ai-lab', label: 'AI Lab Work', spy: 'ai-lab' }, // étape 13, 14
-	{ href: '/#testimonials', label: 'Testimonials', spy: 'testimonials' },
+	// V12, S136.2: "Testimonials" is no longer in the menus.
 	{ href: '/#about', label: 'About', spy: 'about', mobileHref: '/about' }, // étape 16, S86: phone menu opens /about
-	{ href: '/#craft', label: 'Craft', spy: 'craft' },
+	// V12, S136.1: "Craft" opens the Craft page directly (top menu and phone menu).
+	{ href: '/craft', label: 'Craft', spy: 'craft' },
 ];
 // Étape 9, F1: Contact is a link like the others and opens the /contact page
 // (its form); its underline shows only on that page.
@@ -25,7 +26,6 @@ const current =
 	path === '/craft' ? 'craft' :
 	path.startsWith('/work/') ? 'work' :
 	path.startsWith('/lab/') ? 'ai-lab' : null;
-import DownloadCV from './DownloadCV.astro';
 ---
 
 <header id="site-header" class="sticky top-0 z-50 border-b border-ink/5 bg-bg">
@@ -96,11 +96,7 @@ import DownloadCV from './DownloadCV.astro';
 		))
 	}
 	<a href="/contact" class:list={['mobile-nav-link text-3xl font-semibold', { 'nav-link-active': onContact }]} aria-current={onContact ? 'page' : undefined}>Contact</a>
-	{/* Étape 13, 9: at the bottom, a light separator, then the common « Download CV » block. */}
-	<div class="mobile-nav-cv mobile-nav-link flex flex-col items-center gap-[18px]">
-		<span class="block h-px w-16 bg-ink/15" aria-hidden="true"></span>
-		<DownloadCV />
-	</div>
+	{/* V12, S136.3: no more « CV Pdf », « CV Docx » nor the small line above them in the menu. */}
 </div>
 
 <style>
@@ -243,7 +239,8 @@ import DownloadCV from './DownloadCV.astro';
 	// bar (inner pages) fades out together with the menu (same 320 ms, same
 	// curve, global.css .zf-leave), in one move, instead of showing again for
 	// a moment once the menu is gone.
-	const backBars = () => document.querySelectorAll<HTMLElement>('[data-zf], [data-zf-pre], #craft-filters');
+	// V12, S131: the black round back button (#back-fab) fades out with them too.
+	const backBars = () => document.querySelectorAll<HTMLElement>('[data-zf], [data-zf-pre], #craft-filters, #back-fab');
 	overlay?.querySelectorAll<HTMLAnchorElement>('a.mobile-nav-link').forEach((a) =>
 		a.addEventListener('click', (e) => {
 			if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab: the page stays
