@@ -1,1 +1,5 @@
 /sitemap.xml /sitemap-index.xml 301
+/lab/facet /lab/brenneko 301
+/demo/facet/* /demo/brenneko/:splat 301
+/lab/trattoria-fiori /lab/vitranzoni 301
+/demo/trattoria-fiori/* /demo/vitranzoni/:splat 301

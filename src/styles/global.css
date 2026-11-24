@@ -257,7 +257,7 @@ select:not(:disabled) {
   will-change: transform;
 }
 /* Étape 15, S58: zoom only with a real mouse; after a tap on a phone the
-   :hover state sticks and the thumbnail stayed zoomed (Facet, APEX). */
+   :hover state sticks and the thumbnail stayed zoomed (Brenneko, APEX). */
 @media (hover: hover) and (pointer: fine) {
   .group:hover .thumb-hover-zoom {
     transform: scale(1.06);

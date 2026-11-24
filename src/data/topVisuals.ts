@@ -49,7 +49,7 @@ export const topLayouts: Record<string, TopLayout> = {
 		],
 		blocTop: 416,
 	},
-	'facet': {
+	'brenneko': {
 		a: { card: 3, x: 800, y: 0 },
 		b: { card: 1, x: 908, y: 230 },
 		pill: { x: 989, y: 143, icon: "≡", color: "#2F5BEA", l1: "407 lines", l2: "Read in your browser" },
@@ -71,7 +71,7 @@ export const topLayouts: Record<string, TopLayout> = {
 		],
 		blocTop: 416,
 	},
-	'trattoria-fiori': {
+	'vitranzoni': {
 		a: { card: 2, x: 721, y: 112 },
 		b: { card: 3, x: 980, y: 0 },
 		pill: { x: 1004, y: 240, w: 196, icon: "☎︎", color: "#B08D4B", l1: "Within 2 hours", l2: "Each booking confirmed by phone" },
@@ -210,10 +210,10 @@ export const topVisuals: Record<string, TopCard[]> = {
 		{ src: "/top-visuals/branding-old/2.webp", w: 576, h: 274, title: "Business card", desc: "Name, contacts and QR code.", alt: "Wochat business card: blue corner with a QR code, name, title and contact details" },
 		{ src: "/top-visuals/branding-old/3.webp", w: 376, h: 294, title: "Color palette", desc: "Blue, charcoal and white.", alt: "Wochat brand book page: color palette swatches #0176D6, #46454B and #FFFFFF" },
 	],
-	'facet': [
-		{ src: "/top-visuals/facet/1.webp", w: 536, h: 196, title: "Ask a question", desc: "Answered from your own file.", alt: "Facet answer to “How much do I spend on groceries each month?”: average per month, this month so far and average purchase" },
-		{ src: "/top-visuals/facet/2.webp", w: 576, h: 288, title: "See the lines", desc: "Every total, line by line.", alt: "Facet side panel listing the 407 statement lines behind a total, with search, category filter and sort" },
-		{ src: "/top-visuals/facet/3.webp", w: 376, h: 359, title: "Where it goes", desc: "Spending by category.", alt: "Facet donut chart of October spending by category, total 27,397.12 euros, with Home and Groceries first" },
+	'brenneko': [
+		{ src: "/top-visuals/brenneko/1.webp", w: 536, h: 196, title: "Ask a question", desc: "Answered from your own file.", alt: "Brenneko answer to “How much do I spend on groceries each month?”: average per month, this month so far and average purchase" },
+		{ src: "/top-visuals/brenneko/2.webp", w: 576, h: 288, title: "See the lines", desc: "Every total, line by line.", alt: "Brenneko side panel listing the 407 statement lines behind a total, with search, category filter and sort" },
+		{ src: "/top-visuals/brenneko/3.webp", w: 376, h: 359, title: "Where it goes", desc: "Spending by category.", alt: "Brenneko donut chart of October spending by category, total 27,397.12 euros, with Home and Groceries first" },
 	],
 	'gamingtech': [
 		{ src: "/top-visuals/gamingtech/1.webp", w: 536, h: 262, title: "Sign-up funnel", desc: "Three steps to the bonus.", alt: "10Bet landing page: £200 welcome bonus box, Join now button and three numbered sign-up steps" },
@@ -260,10 +260,10 @@ export const topVisuals: Record<string, TopCard[]> = {
 		{ src: "/top-visuals/tradologic/2.webp", w: 576, h: 392, title: "Game showcase", desc: "Featured slot and game list.", alt: "City Club Casino page: Atlantis Queen featured slot panel above a row of game screenshots" },
 		{ src: "/top-visuals/tradologic/3.webp", w: 376, h: 209, title: "Welcome offer", desc: "City Club deposit bonus.", alt: "City Club Casino hero: Put $100 Receive €500 offer with Play now button and slot machines" },
 	],
-	'trattoria-fiori': [
-		{ src: "/top-visuals/trattoria-fiori/1.webp", w: 536, h: 244, title: "Table booking", desc: "Date, time and guests.", alt: "Trattoria Fiori Reserve a table form: date, time, guests and full name fields" },
-		{ src: "/top-visuals/trattoria-fiori/2.webp", w: 576, h: 264, title: "The menu", desc: "Each dish with its price.", alt: "Trattoria Fiori menu: two dish cards with photo, name, price and short description" },
-		{ src: "/top-visuals/trattoria-fiori/3.webp", w: 376, h: 257, title: "My space", desc: "See or cancel a booking.", alt: "Trattoria Fiori My space panel: one upcoming reservation with a cancel button, Log out and New reservation" },
+	'vitranzoni': [
+		{ src: "/top-visuals/vitranzoni/1.webp", w: 536, h: 244, title: "Table booking", desc: "Date, time and guests.", alt: "Vitranzoni Reserve a table form: date, time, guests and full name fields" },
+		{ src: "/top-visuals/vitranzoni/2.webp", w: 576, h: 264, title: "The menu", desc: "Each dish with its price.", alt: "Vitranzoni menu: two dish cards with photo, name, price and short description" },
+		{ src: "/top-visuals/vitranzoni/3.webp", w: 376, h: 257, title: "My space", desc: "See or cancel a booking.", alt: "Vitranzoni My space panel: one upcoming reservation with a cancel button, Log out and New reservation" },
 	],
 	'ui-ux-vintage': [
 		{ src: "/top-visuals/ui-ux-vintage/1.webp", w: 536, h: 215, title: "Sales dashboard", desc: "Views, sales and earnings.", alt: "SaaS dashboard overview: four KPI cards with bar sparklines above a six-month statistics line chart" },

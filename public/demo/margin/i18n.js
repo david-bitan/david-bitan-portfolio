@@ -257,16 +257,16 @@ window.MARGIN_I18N = (() => {
 	  "id": "Terjemahan mesin. Yang berlaku adalah teks asli yang ditandai.",
 	  "he": "תרגום אוטומטי. המקור המסומן הוא הקובע."
 	 },
-	 "A fictional product by David Bitan for his AI Lab. Brevholt Kelmarion is invented.": {
-	  "fr": "Produit fictif créé par David Bitan pour son AI Lab. Brevholt Kelmarion est inventé.",
-	  "es": "Producto ficticio creado por David Bitan para su AI Lab. Brevholt Kelmarion es inventada.",
-	  "pt": "Produto fictício criado por David Bitan para o seu AI Lab. A Brevholt Kelmarion é inventada.",
-	  "de": "Ein fiktives Produkt von David Bitan für sein AI Lab. Brevholt Kelmarion ist erfunden.",
-	  "it": "Prodotto fittizio creato da David Bitan per il suo AI Lab. Brevholt Kelmarion è inventata.",
-	  "ru": "Вымышленный продукт Давида Битана для его AI Lab. Brevholt Kelmarion выдумана.",
-	  "tr": "David Bitan’ın AI Lab’i için kurgusal bir ürün. Brevholt Kelmarion hayal ürünüdür.",
-	  "id": "Produk fiktif karya David Bitan untuk AI Lab miliknya. Brevholt Kelmarion adalah rekaan.",
-	  "he": "מוצר בדוי של דוד ביטן עבור ה־AI Lab שלו. ברבהולט קלמריון בדויה."
+	 "A fictional AI Lab product. Brevholt Kelmarion is invented. Not affiliated with any company of the same name.": {
+	  "fr": "Produit fictif de l’AI Lab. Brevholt Kelmarion est inventé. Sans lien avec une société du même nom.",
+	  "es": "Producto ficticio del AI Lab. Brevholt Kelmarion es inventada. Sin relación con ninguna empresa del mismo nombre.",
+	  "pt": "Produto fictício do AI Lab. A Brevholt Kelmarion é inventada. Sem ligação a qualquer empresa com o mesmo nome.",
+	  "de": "Ein fiktives Produkt aus dem AI Lab. Brevholt Kelmarion ist erfunden. Keine Verbindung zu einem Unternehmen mit demselben Namen.",
+	  "it": "Prodotto fittizio dell’AI Lab. Brevholt Kelmarion è inventata. Nessun legame con aziende dello stesso nome.",
+	  "ru": "Вымышленный продукт AI Lab. Brevholt Kelmarion выдумана. Не связан ни с одной компанией с таким же названием.",
+	  "tr": "Kurgusal bir AI Lab ürünü. Brevholt Kelmarion hayal ürünüdür. Aynı adı taşıyan hiçbir şirketle bağlantısı yoktur.",
+	  "id": "Produk fiktif AI Lab. Brevholt Kelmarion adalah rekaan. Tidak berafiliasi dengan perusahaan mana pun yang bernama sama.",
+	  "he": "מוצר בדוי של ה־AI Lab. ברבהולט קלמריון בדויה. אין קשר לחברה כלשהי בשם זהה."
 	 },
 	 "Margin reads your document, explains what matters in plain words (your rights, your commitments, the key dates) and shows you the exact passage behind each point.": {
 	  "fr": "Margin lit votre document, vous en explique l’essentiel en mots simples (vos droits, vos engagements, les dates clés) et vous indique, pour chaque point, le passage exact du document.",

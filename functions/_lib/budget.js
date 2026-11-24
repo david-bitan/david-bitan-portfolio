@@ -1,7 +1,7 @@
 /* Daily AI budget shared by the demos (not a route: files under _lib are only imported).
  * Workers AI's free plan gives this account 10,000 neurons a day (reset 00:00 UTC), for every demo together.
  * Each demo keeps under its own cap, so the total can never reach the free limit:
- *   Margin 3,000 · Facet 1,500 · Otium 1,500 · APEX Coach 1,000 · insurance site (to come) 1,500 · margin of safety 1,500.
+ *   Margin 3,000 · Brenneko 1,500 · Otium 1,500 · APEX Coach 1,000 · insurance site (to come) 1,500 · margin of safety 1,500.
  * Counted in the KV namespace bound as MARGIN_KV, one key per demo and per day. */
 export const RATE_IN = 26668 / 1e6, RATE_OUT = 204805 / 1e6; // neurons per token, Llama 3.3 70B fp8-fast
 const day = () => new Date().toISOString().slice(0, 10);

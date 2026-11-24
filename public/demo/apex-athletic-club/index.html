@@ -1562,6 +1562,10 @@
 		.footer-bottom { flex-direction: column; gap: 8px; }
 		.footer-bottom > div:last-child { text-align: left; }
 	}
+	/* V14 (CL2) : sous 640 px, place a droite du texte du bas de page = largeur du rond rose (46 px) + 16 px : rien ne passe sous le rond. */
+	@media (max-width: 639px) {
+		.footer-bottom { padding-right: calc(var(--pad-x) + 62px); }
+	}
 
 	/* ============================================================
 	   FORM CONTROLS — universal overrides (see user.html for the rationale).
@@ -2688,7 +2692,7 @@
 	</div>
 	<div class="footer-bottom">
 		<div>© 2026 APEX Athletic Club · Miami Beach</div>
-		<div>Fictional concept · Designed &amp; built as portfolio work · APEX Coach answers by Llama 3.3 (Cloudflare Workers AI) · <a href="https://www.llama.com/llama3_3/license/" target="_blank" rel="noopener">Built with Llama</a></div>
+		<div>Fictional concept, not affiliated with any company of the same name · Designed &amp; built as portfolio work · APEX Coach answers by Llama 3.3 (Cloudflare Workers AI) · <a href="https://www.llama.com/llama3_3/license/" target="_blank" rel="noopener">Built with Llama</a></div>
 	</div>
 </footer>
 

@@ -30,7 +30,7 @@ export interface AILabProject {
 	gallery: string[];
 	/** Optional phone screenshots, shown four across under the gallery. */
 	mobileGallery?: string[];
-	/** Live demo URL (relative — e.g. /demo/trattoria-fiori/). */
+	/** Live demo URL (relative — e.g. /demo/vitranzoni/). */
 	demoUrl: string;
 	/** Optional AI feature built into the demo — rendered as its own case-study
 	 * section (#ai-feature) with design decisions and a deep link to try it. */
@@ -157,28 +157,28 @@ Most of the work went into the parts that demos usually fake. Only members can b
 		accent: '#FF2E7E',
 	},
 	{
-		slug: 'facet',
-		title: 'Facet',
+		slug: 'brenneko',
+		title: 'Brenneko',
 		subtitle: 'Drop a bank statement, see where your money goes, then ask anything.',
 		eyebrow: 'Personal finance · 2026',
 		shortDesc:
-			'A money app: drop the statement your bank gives you (Excel, CSV, PDF or Word) and Facet reads it in your browser, sorts every line and builds the full analysis. Then you ask questions in plain words. Seven languages, Hebrew in RTL.',
-		intro: `Facet is a self-initiated personal finance app I designed and built end-to-end. It starts from the statement your bank lets you download, a file most people have and never read, and answers the question behind it: where does my money go?
+			'A money app: drop the statement your bank gives you (Excel, CSV, PDF or Word) and Brenneko reads it in your browser, sorts every line and builds the full analysis. Then you ask questions in plain words. Seven languages, Hebrew in RTL.',
+		intro: `Brenneko is a self-initiated personal finance app I designed and built end-to-end. It starts from the statement your bank lets you download, a file most people have and never read, and answers the question behind it: where does my money go?
 
-You drop the file, or several. Facet finds the dates, labels and amounts on its own, whatever the format: a French bank’s CSV with semicolons and decimal commas, an Excel budget sheet, a PDF statement with debit and credit columns. When it is not sure how to read a table, it asks: a preview of the file with a choice above each column, and the number of lines found updating as you go. Every merchant is then sorted into a category, first with the categories written in the file, then with common words, and only then with the AI.
+You drop the file, or several. Brenneko finds the dates, labels and amounts on its own, whatever the format: a French bank’s CSV with semicolons and decimal commas, an Excel budget sheet, a PDF statement with debit and credit columns. When it is not sure how to read a table, it asks: a preview of the file with a choice above each column, and the number of lines found updating as you go. Every merchant is then sorted into a category, first with the categories written in the file, then with common words, and only then with the AI.
 
-Facet then builds the report: money in and out, spending by category and month by month, regular payments found from their rhythm, and the expenses that stand out. Above it sits a question field. Ask “how much do I spend on restaurants each month?” and Facet answers in one sentence, with the charts that show it. Click any figure on the page to open the lines of your file it comes from.`,
+Brenneko then builds the report: money in and out, spending by category and month by month, regular payments found from their rhythm, and the expenses that stand out. Above it sits a question field. Ask “how much do I spend on restaurants each month?” and Brenneko answers in one sentence, with the charts that show it. Click any figure on the page to open the lines of your file it comes from.`,
 		aiFeature: {
 			eyebrow: 'AI UX · Generated interface',
 			title: 'The AI picks the screen, the code computes the numbers',
-			lead: 'Facet uses an open model (Llama 3.3 on Cloudflare Workers AI) for two narrow jobs: sorting merchant names it does not recognise, and turning a question into a description of the screen that answers it (which blocks, which period, which filters). The model never sees an amount and never writes one. Every number is computed in the browser from the lines of the file, so an answer can always be traced back to its source.',
-			tryUrl: '/demo/facet/',
+			lead: 'Brenneko uses an open model (Llama 3.3 on Cloudflare Workers AI) for two narrow jobs: sorting merchant names it does not recognise, and turning a question into a description of the screen that answers it (which blocks, which period, which filters). The model never sees an amount and never writes one. Every number is computed in the browser from the lines of the file, so an answer can always be traced back to its source.',
+			tryUrl: '/demo/brenneko/',
 			tryLabel: 'Try a sample statement',
 			states: ['Excel, CSV, PDF, Word or text, several files at once', 'Column check when a table is unclear', 'Merchants sorted by the AI, shown for review', 'Lines left to check, fixed in one tap', 'Report: overview, where the money goes, worth knowing, regular payments', 'Question answered in one sentence plus charts', 'Lines behind any figure, with search and sort', 'Filters for period, categories and amount', 'Free AI used up: simpler reader, figures still exact', 'Dark and light themes, seven languages, Hebrew in RTL'],
 			decisions: [
 				{ title: 'No figure from the model', body: 'The AI only describes the screen: blocks, periods, filters. The page drops anything it does not understand and computes every total itself, so the model cannot invent an amount, even when it misreads the question.' },
 				{ title: 'Every number opens its lines', body: '“See the lines” sits under every figure and chart. It opens a side panel with the exact lines of the file, their line number or page, and a search, a category filter and a sort, so checking a number costs one tap.' },
-				{ title: 'Ask before guessing the columns', body: 'When a table has no header or leaves many lines aside, Facet shows a preview with a choice above each column and counts the lines found as you change them. Reading a stranger’s file wrong is the fastest way to lose trust.' },
+				{ title: 'Ask before guessing the columns', body: 'When a table has no header or leaves many lines aside, Brenneko shows a preview with a choice above each column and counts the lines found as you change them. Reading a stranger’s file wrong is the fastest way to lose trust.' },
 				{ title: 'Rules first, the AI last', body: 'Categories written in the file come first, then common words in English and French, and only the merchants left go to the AI. Fewer calls, faster results, and the AI’s choices are listed right after the analysis so they can be confirmed or corrected.' },
 				{ title: 'Your file stays on your device', body: 'Files are opened in the browser: Excel without any library, PDF with PDF.js, Word with Mammoth. Only unknown merchant names are sent to the AI, never an amount, a date or an account number.' },
 				{ title: 'A question field, not a chatbot', body: 'People ask about their money, they do not want to chat. One field at the top, suggested questions written from the file itself, and an answer in one sentence above the charts. Each answer can be removed or changed, with undo.' },
@@ -189,7 +189,7 @@ Facet then builds the report: money in and out, spending by category and month b
 			],
 		},
 		designSystem: {
-			fontCss: '/demo/facet/fonts/fonts.css',
+			fontCss: '/demo/brenneko/fonts/fonts.css',
 			colors: [
 				{ name: 'Night', hex: '#0D0E10', role: 'Canvas in the dark theme, the default' },
 				{ name: 'Surface', hex: '#17191C', role: 'Cards, panels and menus' },
@@ -225,29 +225,29 @@ Facet then builds the report: money in and out, spending by category and month b
 				'Files read in the browser; Excel opened without a library',
 				'Free plans only: a daily AI budget, and a local reader as a fallback',
 				'Invented sample statements, merchants and account holder',
-				'Not financial advice: Facet describes, it does not recommend',
+				'Not financial advice: Brenneko describes, it does not recommend',
 				'Tested in a headless browser: 13 screen sizes in portrait and landscape, seven languages, dark and light',
 			],
 		},
 		nextSteps: [
-			{ title: 'A month in review', body: 'At the end of each month, Facet would compare the new statement with the previous ones and point out what changed: a new subscription, a category that grew, a payment that stopped.' },
+			{ title: 'A month in review', body: 'At the end of each month, Brenneko would compare the new statement with the previous ones and point out what changed: a new subscription, a category that grew, a payment that stopped.' },
 		],
 		gallery: [
-			'/lab-assets/facet/report.webp',
-			'/lab-assets/facet/answer.webp',
-			'/lab-assets/facet/lines.webp',
-			'/lab-assets/facet/columns.webp',
-			'/lab-assets/facet/home.webp',
-			'/lab-assets/facet/sign-in.webp',
+			'/lab-assets/brenneko/report.webp',
+			'/lab-assets/brenneko/answer.webp',
+			'/lab-assets/brenneko/lines.webp',
+			'/lab-assets/brenneko/columns.webp',
+			'/lab-assets/brenneko/home.webp',
+			'/lab-assets/brenneko/sign-in.webp',
 		],
 		mobileGallery: [
-			'/lab-assets/facet/m-report.webp',
-			'/lab-assets/facet/m-answer.webp',
-			'/lab-assets/facet/m-lines.webp',
-			'/lab-assets/facet/m-home.webp',
+			'/lab-assets/brenneko/m-report.webp',
+			'/lab-assets/brenneko/m-answer.webp',
+			'/lab-assets/brenneko/m-lines.webp',
+			'/lab-assets/brenneko/m-home.webp',
 		],
-		demoUrl: '/demo/facet/',
-		thumbnail: '/lab-assets/facet/thumbnail.jpg',
+		demoUrl: '/demo/brenneko/',
+		thumbnail: '/lab-assets/brenneko/thumbnail.jpg',
 		accent: '#C5F06A',
 	},
 	{
@@ -442,15 +442,15 @@ The language model only reads the request. Prices, the plan, the budget check an
 		accent: '#C2344C',
 	},
 	{
-		slug: 'trattoria-fiori',
-		title: 'Trattoria Fiori',
+		slug: 'vitranzoni',
+		title: 'Vitranzoni',
 		subtitle: 'A family kitchen in San Gimignano, imagined from scratch.',
 		eyebrow: 'Restaurant · 2026',
 		shortDesc:
 			'Full brand identity, menu and table booking with a demo sign-in. Designed and built with AI, every choice directed by me.',
 		metaDesc:
 			'Brand identity, menu and table booking with a demo sign-in. Designed and built with AI, every choice directed by me.',
-		intro: `Trattoria Fiori has a full brand identity, a menu and table booking with a demo sign-in. I designed and built it with AI, from research to finished product, and directed every choice.
+		intro: `Vitranzoni has a full brand identity, a menu and table booking with a demo sign-in. I designed and built it with AI, from research to finished product, and directed every choice.
 
 The look comes from fine-dining print: Playfair Display and Cormorant Garamond on a noir, brushed-gold and ivory palette, dish photos treated like paintings, and menu details (dotted leaders, lining figures, italic wine notes) that would suit a printed carte.
 
@@ -503,15 +503,15 @@ The site is one self-contained page of hand-written HTML, CSS and vanilla JS, wi
 			],
 		},
 		gallery: [
-			'/lab-assets/trattoria-fiori/home.jpg',
-			'/lab-assets/trattoria-fiori/menu.jpg',
-			'/lab-assets/trattoria-fiori/reserve-form.jpg',
-			'/lab-assets/trattoria-fiori/grazie.jpg',
-			'/lab-assets/trattoria-fiori/my-space.jpg',
-			'/lab-assets/trattoria-fiori/cancel.jpg',
+			'/lab-assets/vitranzoni/home.jpg',
+			'/lab-assets/vitranzoni/menu.jpg',
+			'/lab-assets/vitranzoni/reserve-form.jpg',
+			'/lab-assets/vitranzoni/grazie.jpg',
+			'/lab-assets/vitranzoni/my-space.jpg',
+			'/lab-assets/vitranzoni/cancel.jpg',
 		],
-		demoUrl: '/demo/trattoria-fiori/',
-		thumbnail: '/lab-assets/trattoria-fiori/thumbnail.jpg',
+		demoUrl: '/demo/vitranzoni/',
+		thumbnail: '/lab-assets/vitranzoni/thumbnail.jpg',
 		accent: '#B08D4B',
 	},
 	{

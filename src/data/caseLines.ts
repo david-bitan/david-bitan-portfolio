@@ -9,7 +9,7 @@
 export const WORK_RECENT = ['sonary-dashboard', 'top5', 'sonary-website', 'playright', 'ryze-brand', 'sonary-mailer'];
 export const WORK_EARLIER = ['ui-ux-vintage', 'branding-old', 'gamingtech', 'tradologic'];
 export const WORK_ORDER = [...WORK_RECENT, ...WORK_EARLIER];
-export const LAB_ORDER = ['apex-athletic-club', 'facet', 'margin', 'otium', 'trattoria-fiori']; // étape 12, 22
+export const LAB_ORDER = ['apex-athletic-club', 'brenneko', 'margin', 'otium', 'vitranzoni']; // étape 12, 22
 
 export interface CaseLines {
 	role: string;
@@ -33,10 +33,10 @@ export const caseLines: Record<string, CaseLines> = {
 		did: "I designed five pages with booking, a shop and a guest pass, and the coach state by state.",
 		result: "A live demo: you book a class, change a workout in chat and see warning signs go to a human.",
 	},
-	'facet': {
+	'brenneko': {
 		role: "Personal project I designed and built with AI: every screen and every chart.",
 		challenge: "Show where your money goes, from a plain bank statement.",
-		did: "Facet reads the statement in your browser and sorts each line. You ask in plain words, and each answer shows the lines behind it.",
+		did: "Brenneko reads the statement in your browser and sorts each line. You ask in plain words, and each answer shows the lines behind it.",
 		result: "A live demo in seven languages, Hebrew included, on your own file.",
 	},
 	'margin': {
@@ -45,7 +45,7 @@ export const caseLines: Record<string, CaseLines> = {
 		did: "Margin explains each document in plain words. Every point has a link that opens the exact passage, highlighted on its page.",
 		result: "A live demo in ten languages, Hebrew included, on an invented sample contract.",
 	},
-	'trattoria-fiori': {
+	'vitranzoni': {
 		role: "Personal project I designed and built with AI. I directed every choice along the way.",
 		challenge: "Create a family trattoria in San Gimignano from scratch, with its brand, its menu and its bookings.",
 		did: "I designed the brand, the menu and table booking with a demo sign-in, plus a client area where you see or cancel your table.",

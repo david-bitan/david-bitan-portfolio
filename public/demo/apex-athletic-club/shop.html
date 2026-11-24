@@ -872,6 +872,10 @@
 		.footer-inner { grid-template-columns: 1fr; }
 		.footer-bottom { flex-direction: column; gap: 8px; }
 	}
+	/* V14 (CL2) : sous 640 px, place a droite du texte du bas de page = largeur du rond rose (46 px) + 16 px : rien ne passe sous le rond. */
+	@media (max-width: 639px) {
+		.footer-bottom { padding-right: calc(var(--pad-x) + 62px); }
+	}
 
 	/* ============================================================
 	   FORM CONTROLS — universal overrides (see user.html for the rationale).
@@ -2316,7 +2320,7 @@
 	</div>
 	<div class="footer-bottom">
 		<div>© 2026 APEX Athletic Club · Miami Beach</div>
-		<div>Fictional concept · Designed &amp; built as portfolio work</div>
+		<div>Fictional concept, not affiliated with any company of the same name · Designed &amp; built as portfolio work</div>
 	</div>
 </footer>
 
