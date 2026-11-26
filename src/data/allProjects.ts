@@ -659,7 +659,11 @@ The captures below gather a selection of 13 pieces of work from that period.`,
 		fullDesc: `Selection of work produced at GamingTech (SBTech Group) between 2015 and 2017. Sole designer on the three brands operated by the company: 10Bet, Real Deal Bet and Bet Rally. Each brand ran two operational verticals (a casino and a sports betting site) for a total of six sites evolving in parallel.
 
 Deliverables covered game lobbies, bonus systems, deposit funnels, promotional banners in large volume, mobile and desktop interfaces, as well as animations produced as videos and Flash (SWF) files for dynamic elements.`, */
-		thumbnail: 'https://res.cloudinary.com/akael/image/upload/v1785345993/portfolio/old-wix/casino/casino-12.webp',
+		// V15, S175 (answer of CL2 / David, 26/11, point 2 of the V15 report): home card and share image
+		// without the 10Bet site bar, cut as the banners (cut casino-12, 4:3 centred crop as Cloudinary's
+		// c_fill g_north did, EDSR x4 then 1200 x 900). Was: https://res.cloudinary.com/akael/image/upload/v1785345993/portfolio/old-wix/casino/casino-12.webp
+		thumbnail: '/gamingtech/v15/thumb-casino-12.jpg',
+		cardThumb: '/gamingtech/v15/thumb-casino-12.webp',
 		gallery: [
 			'https://res.cloudinary.com/akael/image/upload/e_improve:indoor:40/e_sharpen:40/v1785346052/portfolio/old-wix/sport-betting/sport-betting-06.webp',
 			'https://res.cloudinary.com/akael/image/upload/e_improve:indoor:40/e_sharpen:40/v1785346057/portfolio/old-wix/sport-betting/sport-betting-09.webp',

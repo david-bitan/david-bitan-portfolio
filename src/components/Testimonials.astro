@@ -6,6 +6,13 @@ import Chevron from './Chevron.astro';
 // Home: the three strongest recommendations as verbatim excerpts; the full
 // set (all of them, complete) lives on /about#recommendations.
 const featured = testimonials.filter((t) => t.featured);
+// V15, S184: does the full recommendation go on after its home-page excerpt?
+const norm = (x: string) => x.replace(/\s+/g, ' ').trim();
+const continues = (t: { text: string[]; excerpt?: string }) => {
+	const full = norm(t.text.join(' ')), ex = norm(t.excerpt ?? '');
+	const at = full.indexOf(ex);
+	return at < 0 || at + ex.length < full.length;
+};
 ---
 
 <section id="testimonials" class="mx-auto max-w-[1200px] scroll-mt-24 px-6 min-[1248px]:px-0" data-reveal>
@@ -25,7 +32,8 @@ const featured = testimonials.filter((t) => t.featured);
 							<path d="M9.5 6C6.5 6.6 4 9.3 4 13v5h6v-6H7c.2-2 1.4-3.4 3.2-3.9L9.5 6Zm10 0c-3 .6-5.5 3.3-5.5 7v5h6v-6h-3c.2-2 1.4-3.4 3.2-3.9L19.5 6Z" />
 						</svg>
 						<blockquote class="mt-4 flex-1 text-[14px] leading-relaxed text-ink sm:text-[15px]">
-							<p>“{t.excerpt}”</p>
+							{/* V15, S184: "…" before the closing quote when the recommendation goes on after the excerpt. */}
+							<p>“{t.excerpt}{continues(t) ? '…' : ''}”</p>
 						</blockquote>
 					</div>
 					<RecByline t={t} />

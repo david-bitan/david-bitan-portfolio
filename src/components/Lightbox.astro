@@ -19,11 +19,11 @@
 	</button>
 	<div class="lb-nav" role="group" aria-label="Images">
 		<button class="lb-arrow lb-prev" type="button" aria-label="Previous image">
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
 		</button>
 		<span class="lb-count" aria-live="polite"></span>
 		<button class="lb-arrow lb-next" type="button" aria-label="Next image">
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
 		</button>
 	</div>
 </dialog>
@@ -68,12 +68,14 @@
 			// 16 + 48 px from the top, pill 24 px from the bottom, 48 px high); the real boxes
 			// are used again once the image has loaded (size() runs on load and on resize)
 			const top = (cr.height ? cr.bottom : 64) + GAP;
-			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 72) + GAP;
+			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 80) + GAP; // V15, S180 c: pill 56 px (24 + 56)
 			stage.style.padding = `${top}px ${side}px ${bottom}px`;
 			const maxW = document.documentElement.clientWidth - 2 * side;
 			const maxH = vh - top - bottom;
 			if (w > maxW) w = maxW;
 			if (fw && fh && (w * fh) / fw > maxH) w = (maxH * fw) / fh;
+			// V15, S180 a: never smaller than in the page (a taller image then scrolls, from its top)
+			w = Math.max(w, Math.min(inPage, maxW));
 			w = Math.floor(w); // never 1 px over the space after rounding
 			img.sizes = w + 'px';
 			img.style.width = w + 'px';
@@ -92,7 +94,9 @@
 				const dpr = window.devicePixelRatio || 1;
 				const want = Math.max(inPage * 1.25, img.dataset.kind === 'mobile' ? 390 : 0);
 				w = Math.min(want, vw - 48);
-				if (nat < w * dpr) w = nat / dpr;
+				// V15, S180 a: a small original no longer opens smaller than in the page: at least
+				// the width it had in the page, never wider than the window.
+				if (nat < w * dpr) w = Math.min(Math.max(nat / dpr, inPage), vw - 48);
 			}
 			img.sizes = Math.ceil(w) + 'px';
 			img.style.width = Math.round(w) + 'px';
@@ -179,7 +183,7 @@
 			const dpr = window.devicePixelRatio || 1;
 			const want = Math.max(inPage * 1.25, (t.dataset.lbKind || 'desktop') === 'mobile' ? 390 : 0);
 			let w = Math.min(want, document.documentElement.clientWidth - 48);
-			if (nat < w * dpr) w = nat / dpr;
+			if (nat < w * dpr) w = Math.min(Math.max(nat / dpr, inPage), document.documentElement.clientWidth - 48); // V15, S180 a
 			return w;
 		}
 		function preloadAround(list: HTMLImageElement[]) {
@@ -381,7 +385,7 @@
 	.lb-stage {
 		min-height: 100%;
 		display: flex;
-		padding: 56px 24px 96px;
+		padding: 56px 24px 104px; /* V15, S180 c: 24 + 56 + 24 */
 		box-sizing: border-box;
 	}
 	.lb-img {
@@ -414,6 +418,9 @@
 	/* One pill fixed to the screen, bottom centre, visible while a long image
 	   scrolls: dark, a little see-through and blurred, squircle corners, soft
 	   shadow, white arrows that turn orange on hover, 44 px tap areas. */
+	/* V15, S180 b (model consignes-CL1/v15/pilule-visionneuse.png): same place, easier to see:
+	   56 px high, solid #2B3246 (no more see-through blur), same squircle corners; two 44 px
+	   rounds #151A28 with the orange chevron, "3 / 12" white 18 px bold between them. */
 	.lb-nav {
 		position: fixed;
 		left: 50%;
@@ -421,13 +428,12 @@
 		transform: translateX(-50%);
 		display: flex;
 		align-items: center;
-		gap: 2px;
-		padding: 2px;
-		border-radius: 20px;
-		corner-shape: superellipse(3);
-		background: rgb(13 16 26 / 0.72);
-		-webkit-backdrop-filter: blur(12px);
-		backdrop-filter: blur(12px);
+		gap: 0;
+		height: 56px;
+		box-sizing: border-box;
+		padding: 6px;
+		border-radius: 999px; /* V15, S180 (answer of CL2 / David, 26/11): fully round ends, as in the model */
+		background: #2b3246;
 		box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
 		color: #fff;
 	}
@@ -438,24 +444,26 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 999px;
-		color: #fff;
-		transition: color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+		background: #151a28;
+		color: #f25c24;
+		transition: background-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 	@media (hover: hover) {
-		.lb-arrow:hover { color: #f25c24; }
+		.lb-arrow:hover { background: #232a3d; }
 	}
 	.lb-arrow:active { transform: scale(0.95); }
 	.lb-arrow:focus-visible { outline: 2px solid #f25c24; outline-offset: -2px; }
 	.lb-count {
-		min-width: 64px;
+		min-width: 132px;
 		text-align: center;
-		font-size: 14px;
-		font-weight: 600;
+		font-size: 18px;
+		font-weight: 700;
+		color: #fff;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0.02em;
 	}
 	@media (max-width: 639px) {
-		.lb-stage { padding: 0 0 80px; }
+		.lb-stage { padding: 0 0 88px; } /* V15, S180 c: pill 56 px (was 48) */
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lb-btn, .lb-arrow { transition: none; }

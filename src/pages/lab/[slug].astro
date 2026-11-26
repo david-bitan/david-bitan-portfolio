@@ -53,6 +53,7 @@ const projectJsonLd = {
 
 const ds = project.designSystem;
 import MasonryGallery from '../../components/MasonryGallery.astro';
+import ScreensButton from '../../components/ScreensButton.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ZoneFilters from '../../components/ZoneFilters.astro';
 import { caseLines, nextOf, LAB_ORDER } from '../../data/caseLines';
@@ -100,6 +101,8 @@ const visual = topLayouts[project.slug];
 				{/* V12 ajout 2, S144.8 + S144.9: the ↗ of "LinkedIn" in the footer (.ext-arr), 6 px from the text in buttons. */}
 				<span>View live demo<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 			</a>
+			{/* V15, S179: "See the screens", to the right of "View live demo" (>= 1024 px); below 1024 px, under it, full width (answer A to question 3 of the V15 report) */}
+			{project.gallery && project.gallery.length > 0 && <ScreensButton target="#screens" class="max-lg:flex max-lg:w-full" />}
 			<span class="text-xs uppercase tracking-widest text-muted"
 				>Self-initiated concept</span
 			>
@@ -304,15 +307,17 @@ const visual = topLayouts[project.slug];
 		class="lab-sec mx-auto max-w-[1200px] px-6 min-[1248px]:px-0"
 		data-reveal
 	>
-		<div class="gap-cards grid grid-cols-1">
+		{/* V15, S178: from 640 px, 2 per row, identical 16:10 cases, the image fills its case from the top;
+		    a click opens the whole image in the viewer. Phones: unchanged (one per row, whole image). */}
+		<div id="screens" class="gap-cards grid grid-cols-1 sm:grid-cols-2 scroll-mt-28">
 			{
 				project.gallery.map((src, i) => (
-					<div class="ai-lab-shot block overflow-hidden rounded-md bg-card">
+					<div class="ai-lab-shot block overflow-hidden rounded-md bg-card sm:aspect-[16/10]">
 						<img
 							src={src}
 							alt={`${project.title}: screenshot ${i + 1}`}
 							loading={i === 0 ? 'eager' : 'lazy'}
-							class="h-auto w-full object-cover"
+							class="h-auto w-full object-cover sm:h-full sm:object-top"
 							data-lb
 							data-lb-kind="desktop"
 							tabindex="0"

@@ -7,6 +7,7 @@ import MasonryGallery from '../../components/MasonryGallery.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { imageSizes } from '../../data/imageSizes';
 import { GT_ROWS, GT_ENLARGED, GT_SIZES, GT_BANNERS_SR } from '../../data/gamingtechRows';
+import { GT_FILES, gtSrc, gtSrcset, gtSrcsetAvif } from '../../data/gamingtechFiles';
 import { allProjects } from '../../data/allProjects';
 import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset } from '../../lib/cloudinary';
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
@@ -62,20 +63,24 @@ const gtRows = gtNames
 				const url = project.gallery.find((u) => fileName(u) === i.name)!;
 				const frac = i.w / i.h / sum; // share of the row width (gaps aside): same height for all
 				const gaps = 40 * (row.length - 1);
-				const big = i.local ? `/gamingtech/${i.name}.webp` : cld(url, FULL);
-				const srcset = i.local ? `/gamingtech/${i.name}-1200.webp 1200w, ${big} ${i.w}w` : fullSrcset(url, i.w);
+				// V15, S175 + S176: local files in several widths (gamingtechFiles.ts).
+				const big = GT_FILES[i.name].full;
+				const srcset = gtSrcset(i.name);
 				return {
 					...i,
 					url,
 					ar: i.w / i.h,
 					big,
-					src: i.local ? `/gamingtech/${i.name}-1200.webp` : cld(url, FULL),
+					src: gtSrc(i.name),
 					srcset,
 					sizes: `(min-width: 1248px) ${Math.round((1200 - gaps) * frac)}px, (min-width: 1024px) calc((100vw - ${48 + gaps}px) * ${frac.toFixed(4)}), calc(100vw - 48px)`,
 				};
 			});
 		})
 	: [];
+
+// V15, S179: the page has a gallery (zones of images) -> "See the screens" button.
+const hasScreens = project.gallery.length > 0;
 
 // SEO — per-project meta. Description falls back to shortDesc; OG image is
 // the same landscape thumbnail crop used on the Selected Work grid so social
@@ -98,7 +103,8 @@ const projectJsonLd: Record<string, unknown> = {
 	},
 	about: project.category,
 	keywords: project.tags.join(', '),
-	image: seoOgImage,
+	// V15, S175: GamingTech's image is now a file of the site: made absolute, as the share image (Layout.astro)
+	image: new URL(seoOgImage, Astro.site ?? 'https://david-bitan-portfolio.pages.dev').toString(),
 	dateCreated: project.year,
 	// V13, S158: no "publisher" (former employer) and no "url" (company site) any more.
 };
@@ -137,11 +143,13 @@ const visual = topLayouts[project.slug];
 		{/* Tags as plain text with separators: they aren’t clickable, so they
 		    must not look like pills or buttons (David’s rule). */}
 		<p class="mt-4 text-sm text-muted">{project.tags.join(' · ')}</p>
-		{project.liveUrl && <LiveSiteButton href={project.liveUrl} place={visual ? 'text' : 'always'} />}
+		{/* V15, S179: "See the screens" next to "Visit live site" (alone when there is no live site) */}
+		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual ? 'text' : 'always'} screens={hasScreens} />}
 		</div>
 
 		{visual && <ProjectTopVisual slug={project.slug} />}
-		{visual && project.liveUrl && <LiveSiteButton href={project.liveUrl} place="visual" />}
+		{/* V15, S179 (answer A to question 3): below 1024 px, "See the screens" is shown here too when there is no live site (alone, full width) */}
+		{visual && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
 		</div>
 
 		{/* Étape 14, ajout 1 (S33): Challenge · What I did · Result · Role, full width */}
@@ -574,6 +582,7 @@ const visual = topLayouts[project.slug];
 			const isDarkZone = /dark/i.test(zone.label);
 			return (
 				<section
+					id={zoneIdx === 0 ? 'screens' : undefined}
 					data-zone-label={zone.label}
 					class:list={["zone-sec mx-auto max-w-[1200px] scroll-mt-32", { "zone-first": zoneIdx === 0 }]}
 					data-reveal
@@ -662,20 +671,23 @@ const visual = topLayouts[project.slug];
 											{gtSr(url) && <picture style="display:contents">
 												<source
 													media="(min-width: 1024px) and (min-resolution: 2dppx) and (max-resolution: 2dppx)"
-													srcset={`/gamingtech/${fileName(url)}.webp ${Math.round((2560 * GT_BANNERS_SR[fileName(url)][0]) / GT_SIZES[fileName(url)][0])}w`}
+													srcset={`${GT_FILES[fileName(url)].sr} ${Math.round((2560 * GT_BANNERS_SR[fileName(url)][0]) / GT_SIZES[fileName(url)][0])}w`}
 													sizes="(min-width: 1280px) 1200px, 100vw"
 												/>
+												{/* V15, S176: AVIF first (lighter), WebP below for the other browsers */}
+												<source type="image/avif" srcset={gtSrcsetAvif(fileName(url))} sizes="(min-width: 1248px) 1200px, calc(100vw - 48px)" />
+												{/* V15, S175 + S176: local files in several widths (gamingtechFiles.ts), banner cut under the site bar */}
 												<img
-												src={cld(url, FULL)}
-												srcset={fullSrcset(url, sizeOf(url, imageSizes)?.[0]) ?? landscapeSrcset(url)}
-												sizes="(min-width: 1280px) 1200px, 100vw"
+												src={gtSrc(fileName(url))}
+												srcset={gtSrcset(fileName(url))}
+												sizes="(min-width: 1248px) 1200px, calc(100vw - 48px)"
 												alt={project.title}
 												loading="lazy"
 												fetchpriority={zoneIdx === 0 && imgIdx < 2 ? "high" : undefined}
 												class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
 												data-lb
 												data-lb-kind="desktop"
-												data-lb-src={`/gamingtech/${fileName(url)}.webp`}
+												data-lb-src={GT_FILES[fileName(url)].sr}
 												data-lb-w={gtFileSize(url)?.[0]}
 												data-lb-h={gtFileSize(url)?.[1]}
 												data-lb-fit="real"
@@ -744,6 +756,8 @@ const visual = topLayouts[project.slug];
 											<div class="gt-row">
 												{row.map((it) => (
 													<div class="gt-item img-skeleton" data-desktop-item style={`--ar: ${it.ar.toFixed(5)}; aspect-ratio: ${it.w} / ${it.h};`}>
+														{/* V15, S176: AVIF first (lighter), WebP for the other browsers */}
+														<picture style="display:contents"><source type="image/avif" srcset={gtSrcsetAvif(it.name)} sizes={it.sizes} />
 														<img
 															src={it.src}
 															srcset={it.srcset}
@@ -763,9 +777,9 @@ const visual = topLayouts[project.slug];
 															tabindex="0"
 															role="button"
 															aria-label={`${project.title}: open image full size`}
-															onload="this.parentElement.classList.add('is-loaded')"
-															onerror="this.parentElement.classList.add('is-loaded')"
-														/>
+															onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+															onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+														/></picture>
 													</div>
 												))}
 											</div>
@@ -822,6 +836,35 @@ const visual = topLayouts[project.slug];
 		@media (prefers-reduced-motion: reduce) {
 			.img-skeleton { animation: none; }
 			.img-skeleton > img, .img-skeleton > picture > img { transition: none; }
+		}
+
+		/* V15, S178: desktop captures, from 640 px (tablet, laptop, desktop): 2 per row, every case
+		   the same size (16:10), the image fills it from its top (the bottom is cut); a click opens
+		   the whole image in the viewer. Same 40 px gap as before. Not the banner galleries (zones
+		   "Gallery": GamingTech, Tradologic, UI/UX, branding, S67) nor the narrow items (emails),
+		   which keep their layout. Phones: unchanged. */
+		@media (min-width: 640px) {
+			section:not([data-zone-label="Gallery"]) [data-desktop-stack] {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 40px;
+			}
+			section:not([data-zone-label="Gallery"]) [data-desktop-stack] > * { margin-block: 0 !important; }
+			section:not([data-zone-label="Gallery"]) [data-desktop-stack] > [data-desktop-item] {
+				aspect-ratio: 16 / 10;
+				overflow: hidden;
+				min-height: 0;
+			}
+			section:not([data-zone-label="Gallery"]) [data-desktop-zone][data-dark-zone="0"] [data-desktop-stack] > [data-desktop-item] {
+				box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+			}
+			section:not([data-zone-label="Gallery"]) [data-desktop-stack] > [data-desktop-item] > img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: top center;
+				box-shadow: none;
+			}
 		}
 
 		/* V11, S121 + S125 (replaces the edge-to-edge of étape 18): GamingTech, phones and

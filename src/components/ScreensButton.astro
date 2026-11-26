@@ -1,0 +1,45 @@
+---
+// V15, S179: "See the screens", next to the main button at the top of a Work or AI Lab page
+// that has a gallery (to the right of "Visit live site" / "View live demo", 16 px apart, as
+// "See work" and "AI Lab Work" in the home Hero). Same style as the Hero's "AI Lab Work"
+// button (choice A of David: outline, no fill, same corners, no orange); height 44 px, the height of
+// "Visit live site" (answer of CL2 / David, 26/11, point 10 of the V15 report), then
+// the site chevron to the right (we stay on the site). A click scrolls softly to the start
+// of the gallery, under the top menu (instant with "reduce motion").
+import Chevron from './Chevron.astro';
+interface Props { target: string; class?: string }
+const { target, class: cls } = Astro.props;
+---
+<a href={target} class:list={['screens-btn btn-outline-ink inline-flex h-[44px] items-center justify-center rounded-pill px-7 text-center text-sm font-semibold transition-colors', cls]} data-screens-btn>
+	<span class="inline-flex items-center">See the screens<Chevron dir="right" /></span>
+</a>
+
+<style>
+	.btn-outline-ink {
+		border: 1.5px solid #0d101a;
+		color: #0d101a;
+	}
+	:global([data-theme='dark']) .btn-outline-ink {
+		border-color: #ffffff;
+		color: #ffffff;
+	}
+	.btn-outline-ink:hover {
+		background-color: var(--color-ink);
+		color: var(--color-bg);
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLAnchorElement>('[data-screens-btn]').forEach((a) => {
+		if (a.dataset.bound) return;
+		a.dataset.bound = '1';
+		a.addEventListener('click', (e) => {
+			const id = a.getAttribute('href')!.slice(1);
+			const el = document.getElementById(id) ?? document.querySelector<HTMLElement>('.zone-sec');
+			if (!el) return;
+			e.preventDefault();
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+		});
+	});
+</script>

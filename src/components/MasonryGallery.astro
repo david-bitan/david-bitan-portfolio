@@ -12,7 +12,8 @@
 // Wide compositions (wider than tall) follow under the cases, each on its
 // own row, left-aligned, at most their own width.
 import { imageSizes } from '../data/imageSizes';
-import { cld, sizeOf, shotSrc, shotSrcset, fullSrcset } from '../lib/cloudinary';
+import { cld, sizeOf, shotSrc, shotSrcset, fullSrcset, imageKey } from '../lib/cloudinary';
+import { UPSCALED } from '../data/upscaled';
 
 interface Props {
 	urls: string[];
@@ -25,6 +26,10 @@ interface Props {
 }
 const { urls, alt, framed = true, priority = false, layout = 'phone', kind = 'mobile' } = Astro.props;
 const items = urls.map((url) => ({ url, size: sizeOf(url, imageSizes) }));
+// V15, S177: a phone capture enlarged with EDSR (src/data/upscaled.ts) is served from public/shots/:
+// in the case, only its top (what the case shows), in 3 widths; in the viewer, the whole capture.
+const up = (url: string) => UPSCALED[imageKey(url)];
+const srcset = (l: [number, string, number][]) => l.map(([w, f]) => `${f} ${w}w`).join(', ');
 const tall = items.filter((i) => !i.size || i.size[0] <= i.size[1]);
 const wide = items.filter((i) => i.size && i.size[0] > i.size[1]);
 const caseMax = Math.min(...tall.map((i) => (i.size ? i.size[0] : 375)));
@@ -48,19 +53,19 @@ const wideSrcset = (url: string, w: number) =>
 			{tall.map(({ url, size }, i) => (
 				<figure class:list={['pg-card', { 'mg-framed': framed }]}>
 					<img
-						src={shotSrc(url, size)}
-						srcset={shotSrcset(url, size)}
+						src={up(url) ? up(url).card[2][1] : shotSrc(url, size)}
+						srcset={up(url) ? srcset(up(url).card) : shotSrcset(url, size)}
 						sizes="(min-width: 1024px) 282px, (min-width: 640px) 348px, 100vw"
-						width={size?.[0]}
-						height={size?.[1]}
+						width={up(url) ? up(url).card[2][0] : size?.[0]}
+						height={up(url) ? up(url).card[2][2] : size?.[1]}
 						alt={alt}
 						loading={priority && i < 2 ? 'eager' : 'lazy'}
 						decoding="async"
 						data-lb
 						data-lb-kind={kind}
-						data-lb-src={lbSrc(url, kind)}
-						data-lb-srcset={fullSrcset(url, size?.[0])}
-						data-lb-w={size?.[0]}
+						data-lb-src={up(url) ? up(url).full[up(url).full.length - 1][1] : lbSrc(url, kind)}
+						data-lb-srcset={up(url) ? srcset(up(url).full) : fullSrcset(url, size?.[0])}
+						data-lb-w={up(url) ? up(url).w : size?.[0]}
 						tabindex="0"
 						role="button"
 						aria-label={`${alt}: open capture ${i + 1} full size`}
@@ -211,6 +216,11 @@ const wideSrcset = (url: string, w: number) =>
 		border-radius: var(--radius-box);
 		corner-shape: superellipse(3);
 		background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+	}
+	/* V15, S178 c: from 640 px, identical cases the size of a phone screen, 375 x 812 (was 375 x 800);
+	   phones (< 640 px) unchanged (S178 d). */
+	@media (min-width: 640px) {
+		.pg-card { aspect-ratio: 375 / 812; }
 	}
 	.pg-card > img {
 		display: block;

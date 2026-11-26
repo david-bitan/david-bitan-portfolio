@@ -12,17 +12,24 @@
 // V12 ajout 2, S144.9: in this button the ↗ sits 6 px from the text (.ext-arr-btn).
 // S144.4: 'text' is hidden below 1024 px (max-lg:, 1023 px included): at exactly
 // 1023 px the page showed both buttons; now only the 'visual' one, as from 640 to 1022 px.
-interface Props { href: string; place: 'text' | 'visual' | 'always' }
-const { href, place } = Astro.props;
+// V15, S179: `screens` adds "See the screens" to the right of this button (desktop and laptop, >= 1024 px);
+// below 1024 px (answer A of David to question 3 of the V15 report): always one under the other, full
+// width, 16 px apart (as "See work" and "AI Lab Work" in the home Hero on phones). `href` empty: the button alone.
+// The flex classes follow `place`: 'visual' stays hidden from 1024 px (a "lg:flex" there showed a 2nd row
+// of buttons over the intro on desktop), 'text' stays hidden below 1024 px.
+import ScreensButton from './ScreensButton.astro';
+interface Props { href?: string; place: 'text' | 'visual' | 'always'; screens?: boolean }
+const { href, place, screens = false } = Astro.props;
 const show = place === 'text' ? 'max-lg:hidden' : place === 'visual' ? 'min-[1024px]:hidden' : '';
 ---
-<div class:list={['live-site-wrap mt-6', show]}>
-	<a
+<div class:list={['live-site-wrap mt-6', show, { 'max-lg:flex max-lg:flex-col max-lg:gap-4': screens && place !== 'text', 'lg:flex lg:items-center lg:gap-4': screens && place !== 'visual' }]}>
+	{href && <a
 		href={href}
 		target="_blank"
 		rel="noopener"
 		class="inline-flex items-center rounded-pill bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg max-lg:flex max-lg:w-full max-lg:justify-center"
 	>
 		<span>Visit live site<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
-	</a>
+	</a>}
+	{screens && <ScreensButton target="#screens" class="max-lg:flex max-lg:w-full" />}
 </div>

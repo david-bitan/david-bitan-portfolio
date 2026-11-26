@@ -229,9 +229,6 @@ Brenneko then builds the report: money in and out, spending by category and mont
 				'Tested in a headless browser: 13 screen sizes in portrait and landscape, seven languages, dark and light',
 			],
 		},
-		nextSteps: [
-			{ title: 'A month in review', body: 'At the end of each month, Brenneko would compare the new statement with the previous ones and point out what changed: a new subscription, a category that grew, a payment that stopped.' },
-		],
 		gallery: [
 			'/lab-assets/brenneko/report.webp',
 			'/lab-assets/brenneko/answer.webp',
@@ -323,9 +320,6 @@ People need to trust an AI reader, so I designed Margin around one rule: if you 
 				'Tested in a headless browser: full flow, ten languages, five screen widths from 320 to 1440 px',
 			],
 		},
-		nextSteps: [
-			{ title: 'Margin where you already read', body: 'A browser extension: select a clause on any page, right-click “Explain in Margin”, and the text opens in Margin, ready to analyse. Reading a document and understanding it would become the same gesture.' },
-		],
 		gallery: [
 			'/lab-assets/margin/report.webp',
 			'/lab-assets/margin/source.webp',

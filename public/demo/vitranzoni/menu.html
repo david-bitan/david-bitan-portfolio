@@ -1569,7 +1569,6 @@ html.reserve-lock { overflow: hidden; }
       <li><a href="index.html#story">Our story</a></li>
       <li><a href="menu.html">Menu</a></li>
       <li><a href="#reserve" data-reserve>Reserve</a></li>
-      <li><a href="#" aria-label="Instagram">Instagram</a></li>
     </ul>
     <p class="footer-note">© 2026 · Fictional AI Lab experiment, not affiliated with any company of the same name</p>
   </div>
@@ -2101,11 +2100,15 @@ html.reserve-lock { overflow: hidden; }
 		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 		transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s ease;
 	}
+	/* V15, S187: squircle corners, same 10 px radius; the edge side stays straight. */
+	@supports (corner-shape: superellipse(3)) {
+		.dbk-full, .dbk-tab { corner-shape: superellipse(3); }
+	}
 	.dbk-full {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		height: 52px;
+		height: 44px; /* V15, S187: 52 -> 44 px (Apple's minimum touch target) */
 		padding: 0 16px;
 		font: 700 11px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
 		letter-spacing: 0.14em;
@@ -2171,6 +2174,10 @@ html.reserve-lock { overflow: hidden; }
 	@media (prefers-reduced-motion: reduce) {
 		.dbk-full, .dbk-tab { transition: opacity 0.2s ease; }
 	}
+	/* V15, S187: at the very bottom of the page, the last footer line stops 8 px above the
+	   top of this button (bottom offset + 44 px + 8 px), only while the button shows. */
+	@media (max-width: 1023px) { .footer { padding-bottom: calc(24px + 44px + 8px); } }
+	@media (max-width: 640px)  { .footer { padding-bottom: calc(18px + 44px + 8px); } }
 </style>
 <script>
 	(function () {
@@ -2280,6 +2287,217 @@ html.reserve-lock { overflow: hidden; }
 	new MutationObserver(() => { if (!q) q = requestAnimationFrame(fix); }).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
 	addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { for (const [node, text] of orig) node.data = text; orig.clear(); document.querySelectorAll("[data-nw]").forEach((e) => delete e.dataset.nw); fix(); }, 200); });
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix); else fix();
+})();
+</script>
+<!-- V15, S186: "Reserve a table", the time and guests menus and the date field in the style of
+     the demo. The browser's own <select> and <input type="date"> stay in the form (hidden) and
+     carry the values, so sending, checking and resetting the form work as before. Every menu
+     and the calendar open and close with a short animation (instant with "reduce motion").
+     Keyboard: Enter / Space / arrow down opens, arrows move, Enter picks, Escape closes. -->
+<style>
+.rf-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.reserve-field { position: relative; }
+.rf-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px;
+  font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--noir); text-align: left;
+  background: transparent; border: 0; border-bottom: 1px solid rgba(15, 14, 12, 0.2); border-radius: 0;
+  padding: 8px 0 10px; cursor: pointer; transition: border-color 0.3s ease;
+}
+.rf-trigger:hover, .rf-trigger:focus-visible, .rf-trigger[aria-expanded="true"] { border-bottom-color: var(--or); outline: none; }
+.rf-trigger:focus-visible { box-shadow: 0 2px 0 0 var(--or); }
+.rf-trigger .rf-value.is-empty { color: rgba(15, 14, 12, 0.4); }
+.rf-trigger svg { flex-shrink: 0; color: var(--noir); transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1); }
+.rf-trigger[aria-expanded="true"] .rf-chev { transform: rotate(180deg); }
+.rf-trigger .rf-cal { color: var(--or); }
+.rf-pop {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+  background: var(--ivoire); border: 1px solid rgba(176, 141, 75, 0.35);
+  box-shadow: 0 24px 48px -20px rgba(15, 14, 12, 0.45);
+  opacity: 0; transform: translateY(-4px) scale(0.98); transform-origin: top center;
+  visibility: hidden; pointer-events: none;
+  transition: opacity 0.14s ease-out, transform 0.14s ease-out, visibility 0s linear 0.14s;
+}
+.rf-pop.is-open {
+  opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s;
+}
+.rf-list { list-style: none; margin: 0; padding: 6px 0; max-height: 264px; overflow-y: auto; outline: none; }
+.rf-group { padding: 10px 16px 4px; font-family: var(--sans); font-size: 10px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--or); }
+.rf-opt { display: flex; align-items: center; min-height: 40px; padding: 0 16px; font-family: var(--sans); font-size: 15px; color: var(--noir); cursor: pointer; }
+.rf-opt.is-active { background: rgba(176, 141, 75, 0.14); }
+.rf-opt[aria-selected="true"] { color: var(--or); font-weight: 500; }
+.rf-cal-pop { left: 0; right: auto; width: 300px; max-width: calc(100vw - 48px); padding: 14px 14px 12px; }
+.rf-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rf-cal-title { font-family: var(--serif-display); font-size: 18px; color: var(--noir); }
+.rf-cal-nav { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid rgba(176, 141, 75, 0.35); background: transparent; color: var(--noir); cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease; }
+.rf-cal-nav:hover:not(:disabled) { background: var(--noir); color: var(--or-clair); }
+.rf-cal-nav:disabled { opacity: 0.35; cursor: default; }
+.rf-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.rf-cal-dow { text-align: center; font-family: var(--sans); font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--or); padding: 6px 0; }
+.rf-day { height: 36px; border: 0; background: transparent; font-family: var(--sans); font-size: 14px; color: var(--noir); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.rf-day:hover:not(:disabled) { background: rgba(176, 141, 75, 0.14); }
+.rf-day:focus-visible { outline: 1px solid var(--or); outline-offset: -1px; }
+.rf-day.is-today { box-shadow: inset 0 -2px 0 0 var(--or-clair); }
+.rf-day[aria-pressed="true"] { background: var(--or); color: var(--ivoire); }
+.rf-day:disabled { color: rgba(15, 14, 12, 0.25); cursor: default; }
+.rf-day.is-out { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .rf-pop, .rf-pop.is-open { transform: none; transition: opacity 0.12s ease, visibility 0s; }
+  .rf-trigger svg { transition: none; }
+}
+</style>
+<script>
+(() => {
+  const form = document.getElementById('reserveForm');
+  if (!form) return;
+  const chev = '<svg class="rf-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  const calIco = '<svg class="rf-cal" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  let openOne = null;
+  let px = -1, py = -1; // last pointer position: a list that opens or scrolls under a still pointer must not move the keyboard choice
+  document.addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; }, true);
+  const closeOpen = (focusBack) => { if (openOne) openOne.close(focusBack); };
+  document.addEventListener('pointerdown', (e) => { if (openOne && !openOne.root.contains(e.target)) closeOpen(false); });
+
+  // ---- menus (time, guests)
+  form.querySelectorAll('select').forEach((sel) => {
+    const field = sel.closest('.reserve-field');
+    const label = field.querySelector('label');
+    sel.classList.add('rf-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    const id = sel.id;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'rf-trigger'; btn.id = id + 'Btn';
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="rf-value"></span>' + chev;
+    label.htmlFor = btn.id; label.id = id + 'Label';
+    btn.setAttribute('aria-labelledby', label.id + ' ' + btn.id);
+    const pop = document.createElement('div'); pop.className = 'rf-pop'; pop.inert = true;
+    const list = document.createElement('ul'); list.className = 'rf-list'; list.setAttribute('role', 'listbox'); list.tabIndex = -1; list.id = id + 'List';
+    list.setAttribute('aria-labelledby', label.id);
+    const opts = [];
+    const add = (o) => {
+      if (o.disabled && o.value === '') return;
+      const li = document.createElement('li'); li.className = 'rf-opt'; li.setAttribute('role', 'option');
+      li.id = id + 'Opt' + opts.length; li.textContent = o.textContent; li.dataset.value = o.value;
+      li.addEventListener('click', () => { choose(opts.indexOf(li)); close(true); });
+      // only a real pointer move (Chrome also sends one when the list opens under a still pointer)
+      li.addEventListener('pointermove', (e) => { if (e.clientX === px && e.clientY === py) return; px = e.clientX; py = e.clientY; setActive(opts.indexOf(li)); });
+      list.appendChild(li); opts.push(li);
+    };
+    for (const ch of sel.children) {
+      if (ch.tagName === 'OPTGROUP') {
+        const g = document.createElement('li'); g.className = 'rf-group'; g.setAttribute('role', 'presentation'); g.textContent = ch.label; list.appendChild(g);
+        for (const o of ch.children) add(o);
+      } else add(ch);
+    }
+    pop.appendChild(list); field.appendChild(btn); field.appendChild(pop);
+    let active = -1;
+    const setActive = (i) => {
+      opts.forEach((o, k) => o.classList.toggle('is-active', k === i)); active = i;
+      if (i >= 0) { list.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
+    };
+    const sync = () => {
+      const v = sel.value; const val = btn.querySelector('.rf-value');
+      const ph = sel.querySelector('option[value=""]');
+      const i = opts.findIndex((o) => o.dataset.value === v && v !== '');
+      opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+      val.textContent = i >= 0 ? opts[i].textContent : (ph ? ph.textContent : '');
+      val.classList.toggle('is-empty', i < 0);
+    };
+    const choose = (i) => { if (i < 0) return; sel.value = opts[i].dataset.value; sel.dispatchEvent(new Event('change', { bubbles: true })); sync(); };
+    const open = () => {
+      closeOpen(false); openOne = ctl;
+      pop.inert = false; pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
+      const i = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+      setActive(i >= 0 ? i : 0); list.focus({ preventScroll: true });
+    };
+    const close = (focusBack) => {
+      pop.classList.remove('is-open'); pop.inert = true; btn.setAttribute('aria-expanded', 'false'); list.removeAttribute('aria-activedescendant');
+      if (openOne === ctl) openOne = null; if (focusBack) btn.focus({ preventScroll: true });
+    };
+    const ctl = { root: field, close };
+    btn.addEventListener('click', () => (pop.classList.contains('is-open') ? close(true) : open()));
+    btn.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+    list.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowDown') { e.preventDefault(); setActive(Math.min(opts.length - 1, active + 1)); }
+      else if (k === 'ArrowUp') { e.preventDefault(); setActive(Math.max(0, active - 1)); }
+      else if (k === 'Home') { e.preventDefault(); setActive(0); }
+      else if (k === 'End') { e.preventDefault(); setActive(opts.length - 1); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(active); close(true); }
+      else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (k === 'Tab') { close(false); }
+    });
+    form.addEventListener('reset', () => setTimeout(sync, 0));
+    sel.addEventListener('change', sync); // a value set from elsewhere (autofill, script) shows too
+    sync();
+  });
+
+  // ---- date
+  const inp = document.getElementById('rDate');
+  if (inp) {
+    const field = inp.closest('.reserve-field'); const label = field.querySelector('label');
+    inp.classList.add('rf-native'); inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rf-trigger'; btn.id = 'rDateBtn';
+    btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="rf-value"></span>' + calIco;
+    label.htmlFor = btn.id; label.id = 'rDateLabel'; btn.setAttribute('aria-labelledby', 'rDateLabel rDateBtn');
+    const pop = document.createElement('div'); pop.className = 'rf-pop rf-cal-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Choose a date'); pop.inert = true; // closed: nothing inside can take the focus
+    pop.innerHTML = '<div class="rf-cal-head"><button type="button" class="rf-cal-nav" data-m="-1" aria-label="Previous month"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="rf-cal-title" aria-live="polite"></span><button type="button" class="rf-cal-nav" data-m="1" aria-label="Next month"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="rf-cal-grid"></div>';
+    field.appendChild(btn); field.appendChild(pop);
+    const grid = pop.querySelector('.rf-cal-grid'); const title = pop.querySelector('.rf-cal-title');
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const today = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+    const minD = () => (inp.min ? parse(inp.min) : today());
+    let view = today(); let focusD = today();
+    const fmt = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+    const render = () => {
+      const y = view.getFullYear(), m = view.getMonth();
+      title.textContent = new Date(y, m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const prev = pop.querySelector('[data-m="-1"]'); const mn = minD();
+      prev.disabled = y < mn.getFullYear() || (y === mn.getFullYear() && m <= mn.getMonth());
+      grid.innerHTML = '';
+      ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((d) => { const e = document.createElement('div'); e.className = 'rf-cal-dow'; e.textContent = d; e.setAttribute('aria-hidden', 'true'); grid.appendChild(e); });
+      const first = new Date(y, m, 1); const lead = (first.getDay() + 6) % 7; const n = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < lead; i++) { const e = document.createElement('span'); e.className = 'rf-day is-out'; grid.appendChild(e); }
+      const sel = inp.value; const t = iso(today());
+      for (let d = 1; d <= n; d++) {
+        const date = new Date(y, m, d); const b = document.createElement('button'); b.type = 'button'; b.className = 'rf-day'; b.textContent = String(d);
+        b.dataset.d = iso(date); b.setAttribute('aria-label', fmt(date)); b.setAttribute('aria-pressed', String(iso(date) === sel));
+        if (iso(date) === t) b.classList.add('is-today');
+        if (date < mn) b.disabled = true;
+        b.tabIndex = iso(date) === iso(focusD) ? 0 : -1;
+        b.addEventListener('click', () => { inp.value = b.dataset.d; inp.dispatchEvent(new Event('change', { bubbles: true })); sync(); close(true); });
+        grid.appendChild(b);
+      }
+    };
+    const focusDay = () => { const b = grid.querySelector('[data-d="' + iso(focusD) + '"]'); if (b) b.focus({ preventScroll: true }); };
+    const move = (days) => { const d = new Date(focusD); d.setDate(d.getDate() + days); if (d < minD()) return; focusD = d; if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) { view = new Date(d.getFullYear(), d.getMonth(), 1); render(); } else grid.querySelectorAll('.rf-day').forEach((b) => (b.tabIndex = b.dataset.d === iso(focusD) ? 0 : -1)); focusDay(); };
+    const sync = () => { const v = btn.querySelector('.rf-value'); v.textContent = inp.value ? fmt(parse(inp.value)) : 'Choose a date'; v.classList.toggle('is-empty', !inp.value); };
+    const open = () => {
+      closeOpen(false); openOne = ctl; focusD = inp.value ? parse(inp.value) : (today() < minD() ? minD() : today());
+      view = new Date(focusD.getFullYear(), focusD.getMonth(), 1); render();
+      pop.inert = false; pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); focusDay();
+    };
+    const close = (focusBack) => { pop.classList.remove('is-open'); pop.inert = true; btn.setAttribute('aria-expanded', 'false'); if (openOne === ctl) openOne = null; if (focusBack) btn.focus({ preventScroll: true }); };
+    const ctl = { root: field, close };
+    btn.addEventListener('click', () => (pop.classList.contains('is-open') ? close(true) : open()));
+    btn.addEventListener('keydown', (e) => { if (['ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+    pop.querySelectorAll('.rf-cal-nav').forEach((b) => b.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.m), 1); const d = new Date(view); if (d < minD()) d.setTime(minD().getTime()); focusD = d; render(); }));
+    pop.addEventListener('keydown', (e) => {
+      const k = e.key; const onDay = e.target.classList && e.target.classList.contains('rf-day');
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+      if (!onDay) return;
+      const map = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (k in map) { e.preventDefault(); move(map[k]); }
+      else if (k === 'PageUp' || k === 'PageDown') { e.preventDefault(); const d = new Date(focusD); d.setMonth(d.getMonth() + (k === 'PageUp' ? -1 : 1)); if (d < minD()) return; focusD = d; view = new Date(d.getFullYear(), d.getMonth(), 1); render(); focusDay(); }
+    });
+    pop.addEventListener('focusout', (e) => { if (!field.contains(e.relatedTarget) && e.relatedTarget) close(false); });
+    form.addEventListener('reset', () => setTimeout(sync, 0));
+    inp.addEventListener('change', sync);
+    sync();
+  }
 })();
 </script>
 </body>

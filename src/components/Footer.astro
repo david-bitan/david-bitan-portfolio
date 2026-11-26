@@ -38,7 +38,9 @@ const pages = [
 <footer id="contact" class:list={['site-footer scroll-mt-20 bg-footer-bg px-6', hideCta ? 'pt-12 pb-8 sm:pt-14' : 'pt-16 pb-8 sm:pt-20']}>
 	<div class="mx-auto max-w-[1200px]">
 		{/* V13 ajout 2, S165.7: mobile (< 640 px) only: the global text-wrap: balance (h1-h3) left "product" alone on a line at 390 px; plain wrapping gives balanced lines (Hiring a senior / product designer? / Let’s talk.): see .footer-cta below. Size and style unchanged. */}
-		{!hideCta && <h2 class="text-4xl font-extrabold tracking-tight footer-cta text-footer-ink sm:text-5xl">Hiring a senior product designer? Let’s talk.</h2>}
+		{/* V15, S181: from 640 px, 2 lines (break after the "?"); mobile keeps its 3 lines (S165.7). "Let’s talk." in orange
+		    italic at every width: exception validated by David (24/11) to the no-italic rule, for these two words only. */}
+		{!hideCta && <h2 class="text-4xl font-extrabold tracking-tight footer-cta text-footer-ink sm:text-5xl">Hiring a senior product designer?<br class="hidden sm:inline" /> <em class="footer-cta-talk">Let’s talk.</em></h2>}
 
 		<div class:list={['grid grid-cols-1 lg:grid-cols-[16rem_1px_minmax(0,1fr)] lg:gap-x-16', hideCta ? 'mt-0' : 'mt-10 sm:mt-12']}>
 			{/* Étape 13, 6: no visible "Pages" title any more. */}
@@ -95,7 +97,8 @@ const pages = [
 		</div>
 		{/* V13, S157: on its own line, just under the bottom line; same size and colour as "© {year} David Bitan". */}
 		{/* V13 ajout 2, S165.8: 16 px from the bottom line's text to this line (was 14): mt-0.5 (2 px). */}
-		<p class="mt-0.5 text-center text-xs text-footer-muted lg:text-left">All brand names, logos and project work shown belong to their respective owners.</p>
+		{/* V15, S182: 2 lines at every width, the break before "belong to" (the end no longer runs under the back button). */}
+		<p class="mt-0.5 text-center text-xs text-footer-muted lg:text-left">All brand names, logos and project work shown<br /> belong to their respective owners.</p>
 	</div>
 </footer>
 
@@ -104,6 +107,8 @@ const pages = [
 	@media (max-width: 639.98px) {
 		.footer-cta { text-wrap: wrap; }
 	}
+	/* V15, S181 */
+	.footer-cta-talk { color: #F25C24; font-style: italic; }
 	.footer-title {
 		font-size: 1.125rem;
 		line-height: 1.75rem;

@@ -512,7 +512,9 @@ import DownloadCV from '../components/DownloadCV.astro';
 			H0 = Math.min(...alone);
 			// 2. the cards taller than H0 get the link and a text cut on a line boundary
 			cards.forEach((c, i) => {
-				if (alone[i] <= H0 + 0.5) return; // fits whole: no link
+				// V15, S183: desktop and laptop (>= 1024 px), the shortest card (Ben) also gets "Read more":
+				// same card height (H0), its text cut earlier to make room for the link.
+				if (alone[i] <= H0 + 0.5 && !window.matchMedia('(min-width: 1024px)').matches) return; // fits whole: no link
 				const clip = clipOf(c);
 				btnOf(c).classList.add('is-on');
 				clip.style.height = '0px';

@@ -1377,8 +1377,9 @@
 		.footer-inner { grid-template-columns: 1fr; }
 		.footer-bottom { flex-direction: column; gap: 8px; }
 	}
-	/* V14 (CL2) : sous 640 px, place a droite du texte du bas de page = largeur du rond rose (46 px) + 16 px : rien ne passe sous le rond. */
-	@media (max-width: 639px) {
+	/* V14 (CL2) : sous 640 px, place a droite du texte du bas de page = largeur du rond rose (46 px) + 16 px : rien ne passe sous le rond.
+	   V15, S188 : la meme place jusqu'a 1023 px (tablette). */
+	@media (max-width: 1023px) {
 		.footer-bottom { padding-right: calc(var(--pad-x) + 62px); }
 	}
 
@@ -3102,11 +3103,15 @@
 		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 		transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s ease;
 	}
+	/* V15, S187: squircle corners, same 10 px radius; the edge side stays straight. */
+	@supports (corner-shape: superellipse(3)) {
+		.dbk-full, .dbk-tab { corner-shape: superellipse(3); }
+	}
 	.dbk-full {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		height: 52px;
+		height: 44px; /* V15, S187: 52 -> 44 px (Apple's minimum touch target) */
 		padding: 0 16px;
 		font: 700 11px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
 		letter-spacing: 0.14em;

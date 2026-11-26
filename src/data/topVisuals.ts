@@ -217,7 +217,7 @@ export const topVisuals: Record<string, TopCard[]> = {
 	],
 	'gamingtech': [
 		{ src: "/top-visuals/gamingtech/1.webp", w: 536, h: 262, title: "Sign-up funnel", desc: "Three steps to the bonus.", alt: "10Bet landing page: £200 welcome bonus box, Join now button and three numbered sign-up steps" },
-		{ src: "/top-visuals/gamingtech/2.webp", w: 576, h: 277, title: "10Bet casino", desc: "Main menu and game promo.", alt: "10Bet casino page: login bar, main navigation, sub menu and a Blood Suckers slot promo with Learn more button" },
+		{ src: "/top-visuals/gamingtech/2.webp", w: 576, h: 203, /* V15, S175: site bar cut off (was 277) */ title: "10Bet casino", desc: "Main menu and game promo.", alt: "10Bet casino page: sub menu and a Blood Suckers slot promo with Learn more button" },
 		{ src: "/top-visuals/gamingtech/3.webp", w: 376, h: 380, title: "VIP tiers", desc: "Platinum, Diamond and Gold.", alt: "10Bet VIP page: Platinum, Diamond and Gold tiers in hexagons, each with its perks" },
 	],
 	'margin': [
