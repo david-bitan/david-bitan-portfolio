@@ -80,8 +80,42 @@
 			img.sizes = w + 'px';
 			img.style.width = w + 'px';
 		}
+		// V16, S190 (rule of David, 26/11): on the main Work pages, the AI Lab pages and GamingTech,
+		// from 640 px, a desktop capture opens large: width of the window minus 40 px (20 px on each
+		// side), never more than 1 500 px (CSS pixels, whatever the Windows zoom). A taller image
+		// scrolls from its top, as before. Not concerned (unchanged): UI/UX work, Wochat, Tradologic,
+		// Craft, phone captures, and everything under 640 px.
+		const BIG_PAGE = /^\/(work|lab)\//.test(location.pathname) && !/^\/work\/(ui-ux-vintage|branding-old|tradologic)\/?$/.test(location.pathname);
+		const isBig = (t: HTMLElement | null) => !!t && BIG_PAGE && window.innerWidth >= 640 && (t.dataset.lbKind || 'desktop') === 'desktop';
+		function sizeBig() {
+			stage.style.padding = '';
+			stage.style.paddingLeft = stage.style.paddingRight = '0px'; // the 20 px come from the width below
+			// V16 ajout 1 (answer to "À valider" 1): the open image starts just under the close button,
+			// without touching it (8 px, like S144.15), as before the V16. Nothing else changes.
+			const cr = closeBtn.getBoundingClientRect();
+			stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+			const w = Math.min(window.innerWidth - 40, 1500);
+			img.sizes = w + 'px';
+			img.style.width = w + 'px';
+			img.style.maxWidth = 'none';
+			place();
+		}
 		function size() {
 			const t = opener;
+			if (isBig(t)) return sizeBig();
+			// V16 ajout 1, answer A to question 3 (S195 c): Tradologic casino-07 and casino-33 only
+			// (data-lb-fit="file"): real size of the file, width of the file / screen density, never
+			// wider than the window.
+			if (t?.dataset.lbFit === 'file' && t.dataset.lbW) {
+				stage.style.padding = '';
+				const dpr = window.devicePixelRatio || 1;
+				const room = window.innerWidth < 640 ? window.innerWidth : document.documentElement.clientWidth - 48;
+				const w = Math.floor(Math.min(+t.dataset.lbW / dpr, room));
+				img.sizes = w + 'px';
+				img.style.width = w + 'px';
+				place();
+				return;
+			}
 			if (t?.dataset.lbFit === 'real' && t.dataset.lbW) return sizeReal(t);
 			stage.style.padding = ''; // S144.15: other pages keep the viewer's own margins
 			// original width: known from the data, or learnt once from the first file loaded (see learn())
@@ -97,6 +131,15 @@
 				// V15, S180 a: a small original no longer opens smaller than in the page: at least
 				// the width it had in the page, never wider than the window.
 				if (nat < w * dpr) w = Math.min(Math.max(nat / dpr, inPage), vw - 48);
+				// V16 ajout 1, answer A to question 1 (S190 d): a phone capture opens at its V14 size on a
+				// normal screen, the same on every screen: the V14 file width (data-lb-v14w, e.g. 375 px)
+				// caps it, whatever the screen density; never smaller than in the page.
+				const v14w = +(t?.dataset.lbV14w || 0);
+				if (img.dataset.kind === 'mobile' && v14w) {
+					w = Math.min(want, vw - 48);
+					if (v14w < w) w = v14w;
+					w = Math.min(Math.max(w, inPage), vw - 48);
+				}
 			}
 			img.sizes = Math.ceil(w) + 'px';
 			img.style.width = Math.round(w) + 'px';

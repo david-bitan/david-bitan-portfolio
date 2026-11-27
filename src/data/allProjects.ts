@@ -662,8 +662,11 @@ Deliverables covered game lobbies, bonus systems, deposit funnels, promotional b
 		// V15, S175 (answer of CL2 / David, 26/11, point 2 of the V15 report): home card and share image
 		// without the 10Bet site bar, cut as the banners (cut casino-12, 4:3 centred crop as Cloudinary's
 		// c_fill g_north did, EDSR x4 then 1200 x 900). Was: https://res.cloudinary.com/akael/image/upload/v1785345993/portfolio/old-wix/casino/casino-12.webp
-		thumbnail: '/gamingtech/v15/thumb-casino-12.jpg',
-		cardThumb: '/gamingtech/v15/thumb-casino-12.webp',
+		// V16, S193 (choice of David): casino-03, the right part only (the woman with the gift, the film strip
+		// and the roulette), 4:3, no text, 10Bet logos of the popcorn pot and the chips erased (S194);
+		// from the EDSR x4 file of casino-03 (2408 px), crop 1460 x 1095 then 1200 x 900. V15 files in v15/old/.
+		thumbnail: '/gamingtech/v16/thumb-casino-03.jpg',
+		cardThumb: '/gamingtech/v16/thumb-casino-03.webp',
 		gallery: [
 			'https://res.cloudinary.com/akael/image/upload/e_improve:indoor:40/e_sharpen:40/v1785346052/portfolio/old-wix/sport-betting/sport-betting-06.webp',
 			'https://res.cloudinary.com/akael/image/upload/e_improve:indoor:40/e_sharpen:40/v1785346057/portfolio/old-wix/sport-betting/sport-betting-09.webp',

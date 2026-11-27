@@ -12,7 +12,7 @@
 // Wide compositions (wider than tall) follow under the cases, each on its
 // own row, left-aligned, at most their own width.
 import { imageSizes } from '../data/imageSizes';
-import { cld, sizeOf, shotSrc, shotSrcset, fullSrcset, imageKey } from '../lib/cloudinary';
+import { cld, sizeOf, shotSrc, shotSrcset, fullSrcset, imageKey, lbUp } from '../lib/cloudinary';
 import { UPSCALED } from '../data/upscaled';
 
 interface Props {
@@ -66,6 +66,7 @@ const wideSrcset = (url: string, w: number) =>
 						data-lb-src={up(url) ? up(url).full[up(url).full.length - 1][1] : lbSrc(url, kind)}
 						data-lb-srcset={up(url) ? srcset(up(url).full) : fullSrcset(url, size?.[0])}
 						data-lb-w={up(url) ? up(url).w : size?.[0]}
+						data-lb-v14w={size?.[0]}
 						tabindex="0"
 						role="button"
 						aria-label={`${alt}: open capture ${i + 1} full size`}
@@ -96,9 +97,10 @@ const wideSrcset = (url: string, w: number) =>
 						decoding="async"
 						data-lb
 						data-lb-kind={kind}
-						data-lb-src={lbSrc(url, kind)}
-						data-lb-srcset={fullSrcset(url, size?.[0])}
+						data-lb-src={lbUp(url)?.src ?? lbSrc(url, kind)}
+						data-lb-srcset={lbUp(url)?.srcset ?? fullSrcset(url, size?.[0])}
 						data-lb-w={size?.[0]}
+						data-lb-v14w={size?.[0]}
 						tabindex="0"
 						role="button"
 						aria-label={`${alt}: open image ${i + 1} full size`}
@@ -170,8 +172,8 @@ const wideSrcset = (url: string, w: number) =>
 					decoding="async"
 					data-lb
 					data-lb-kind="desktop"
-					data-lb-src={lbSrc(url, 'desktop')}
-					data-lb-srcset={fullSrcset(url, size![0])}
+					data-lb-src={lbUp(url)?.src ?? lbSrc(url, 'desktop')}
+					data-lb-srcset={lbUp(url)?.srcset ?? fullSrcset(url, size![0])}
 					data-lb-w={size![0]}
 					tabindex="0"
 					role="button"

@@ -96,8 +96,9 @@ const visual = topLayouts[project.slug];
 				href={project.demoUrl}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-flex items-center rounded-pill bg-accent px-7 py-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg max-lg:w-full max-lg:justify-center"
+				class="inline-flex items-center rounded-pill bg-accent px-7 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-ink hover:text-bg max-lg:w-full max-lg:justify-center"
 			>
+				{/* V16, S191: 44 px high (py-3), like "See the screens" and "Visit live site". */}
 				{/* V12 ajout 2, S144.8 + S144.9: the ↗ of "LinkedIn" in the footer (.ext-arr), 6 px from the text in buttons. */}
 				<span>View live demo<span class="ext-arr ext-arr-btn" aria-hidden="true">↗</span></span>
 			</a>
@@ -228,8 +229,9 @@ const visual = topLayouts[project.slug];
 				<p class="text-sm font-semibold uppercase tracking-widest text-muted">
 					Under the hood
 				</p>
+				{/* V16, S192: "Design system" becomes "Design foundations" (decision of David). */}
 				<h2 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-					Design system
+					Design foundations
 				</h2>
 
 				{/* Colors */}

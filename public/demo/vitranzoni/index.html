@@ -1047,6 +1047,12 @@ html.reserve-lock { overflow: hidden; }
 
 .lb-header { text-align: center; margin-bottom: 32px; }
 .lb-header .eyebrow { margin-bottom: 16px; }
+/* V16, S197: "Prenotazione" (small title of the "Reserve a table" window) was pre-hidden by the
+   scroll reveal and never revealed inside the window: it now shows with the window and its animation. */
+html.js-reveal-ready #reserveOverlay .lb-header .eyebrow { opacity: 1; transform: none; transition: none; }
+/* V16 ajout 1 (answer to "À valider" 4): same fix for "Benvenuti" (Sign up or log in) and "Il mio spazio" (My space). */
+html.js-reveal-ready #authOverlay .lb-header .eyebrow,
+html.js-reveal-ready #spaceOverlay .lb-header .eyebrow { opacity: 1; transform: none; transition: none; }
 .lb-title {
   font-family: var(--serif-display);
   font-weight: 400;

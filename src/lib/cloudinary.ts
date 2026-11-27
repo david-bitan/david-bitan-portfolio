@@ -139,11 +139,36 @@ export function shotSrcset(url: string, size?: [number, number]): string | undef
 // up to 3,840; c_limit never enlarges, so a smaller original simply comes back
 // at its own size (the viewer then reads it and caps the display).
 const FULL_WIDTHS = [640, 960, 1280, 1600, 2000, 2560, 3200, 3840];
-export function fullSrcset(url: string, origW?: number): string | undefined {
+// V16, S198: Cloudinary answers "400" when a resized file would be over 25 million pixels (measured on
+// the Top5 captures, 3,840 px wide and 9,000 to 20,000 px high: w_2560 and w_3200 failed). When the height
+// is known, those widths are left out and the largest safe width is offered instead; the original width
+// itself (no resize) still comes back, except for the Top5 article capture (76 MP), which has its own
+// file on the site (LOCAL_FULL) for the widths Cloudinary cannot give.
+const MAX_PX = 25e6;
+const LOCAL_FULL: Record<string, [string, number]> = {
+	'portfolio/top5/article/article-side-bar-1920.webp': ['/shots/top5/top5-article-side-bar-1920-3000.jpg', 3000],
+};
+// V16 ajout 1, answer A to question 2 (S190 e): the 4 desktop captures of Sonary Mailer and 3 of
+// Playright (768, 992, 1,200 px) enlarged x4 with EDSR, served from public/shots/ in the viewer only
+// (the page keeps its files). Key: imageKey(url). Each entry: [width, file].
+import { LB_UP } from '../data/upscaledDesktop';
+export function lbUp(url: string): { src: string; srcset: string } | undefined {
+	const l = LB_UP[imageKey(url)];
+	if (!l) return undefined;
+	return { src: l[l.length - 1][1], srcset: l.map(([w, f]) => `${f} ${w}w`).join(', ') };
+}
+export function fullSrcset(url: string, origW?: number, origH?: number): string | undefined {
 	if (!url.includes('/upload/')) return undefined;
 	const max = Math.min(origW || 3840, 3840);
-	return FULL_WIDTHS.filter((w) => w < max)
-		.concat(max)
-		.map((w) => `${cld(url, `c_limit,w_${w},q_100,f_auto,fl_progressive`)} ${w}w`)
-		.join(', ');
+	let widths = FULL_WIDTHS.filter((w) => w < max).concat(max);
+	const local = LOCAL_FULL[imageKey(url)];
+	if (origW && origH) {
+		const safe = Math.floor(Math.sqrt((MAX_PX * origW) / origH));
+		widths = widths.filter((w) => (w * w * origH) / origW <= MAX_PX || (w === origW && !local));
+		if (safe < max && !widths.includes(safe)) widths.push(safe);
+		widths.sort((a, b) => a - b);
+	}
+	const out = widths.map((w) => `${cld(url, `c_limit,w_${w},q_100,f_auto,fl_progressive`)} ${w}w`);
+	if (local) out.push(`${local[0]} ${local[1]}w`);
+	return out.join(', ');
 }
