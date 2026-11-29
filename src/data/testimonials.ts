@@ -20,6 +20,8 @@ export interface Testimonial {
 
 // Order validated by David (14/11): left to right, then the next row, on
 // the home page and on /about#recommendations.
+// V17, S211: About order validated by David (27/11): Elad, Leah, Ben, Yuri,
+// Daniel, Hadas, Liska, Hagay, Shir (home unchanged: Elad, Leah, Ben).
 export const testimonials: Testimonial[] = [
 	{
 		name: 'Elad Shachar',
@@ -63,17 +65,18 @@ export const testimonials: Testimonial[] = [
 		],
 	},
 	{
-		name: 'Hadas Blitz',
-		photo: '/recommendations/hadas-blitz.webp',
-		role: 'Product Manager, Playright (Ryze Beyond)',
-		relation: 'Worked with David on the same team',
-		featured: false, // étape 15, S56: on About only (home since ajout 1: Elad, Leah, Ben)
-		excerpt:
-			'During our four years working together at RYZE, he led the design of our gaming comparison platform, bringing authentic gaming aesthetics and visual flair to the product.',
+		name: 'Yuri Boruhov',
+		photo: '/recommendations/yuri-boruhov.webp',
+		role: 'SaaS UX/UI Expert',
+		relation: 'Managed David directly',
+		featured: false, // V17, S210: on About only (home: Elad, Leah, Ben)
 		text: [
-			'I highly recommend David as a talented and dedicated designer. During our four years working together at RYZE, he led the design of our gaming comparison platform, bringing authentic gaming aesthetics and visual flair to the product.',
-			'David has a wonderful eye for detail, not only in interface design, but also in creating striking custom artwork and thematic backgrounds for major global events and seasonal campaigns.',
-			'Beyond his creative skills, David is exceptionally punctual, meticulous, and deeply invested in the quality of his deliverables. He holds himself to very high standards and genuinely cares about the final product down to the finest detail. Any creative or product team would be lucky to have him.',
+			'I managed David at a product company in Tel Aviv, where we worked together on responsive web products and complex systems.',
+			'Through our shared creativity, we helped drive company growth, boosting revenue, improving conversion rates, and attracting new customers.',
+			'David is a fast learner, gets work done efficiently, and brings a deep understanding of UX/UI, along with the ability to apply AI tools in smart and practical ways.',
+			'I always knew I could rely on him. He’s responsible, committed, consistently positive, and always looking to grow and improve.',
+			'He understood me instantly, and every interaction ended with clarity, support, and a smile.',
+			'I truly enjoyed having him on my team.',
 		],
 	},
 	{
@@ -90,6 +93,20 @@ export const testimonials: Testimonial[] = [
 		],
 	},
 	{
+		name: 'Hadas Blitz',
+		photo: '/recommendations/hadas-blitz.webp',
+		role: 'Product Manager, Playright (Ryze Beyond)',
+		relation: 'Worked with David on the same team',
+		featured: false, // étape 15, S56: on About only (home since ajout 1: Elad, Leah, Ben)
+		excerpt:
+			'During our four years working together at RYZE, he led the design of our gaming comparison platform, bringing authentic gaming aesthetics and visual flair to the product.',
+		text: [
+			'I highly recommend David as a talented and dedicated designer. During our four years working together at RYZE, he led the design of our gaming comparison platform, bringing authentic gaming aesthetics and visual flair to the product.',
+			'David has a wonderful eye for detail, not only in interface design, but also in creating striking custom artwork and thematic backgrounds for major global events and seasonal campaigns.',
+			'Beyond his creative skills, David is exceptionally punctual, meticulous, and deeply invested in the quality of his deliverables. He holds himself to very high standards and genuinely cares about the final product down to the finest detail. Any creative or product team would be lucky to have him.',
+		],
+	},
+	{
 		name: 'Liska Oz',
 		photo: '/recommendations/liska-oz.webp',
 		role: 'Product Manager, Ryze Beyond',
@@ -101,17 +118,6 @@ export const testimonials: Testimonial[] = [
 		],
 	},
 	{
-		name: 'Shir Shukrun',
-		photo: '/recommendations/shir-shukrun.webp',
-		role: 'HRBP & Recruitment Manager, Ryze Beyond',
-		relation: 'Senior to David, not his direct manager',
-		text: [
-			'Accompanying David’s department as their HR at Ryze Beyond for most of his nearly 7 years at the company was a true privilege, both professionally and personally.',
-			'David is a rare and special combination of a top-tier professional and a person with a huge heart and remarkable emotional intelligence. Throughout his entire time with the company, he showed deep devotion, unwavering loyalty, and genuine commitment to every task and project. Beyond his professional skills, David is defined by extraordinary interpersonal relations: endless patience, an uncommon level of respect for everyone around him, and the rare ability to bring so much soul, warmth, and true human connection into the daily work.',
-			'He is someone who does everything with all his heart, making him a tremendous asset to any team and company culture. I recommend David with the warmest enthusiasm and full confidence that any company fortunate enough to have him will gain a devoted partner and a truly special human being.',
-		],
-	},
-	{
 		name: 'Hagay Dubinsky',
 		photo: '/recommendations/hagay-dubinsky.webp',
 		role: 'UI/UX Designer, Animator & Art',
@@ -120,6 +126,17 @@ export const testimonials: Testimonial[] = [
 			'I’ve had the pleasure of knowing David as a close colleague in the design and product space, and I can confidently say he is a true professional with deep knowledge and extensive experience in his field.',
 			'What sets David apart is his ability to balance two crucial qualities: on one hand, he is a dedicated team player who respects company standards and pays close attention to the smallest details when needed. On the other hand, he consistently looks at the bigger picture, taking a broad, systemic view of his work rather than just focusing on isolated tasks. He is always exploring new tools and workflows to optimize processes and bring real value to the organization.',
 			'Beyond his professional capabilities, David is simply a wonderful person to be around. He brings a calm, friendly, and positive atmosphere to every interaction, making collaboration effortless and enjoyable. Any team would be lucky to have him.',
+		],
+	},
+	{
+		name: 'Shir Shukrun',
+		photo: '/recommendations/shir-shukrun.webp',
+		role: 'HRBP & Recruitment Manager, Ryze Beyond',
+		relation: 'Senior to David, not his direct manager',
+		text: [
+			'Accompanying David’s department as their HR at Ryze Beyond for most of his nearly 7 years at the company was a true privilege, both professionally and personally.',
+			'David is a rare and special combination of a top-tier professional and a person with a huge heart and remarkable emotional intelligence. Throughout his entire time with the company, he showed deep devotion, unwavering loyalty, and genuine commitment to every task and project. Beyond his professional skills, David is defined by extraordinary interpersonal relations: endless patience, an uncommon level of respect for everyone around him, and the rare ability to bring so much soul, warmth, and true human connection into the daily work.',
+			'He is someone who does everything with all his heart, making him a tremendous asset to any team and company culture. I recommend David with the warmest enthusiasm and full confidence that any company fortunate enough to have him will gain a devoted partner and a truly special human being.',
 		],
 	},
 ];

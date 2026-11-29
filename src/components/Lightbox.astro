@@ -100,8 +100,47 @@
 			img.style.maxWidth = 'none';
 			place();
 		}
+		// V17, S206 + S207 (from 640 px): GamingTech small banners (rows of 2 or 3) and 4 Craft
+		// pictures (data-lb-thumb125) open at 1.25 x the width of their thumbnail, never wider than
+		// the window; GamingTech (data-lb-fit="real") also never wider than the real size of its
+		// file (file width / screen density). Phones: unchanged.
+		const thumb125 = (t: HTMLElement | null) => !!t && !!t.dataset.lbThumb125 && window.innerWidth >= 640;
+		function width125(t: HTMLElement) {
+			const dpr = window.devicePixelRatio || 1;
+			let w = t.getBoundingClientRect().width * 1.25;
+			const fw = +(t.dataset.lbW || 0);
+			if (t.dataset.lbFit === 'real' && fw) w = Math.min(w, fw / dpr);
+			// the window limit of the page: on GamingTech (S190 page) the same as the large images
+			// (window minus 20 px on each side, 1 500 px at most), elsewhere the viewer's usual margins
+			const room = isBig(t) ? Math.min(window.innerWidth - 40, 1500) : document.documentElement.clientWidth - 48;
+			return Math.floor(Math.min(w, room));
+		}
+		// V17, S205 (UI/UX work, from 640 px; data-lb-real-w = width of the original): real size =
+		// width of the original / screen density, never wider than the window; if that is smaller
+		// than 1.25 x the thumbnail, 1.25 x the thumbnail (never wider than the window either).
+		function widthReal125(t: HTMLElement) {
+			const dpr = window.devicePixelRatio || 1;
+			const real = +(t.dataset.lbRealW || 0) / dpr;
+			const w = Math.max(real, t.getBoundingClientRect().width * 1.25);
+			return Math.floor(Math.min(w, document.documentElement.clientWidth - 48));
+		}
 		function size() {
 			const t = opener;
+			if (t && (thumb125(t) || (t.dataset.lbRealW && window.innerWidth >= 640))) {
+				stage.style.padding = '';
+				if (thumb125(t) && isBig(t)) {
+					// GamingTech: the stage of the S190 viewer (no side padding, image just under the close button)
+					stage.style.paddingLeft = stage.style.paddingRight = '0px';
+					const cr = closeBtn.getBoundingClientRect();
+					stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+				}
+				const w = thumb125(t) ? width125(t) : widthReal125(t);
+				img.sizes = w + 'px';
+				img.style.width = w + 'px';
+				img.style.maxWidth = 'none';
+				place();
+				return;
+			}
 			if (isBig(t)) return sizeBig();
 			// V16 ajout 1, answer A to question 3 (S195 c): Tradologic casino-07 and casino-33 only
 			// (data-lb-fit="file"): real size of the file, width of the file / screen density, never
@@ -222,6 +261,7 @@
 		function widthFor(t: HTMLElement) {
 			// the same width as size() before the file is known (not for GamingTech real size)
 			if (window.innerWidth < 640) return window.innerWidth;
+			if (thumb125(t)) return width125(t); // V17, S207
 			const nat = +(t.dataset.lbW || 0) || +(t.dataset.lbOrig || 0) || Infinity;
 			const dpr = window.devicePixelRatio || 1;
 			const want = Math.max(inPage * 1.25, (t.dataset.lbKind || 'desktop') === 'mobile' ? 390 : 0);

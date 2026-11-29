@@ -4,7 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CraftFilters from '../components/CraftFilters.astro';
 import { craftItems } from '../data/craftItems';
-import { cld, FULL, landscapeSrcset, fullSrcset } from '../lib/cloudinary';
+import { cld, FULL, landscapeSrcset, fullSrcset, boost } from '../lib/cloudinary';
 import Lightbox from '../components/Lightbox.astro';
 import Chevron from '../components/Chevron.astro';
 
@@ -35,6 +35,9 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 	<CraftFilters categories={categories} />
 
 	<div class="mx-auto max-w-[1200px] px-6 min-[1248px]:px-0">
+		{/* V17, S203 + S207: Emoji set, Portrait study, Caped figure front and Caped figure
+		    three-quarter: the viewer shows the enlarged files (boostImages.ts) at 1.25 x the
+		    thumbnail (Lightbox.astro); their thumbnails do not change. */}
 		{/* V12, S142: the pieces as thumbnails: 4 per row on desktop and laptop (>= 1024 px),
 		    3 on tablets (640 to 1023 px), 2 on phones. A thumbnail opens the viewer (the
 		    same gallery as before) on that piece, full size. Built from craftItems, so a
@@ -61,8 +64,10 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 							role="button"
 							aria-label={`${item.title}: open full size`}
 							data-lb-kind="desktop"
-							data-lb-src={cld(item.image, FULL)}
-							data-lb-srcset={fullSrcset(item.image)}
+							data-lb-src={boost(item.image)?.src ?? cld(item.image, FULL)}
+							data-lb-srcset={boost(item.image)?.srcset ?? fullSrcset(item.image)}
+							data-lb-w={boost(item.image)?.w}
+							data-lb-thumb125={boost(item.image) ? '1' : undefined}
 							class="craft-thumb block aspect-square h-auto w-full cursor-zoom-in rounded-md bg-card object-cover"
 						/>
 						<figcaption class="craft-cap">

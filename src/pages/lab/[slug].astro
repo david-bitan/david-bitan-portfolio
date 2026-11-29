@@ -31,6 +31,19 @@ const lines = caseLines[project.slug];
 const nextSlug = nextOf(project.slug, LAB_ORDER);
 const next = nextSlug ? aiLabProjects.find((p) => p.slug === nextSlug) : null;
 
+// V17 ajout 1 (answer to "À valider 4"): the 17 captures redone at 2x in S202 also have a light 1x file
+// (<name>-1x.<ext>, half size). The gallery thumbnails take the 1x file on a 1x screen and the 2x file on a
+// 2x screen (srcset); the viewer always opens the 2x file (data-lb-src). Displayed size unchanged.
+const LIGHT_1X = new Set([
+	'/lab-assets/apex-athletic-club/coach-welcome.jpg', '/lab-assets/apex-athletic-club/coach-program.jpg',
+	'/lab-assets/apex-athletic-club/coach-profile.jpg', '/lab-assets/apex-athletic-club/coach-safety.jpg',
+	'/lab-assets/brenneko/columns.webp',
+	'/lab-assets/otium/home.webp', '/lab-assets/otium/approve.webp', '/lab-assets/otium/plan.webp', '/lab-assets/otium/seats.webp',
+	'/lab-assets/otium/summary.webp', '/lab-assets/otium/permissions.webp', '/lab-assets/otium/t-bot.webp', '/lab-assets/otium/my-trips.webp',
+	'/lab-assets/vitranzoni/reserve-form.jpg', '/lab-assets/vitranzoni/grazie.jpg', '/lab-assets/vitranzoni/my-space.jpg', '/lab-assets/vitranzoni/cancel.jpg',
+]);
+const light1x = (src: string) => (LIGHT_1X.has(src) ? src.replace(/(\.\w+)$/, '-1x$1') : undefined);
+
 const seoDescription = project.metaDesc ?? project.shortDesc;
 const seoOgImage = project.thumbnail;
 
@@ -316,7 +329,9 @@ const visual = topLayouts[project.slug];
 				project.gallery.map((src, i) => (
 					<div class="ai-lab-shot block overflow-hidden rounded-md bg-card sm:aspect-[16/10]">
 						<img
-							src={src}
+							src={light1x(src) ?? src}
+							srcset={light1x(src) ? `${light1x(src)} 1x, ${src} 2x` : undefined}
+							data-lb-src={light1x(src) ? src : undefined}
 							alt={`${project.title}: screenshot ${i + 1}`}
 							loading={i === 0 ? 'eager' : 'lazy'}
 							class="h-auto w-full object-cover sm:h-full sm:object-top"

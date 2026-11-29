@@ -77,7 +77,7 @@ const pages = [
 					</li>
 					<li>
 						<a href={linkedinUrl} target="_blank" rel="noopener" class="footer-link inline-flex min-h-11 items-center gap-2.5">
-							<Icon name="linkedin" class="footer-icon size-4 shrink-0" /><span>LinkedIn<span class="ext-arr" aria-hidden="true">↗</span></span><span class="sr-only"> (opens in a new tab)</span>
+							{/* V17 ajout 1 (answer B to question 1, S209 c): the official LinkedIn logo (unchanged file), white at 100 %, 14.5 px high like the phone icon; it never changes colour on hover; same visible gap before the word and same vertical centre as the mail and phone icons. */}<img src="/linkedin/InBug-White.png" alt="" aria-hidden="true" width="840" height="779" class="footer-li-bug" /><span>LinkedIn<span class="ext-arr" aria-hidden="true">↗</span></span><span class="sr-only"> (opens in a new tab)</span>
 						</a>
 					</li>
 					{/* V12, S134: the CV links (CV Pdf, CV Docx), their icons, the small line between
@@ -143,6 +143,9 @@ const pages = [
 	:global(.footer-icon) {
 		color: rgb(255 255 255 / 0.7);
 	}
+	/* V17 ajout 1 (S209 c): the mail and phone icons end 0.75 px inside their 16 px box, so the logo
+	   (which fills its box) gets 0.75 px more: the same visible gap before the word. */
+	.footer-li-bug { height: 14.5px; width: auto; flex-shrink: 0; margin-right: 0.75px; }
 	.footer-link:focus-visible,
 	.footer-accent:focus-visible {
 		outline: 2px solid #f25c24;

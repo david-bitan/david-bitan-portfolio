@@ -172,3 +172,17 @@ export function fullSrcset(url: string, origW?: number, origH?: number): string 
 	if (local) out.push(`${local[0]} ${local[1]}w`);
 	return out.join(', ');
 }
+
+// V17, S203: the enlarged local files (src/data/boostImages.ts) in place of the Cloudinary image.
+import { BOOST } from '../data/boostImages';
+export function boost(url: string): { src: string; srcset: string; avif: string; w: number; h: number } | undefined {
+	const b = BOOST[imageKey(url)];
+	if (!b) return undefined;
+	return {
+		src: b.files[b.files.length - 1][1],
+		srcset: b.files.map(([w, f]) => `${f} ${w}w`).join(', '),
+		avif: b.files.map(([w, , a]) => `${a} ${w}w`).join(', '),
+		w: b.w,
+		h: b.h,
+	};
+}

@@ -8,8 +8,9 @@ import Lightbox from '../../components/Lightbox.astro';
 import { imageSizes } from '../../data/imageSizes';
 import { GT_ROWS, GT_ENLARGED, GT_SIZES, GT_BANNERS_SR } from '../../data/gamingtechRows';
 import { GT_FILES, gtSrc, gtSrcset, gtSrcsetAvif } from '../../data/gamingtechFiles';
+import { UIUX_ORIG_W } from '../../data/boostImages';
 import { allProjects } from '../../data/allProjects';
-import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset, lbUp } from '../../lib/cloudinary';
+import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset, lbUp, boost, imageKey } from '../../lib/cloudinary';
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
 import { caseLines, nextOf, WORK_ORDER } from '../../data/caseLines';
 import CaseLines from '../../components/CaseLines.astro';
@@ -661,7 +662,7 @@ const visual = topLayouts[project.slug];
 							//     capped to natural width so it never upscales.
 							//   - Wide (natW ≥ 900) = normal desktop mockup → stays
 							//     full-width in the stack.
-							<div class:list={['mt-title', { 'gt-fill': project.slug === 'gamingtech' }]} data-desktop-zone data-dark-zone={isDarkZone ? '1' : '0'}>
+							<div class:list={['mt-title', { 'gt-fill': project.slug === 'gamingtech' }]} data-desktop-zone data-dark-zone={isDarkZone ? '1' : '0'} data-uiux-grid={project.slug === 'ui-ux-vintage' ? '1' : undefined}>
 								<div class="space-y-10" data-desktop-stack>
 									{zone.images.filter(({ url }) => !isNarrow(url) && !inGtRows(url) && !TRADO_PAIR.includes(fileName(url))).map(({ url }, imgIdx) => (
 										<div
@@ -702,7 +703,34 @@ const visual = topLayouts[project.slug];
 												onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
 												onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
 											/></picture>}
-											{!gtSr(url) && <img
+											{/* V17, S203 + S204 + S205: Wochat business card (branding-04) and UI/UX ui-ux-09: the
+											    enlarged files (boostImages.ts), AVIF first, WebP for the other browsers; in the page
+											    and in the viewer. */}
+											{!gtSr(url) && boost(url) && <picture style="display:contents">
+												<source type="image/avif" srcset={boost(url)!.avif} sizes="(min-width: 1280px) 1200px, 100vw" />
+												<img
+												src={boost(url)!.src}
+												srcset={boost(url)!.srcset}
+												sizes="(min-width: 1280px) 1200px, 100vw"
+												width={boost(url)!.w}
+												height={boost(url)!.h}
+												alt={project.title}
+												loading="lazy"
+												fetchpriority={zoneIdx === 0 && imgIdx < 2 ? "high" : undefined}
+												class={'block h-auto w-full' + (isDarkZone ? '' : ' shadow-md')}
+												data-lb
+												data-lb-kind="desktop"
+												data-lb-src={boost(url)!.src}
+												data-lb-srcset={boost(url)!.srcset}
+												data-lb-w={boost(url)!.w}
+												data-lb-real-w={project.slug === 'ui-ux-vintage' ? UIUX_ORIG_W[imageKey(url)] : undefined}
+												tabindex="0"
+												role="button"
+												aria-label={`${project.title}: open image full size`}
+												onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+												onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
+											/></picture>}
+											{!gtSr(url) && !boost(url) && <img
 												src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp` : cld(url, FULL)}
 												srcset={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp 1200w, /gamingtech/${fileName(url)}.webp ${gtEnlarged(url)!.w}w` : fullSrcset(url, sizeOf(url, imageSizes)?.[0], sizeOf(url, imageSizes)?.[1]) ?? landscapeSrcset(url)}
 												sizes="(min-width: 1280px) 1200px, 100vw"
@@ -717,6 +745,7 @@ const visual = topLayouts[project.slug];
 												data-lb-w={gtFileSize(url)?.[0] ?? sizeOf(url, imageSizes)?.[0]}
 												data-lb-h={gtFileSize(url)?.[1]}
 												data-lb-fit={gtNames ? 'real' : undefined}
+												data-lb-real-w={project.slug === 'ui-ux-vintage' ? UIUX_ORIG_W[imageKey(url)] : undefined}
 												tabindex="0"
 												role="button"
 												aria-label={`${project.title}: open image full size`}
@@ -808,6 +837,7 @@ const visual = topLayouts[project.slug];
 															data-lb-w={it.w}
 															data-lb-h={it.h}
 															data-lb-fit="real"
+															data-lb-thumb125={row.length > 1 ? '1' : undefined}
 															tabindex="0"
 															role="button"
 															aria-label={`${project.title}: open image full size`}
@@ -900,6 +930,34 @@ const visual = topLayouts[project.slug];
 				height: 100%;
 				object-fit: cover;
 				object-position: top center;
+				box-shadow: none;
+			}
+		}
+
+		/* V17, S205: UI/UX work only, from 640 px (tablet, laptop, desktop): a gallery of 2 per row,
+		   every case the same size (16:10, as the Work galleries), the image fills it and is centred
+		   (they are staged pictures, so not cut from the top); a click opens the whole image. The
+		   S67 width cap does not apply here. Phones: unchanged (full width, in the margins). */
+		@media (min-width: 640px) {
+			[data-uiux-grid] [data-desktop-stack] {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 40px;
+			}
+			[data-uiux-grid] [data-desktop-stack] > * { margin-block: 0 !important; }
+			[data-uiux-grid] [data-desktop-stack] > [data-desktop-item] {
+				aspect-ratio: 16 / 10;
+				overflow: hidden;
+				min-height: 0;
+				max-width: none !important;
+				margin-inline: 0 !important;
+				box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+			}
+			[data-uiux-grid] [data-desktop-stack] > [data-desktop-item] img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: center;
 				box-shadow: none;
 			}
 		}

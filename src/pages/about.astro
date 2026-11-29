@@ -196,7 +196,7 @@ import DownloadCV from '../components/DownloadCV.astro';
 		<p class="mt-4 text-sm font-semibold text-ink">Available now · <span class="whitespace-nowrap">Ashkelon, Israel</span> · <span class="whitespace-nowrap">Hybrid or remote, Tel Aviv area</span></p>
 		{/* Étape 12, 10 + 15, S50: one line, LinkedIn ↗ then the CV block, 32 px apart, no dot. */}
 		<div class="mt-6 flex flex-wrap items-center gap-x-8 text-sm">
-			<a href={linkedinUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold text-accent-text">LinkedIn<span class="sr-only"> (opens in a new tab)</span><span class="ext-arr" aria-hidden="true">↗</span></a>
+			<a href={linkedinUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold text-accent-text">{/* V17, S209: the official LinkedIn logo (unchanged file), black in light mode, white in dark mode, 15 px high like the CV icons; it never changes colour on hover. */}<img src="/linkedin/InBug-Black.png" alt="" aria-hidden="true" width="840" height="779" class="li-bug li-bug-light" /><img src="/linkedin/InBug-White.png" alt="" aria-hidden="true" width="840" height="779" class="li-bug li-bug-dark" />LinkedIn<span class="sr-only"> (opens in a new tab)</span><span class="ext-arr" aria-hidden="true">↗</span></a>
 			<DownloadCV />
 		</div>
 	</section>
@@ -216,7 +216,7 @@ import DownloadCV from '../components/DownloadCV.astro';
 		<div class="box-line rounded-lg bg-card p-card">
 			<p class="text-sm font-semibold uppercase tracking-widest text-accent-text">How this site was built</p>
 			<p class="mt-4 max-w-2xl text-lg">
-				I designed and built this portfolio with AI (Claude).
+				I designed and built this portfolio with AI (Claude), in Astro and Tailwind, hosted on Cloudflare. The AI Lab demos run on Llama 3.3.
 			</p>
 			<a
 				href="/colophon"
@@ -402,6 +402,12 @@ import DownloadCV from '../components/DownloadCV.astro';
 		transition: opacity 150ms ease;
 	}
 	@media (prefers-reduced-motion: reduce) { .reco-ell { transition: none; } }
+	/* V17, S209: official LinkedIn logo before "LinkedIn" (About): 15 px high, the same space
+	   before the word as the CV icons (set in px, measured), black in light mode, white in dark. */
+	.li-bug { height: 15px; width: auto; flex-shrink: 0; margin-right: 5.5px; position: relative; top: -0.25px; } /* visible gap and centre as measured on the CV icons */
+	.li-bug-dark { display: none; }
+	:root[data-theme='dark'] .li-bug-light { display: none; }
+	:root[data-theme='dark'] .li-bug-dark { display: block; }
 </style>
 
 <script>
