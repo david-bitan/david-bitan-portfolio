@@ -2874,7 +2874,7 @@
 
 	// Payload kept short on purpose: a compact URL stays at a low QR version,
 	// which is what survives a phone camera at arm's length.
-	function passUrl(ref) { return "https://apex-athletic.club/pass/" + ref; }
+	function passUrl(ref) { return "https://apex.example/pass/" + ref; }
 
 	let lastPass = null;
 
@@ -3266,7 +3266,7 @@
 					<div class="pc-media">
 						${flag}
 						<button type="button" class="pc-wish${saved ? " on" : ""}" data-wish="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from" : "Add to"} saved items">${HEART}</button>
-						<img src="https://images.unsplash.com/photo-${p.img}?auto=format&fit=crop&w=700&h=700&q=80" alt="${p.name}" loading="lazy" />
+						<img src="/demo/apex-athletic-club/media/unsplash/photo-${p.img}-w700-h700.avif" alt="${p.name}" loading="lazy" />
 						<button type="button" class="pc-quick" data-quick="${p.id}">Quick view</button>
 					</div>
 					<div class="pc-body">
@@ -3366,7 +3366,7 @@
 				const out = p.stock === 0;
 				return `
 				<div class="cart-line">
-					<img src="https://images.unsplash.com/photo-${p.img}?auto=format&fit=crop&w=200&h=200&q=80" alt="${p.name}" loading="lazy" />
+					<img src="/demo/apex-athletic-club/media/unsplash/photo-${p.img}-w200-h200.avif" alt="${p.name}" loading="lazy" />
 					<div class="cl-body">
 						<div class="cl-top">
 							<span class="cl-name">${p.name}</span>
@@ -3441,7 +3441,7 @@
 				const p = byId(l.id); if (!p) return "";
 				return `
 				<div class="cart-line">
-					<img src="https://images.unsplash.com/photo-${p.img}?auto=format&fit=crop&w=200&h=200&q=80" alt="${p.name}" loading="lazy" />
+					<img src="/demo/apex-athletic-club/media/unsplash/photo-${p.img}-w200-h200.avif" alt="${p.name}" loading="lazy" />
 					<div class="cl-body">
 						<div class="cl-top">
 							<span class="cl-name">${p.name}</span>
@@ -3536,7 +3536,7 @@
 			qvQty = 1;
 			qvSize = p.sizes ? p.sizes[Math.floor(p.sizes.length / 2)] : null;
 
-			document.getElementById("qv-img").src = "https://images.unsplash.com/photo-" + p.img + "?auto=format&fit=crop&w=900&h=900&q=80";
+			document.getElementById("qv-img").src = "/demo/apex-athletic-club/media/unsplash/photo-" + p.img + "-w900-h900.avif";
 			document.getElementById("qv-img").alt = p.name;
 			document.getElementById("qv-cat").textContent = CAT_LABEL[p.cat];
 			document.getElementById("qv-name").textContent = p.name;

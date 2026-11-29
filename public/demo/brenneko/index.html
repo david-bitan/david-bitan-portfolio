@@ -630,6 +630,16 @@ table.tb { width: 100%; border-collapse: collapse; font-size: 14.5px; font-varia
 	.rh .btn .lbl { display: none; }
 }
 @media (max-width: 360px) { .site-top .btn .lbl { display: none; } }
+/* V18 ajout 3, S214.9 (choice A of David, 29/11): from 361 px up to the width where the sign-in text fits, each language shows only its icon, as under 360 px */
+@media (max-width: 375.98px) { html[lang="en"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 416.98px) { html[lang="fr"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 418.98px) { html[lang="es"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 398.98px) { html[lang="de"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 371.98px) { html[lang="it"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 373.98px) { html[lang="ru"] .site-top .btn .lbl { display: none; } }
+@media (max-width: 362.98px) { html[lang="he"] .site-top .btn .lbl { display: none; } }
+/* V18 ajout 1, S214.1: under 340 px the top bar was 3 px too wide (320 px screen); 1 px less between its items (4 -> 3 px) is enough */
+@media (max-width: 339.98px) { .site-top { gap: 3px; } }
 @media (max-height: 640px) { .ov { place-items: start center; } }
 @media (max-width: 420px) { .how-c { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 400px) { .card.kpi { grid-column: span 12 !important; } .tb th, .tb td { padding-left: 4px; padding-right: 4px; } .tb td { font-size: 13.5px; } }

@@ -3,5 +3,10 @@ Brenneko uses these third-party components, each under its own licence (full tex
 - mammoth.js (Michael Williamson), BSD 2-Clause: vendor/mammoth-LICENSE.txt.
 - Lucide icons, ISC: vendor/lucide-LICENSE.txt.
 - IBM Plex Sans and IBM Plex Mono (IBM Corp.), SIL Open Font License 1.1: fonts/IBMPlex-OFL.txt.
+- Heebo (The Heebo Project Authors), SIL Open Font License 1.1: fonts/Heebo-OFL.txt.
 Excel files are read without a library (the browser's own unzip and XML parser).
 The sample statements in samples/ are invented; scripts/brenneko-samples in the repository rebuilds them.
+
+Built with Llama. Answers are written by Llama 3.3, provided by Meta and run on Cloudflare Workers AI.
+Llama 3.3 is licensed under the Llama 3.3 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+Use is subject to the Llama 3.3 Acceptable Use Policy. Brenneko does not present AI output as human-written and does not give legal, financial or medical advice.

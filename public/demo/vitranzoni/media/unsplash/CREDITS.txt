@@ -1,0 +1,32 @@
+Vitranzoni - photo credits
+All photos from Unsplash (https://unsplash.com), free to use under the Unsplash License: https://unsplash.com/license
+Copied from Unsplash with the exact settings the demo used before (width, height, crop, quality 80, AVIF), so nothing changes on screen.
+The photographer of each photo is named on its Unsplash page. File - original Unsplash address
+
+photo-1414235077428-338989a2e8c0-w2000.avif - https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=2000&q=80
+photo-1452195100486-9cc805987862-w900.avif - https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=900&q=80
+photo-1473093226795-af9932fe5856-w900.avif - https://images.unsplash.com/photo-1473093226795-af9932fe5856?auto=format&fit=crop&w=900&q=80
+photo-1476124369491-e7addf5db371-w900.avif - https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=900&q=80
+photo-1488477181946-6428a0291777-w900.avif - https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80
+photo-1517427294546-5aa121f68e8a-w900.avif - https://images.unsplash.com/photo-1517427294546-5aa121f68e8a?auto=format&fit=crop&w=900&q=80
+photo-1519708227418-c8fd9a32b7a2-w900.avif - https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80
+photo-1541014741259-de529411b96a-w900.avif - https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=900&q=80
+photo-1544025162-d76694265947-w900.avif - https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80
+photo-1547592166-23ac45744acd-w900.avif - https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80
+photo-1547595628-c61a29f496f0-w1200.avif - https://images.unsplash.com/photo-1547595628-c61a29f496f0?auto=format&fit=crop&w=1200&q=80
+photo-1551183053-bf91a1d81141-w900.avif - https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80
+photo-1567206563064-6f60f40a2b57-w900.avif - https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?auto=format&fit=crop&w=900&q=80
+photo-1572695157366-5e585ab2b69f-w900.avif - https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=900&q=80
+photo-1574071318508-1cdbab80d002-w900.avif - https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=900&q=80
+photo-1577219491135-ce391730fb2c-w1200.avif - https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1200&q=80
+photo-1595295333158-4742f28fbd85-w900.avif - https://images.unsplash.com/photo-1595295333158-4742f28fbd85?auto=format&fit=crop&w=900&q=80
+photo-1598103442097-8b74394b95c6-w900.avif - https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80
+photo-1600891964092-4316c288032e-w900.avif - https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80
+photo-1603133872878-684f208fb84b-w900.avif - https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=80
+photo-1607478900766-efe13248b125-w900.avif - https://images.unsplash.com/photo-1607478900766-efe13248b125?auto=format&fit=crop&w=900&q=80
+photo-1608039755401-742074f0548d-w900.avif - https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=900&q=80
+photo-1608897013039-887f21d8c804-w900.avif - https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=900&q=80
+photo-1611270629569-8b357cb88da9-w900.avif - https://images.unsplash.com/photo-1611270629569-8b357cb88da9?auto=format&fit=crop&w=900&q=80
+photo-1615937657715-bc7b4b7962c1-w900.avif - https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?auto=format&fit=crop&w=900&q=80
+photo-1621303837174-89787a7d4729-w900.avif - https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=900&q=80
+photo-1633504581786-316c8002b1b9-w900.avif - https://images.unsplash.com/photo-1633504581786-316c8002b1b9?auto=format&fit=crop&w=900&q=80

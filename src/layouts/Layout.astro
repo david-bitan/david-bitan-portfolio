@@ -39,8 +39,6 @@ const ogImageUrl = ogImage.startsWith('http')
 	? ogImage
 	: new URL(ogImage, SITE_URL).toString();
 
-const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
-
 // Global Person schema — surfaces name, role and location to search engines
 // and to social previews that consume Schema.org. Rendered on every page so
 // the identity signal is consistent across the site (not only /about).
@@ -99,15 +97,6 @@ const personJsonLd = {
 		<script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
 		{structuredData && (
 			<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-		)}
-
-		{umamiId && (
-			<script
-				is:inline
-				defer
-				src="https://cloud.umami.is/script.js"
-				data-website-id={umamiId}
-			></script>
 		)}
 
 		<script is:inline>
