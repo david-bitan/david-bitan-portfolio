@@ -39,8 +39,8 @@ const pages = [
 	<div class="mx-auto max-w-[1200px]">
 		{/* V13 ajout 2, S165.7: mobile (< 640 px) only: the global text-wrap: balance (h1-h3) left "product" alone on a line at 390 px; plain wrapping gives balanced lines (Hiring a senior / product designer? / Let’s talk.): see .footer-cta below. Size and style unchanged. */}
 		{/* V15, S181: from 640 px, 2 lines (break after the "?"); mobile keeps its 3 lines (S165.7). "Let’s talk." in orange
-		    italic at every width: exception validated by David (24/11) to the no-italic rule, for these two words only. */}
-		{!hideCta && <h2 class="text-4xl font-extrabold tracking-tight footer-cta text-footer-ink sm:text-5xl">Hiring a senior product designer?<br class="hidden sm:inline" /> <em class="footer-cta-talk">Let’s talk.</em></h2>}
+		    at every width. V19, S222 (David, 30/11): no italic any more, the italic exception of 24/11 is withdrawn. */}
+		{!hideCta && <h2 class="text-4xl font-extrabold tracking-tight footer-cta text-footer-ink sm:text-5xl">Hiring a senior product designer?<br class="hidden sm:inline" /> <span class="footer-cta-talk">Let’s talk.</span></h2>}
 
 		<div class:list={['grid grid-cols-1 lg:grid-cols-[16rem_1px_minmax(0,1fr)] lg:gap-x-16', hideCta ? 'mt-0' : 'mt-10 sm:mt-12']}>
 			{/* Étape 13, 6: no visible "Pages" title any more. */}
@@ -108,7 +108,7 @@ const pages = [
 		.footer-cta { text-wrap: wrap; }
 	}
 	/* V15, S181 */
-	.footer-cta-talk { color: #F25C24; font-style: italic; }
+	.footer-cta-talk { color: #F25C24; }
 	.footer-title {
 		font-size: 1.125rem;
 		line-height: 1.75rem;

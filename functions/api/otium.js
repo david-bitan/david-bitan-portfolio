@@ -15,7 +15,7 @@
  * endpoint answers 503 and the page falls back to its local parser.
  */
 
-import { budget, neurons, limitResponse } from "../_lib/budget.js";
+import { budget, neurons, limitResponse, fromSite } from "../_lib/budget.js";
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const OTIUM_BUDGET = 1500; // neurons a day (see functions/_lib/budget.js)
 const CITIES = ["telaviv", "jerusalem", "lisbon", "rome", "barcelona", "amsterdam", "athens", "copenhagen", "porto", "seville", "valencia", "granada", "palma", "florence", "venice", "naples", "palermo", "nice", "valletta", "santorini", "prague", "budapest", "krakow", "dubrovnik", "split", "istanbul", "marrakech", "reykjavik", "edinburgh", "stockholm", "tallinn", "bruges"];
@@ -100,6 +100,7 @@ async function chat(body, env, B) {
 }
 
 export async function onRequestPost({ request, env }) {
+	if (!fromSite(request)) return bad(403, "forbidden_origin"); // V19, S231: only the site may spend the AI budget
 	if (!env.AI) return bad(503, "ai_not_configured");
 	let body;
 	try { body = await request.json(); } catch { return bad(400, "invalid_json"); }

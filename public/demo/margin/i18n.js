@@ -664,16 +664,27 @@ window.MARGIN_I18N = (() => {
 	  "id": "Dokumen Anda, dianalisis dan dijelaskan dalam beberapa klik.",
 	  "he": "המסמך שלכם, מנותח ומוסבר בכמה קליקים."
 	 },
-	 "Your file is read in this browser. Only the passages needed for an answer are sent to the AI, and nothing is kept: close the page and it’s gone. Demo: avoid very personal documents.": {
-	  "fr": "Votre fichier est lu dans ce navigateur. Seuls les passages utiles à une réponse sont envoyés à l’IA, et rien n’est gardé : fermez la page, tout disparaît. Démo : évitez les documents très personnels.",
-	  "es": "Tu archivo se lee en este navegador. Solo se envían a la IA los pasajes necesarios para una respuesta y no se guarda nada: cierra la página y desaparece. Demo: evita documentos muy personales.",
-	  "pt": "O seu arquivo é lido neste navegador. Só os trechos necessários para uma resposta são enviados à IA, e nada é guardado: feche a página e tudo some. Demo: evite documentos muito pessoais.",
-	  "de": "Ihre Datei wird in diesem Browser gelesen. Nur die für eine Antwort nötigen Stellen gehen an die KI, und nichts wird gespeichert: Seite schließen, alles weg. Demo: bitte keine sehr persönlichen Dokumente.",
-	  "it": "Il tuo file viene letto in questo browser. All’IA vengono inviati solo i passaggi necessari a una risposta e non viene conservato nulla: chiudi la pagina e sparisce tutto. Demo: evita documenti molto personali.",
-	  "ru": "Файл читается в этом браузере. ИИ получает только нужные для ответа фрагменты, ничего не сохраняется: закройте страницу, и всё исчезнет. Демо: не загружайте очень личные документы.",
-	  "tr": "Dosyanız bu tarayıcıda okunur. Yapay zekâya yalnızca yanıt için gereken bölümler gönderilir ve hiçbir şey saklanmaz: sayfayı kapatınca her şey silinir. Demo: çok kişisel belgeler yüklemeyin.",
-	  "id": "File Anda dibaca di browser ini. Hanya bagian yang diperlukan untuk jawaban yang dikirim ke AI, dan tidak ada yang disimpan: tutup halaman, semuanya hilang. Demo: hindari dokumen yang sangat pribadi.",
-	  "he": "הקובץ נקרא בדפדפן הזה. רק הקטעים הדרושים לתשובה נשלחים ל־AI, ושום דבר לא נשמר: סוגרים את הדף והכול נעלם. הדגמה: הימנעו ממסמכים אישיים מאוד."
+	 "Your file is read in this browser, then by an AI to write the answers. Nothing is kept on our server.": {
+	  "fr": "Votre fichier est lu dans ce navigateur, puis par une IA pour rédiger les réponses. Rien n’est gardé sur notre serveur.",
+	  "es": "Tu archivo se lee en este navegador y luego lo lee una IA para escribir las respuestas. No se guarda nada en nuestro servidor.",
+	  "pt": "O seu arquivo é lido neste navegador e depois por uma IA para escrever as respostas. Nada é guardado no nosso servidor.",
+	  "de": "Ihre Datei wird in diesem Browser gelesen, dann von einer KI, um die Antworten zu schreiben. Auf unserem Server wird nichts gespeichert.",
+	  "it": "Il tuo file viene letto in questo browser, poi da un’IA per scrivere le risposte. Sul nostro server non viene conservato nulla.",
+	  "ru": "Файл читается в этом браузере, затем ИИ, чтобы написать ответы. На нашем сервере ничего не сохраняется.",
+	  "tr": "Dosyanız bu tarayıcıda, ardından yanıtları yazmak için bir yapay zekâ tarafından okunur. Sunucumuzda hiçbir şey saklanmaz.",
+	  "id": "File Anda dibaca di browser ini, lalu oleh AI untuk menulis jawaban. Tidak ada yang disimpan di server kami.",
+	  "he": "הקובץ נקרא בדפדפן הזה, ואז על ידי AI כדי לכתוב את התשובות. שום דבר לא נשמר בשרת שלנו."
+	 },
+	 "(This is a demo.)": {
+	  "fr": "(Ceci est une démo.)",
+	  "es": "(Esto es una demo.)",
+	  "pt": "(Isto é uma demo.)",
+	  "de": "(Dies ist eine Demo.)",
+	  "it": "(Questa è una demo.)",
+	  "ru": "(Это демо.)",
+	  "tr": "(Bu bir demodur.)",
+	  "id": "(Ini adalah demo.)",
+	  "he": "(זו הדגמה.)"
 	 },
 	 "download it": {
 	  "fr": "le télécharger",
@@ -1192,16 +1203,16 @@ window.MARGIN_I18N = (() => {
 	  "id": "File dan teks yang ditempel dibaca di browser Anda. Tautan dibuka satu kali oleh server kami, hanya untuk membaca halamannya.",
 	  "he": "קבצים וטקסט מודבק נקראים בדפדפן שלכם. קישור נפתח פעם אחת על ידי השרת שלנו, רק כדי לקרוא את הדף."
 	 },
-	 "To write the summary and the answers, only the passages needed are sent to Cloudflare Workers AI, which runs Llama 3.3 (Meta). Cloudflare states that it does not use this content to train AI models, and Margin stores nothing.": {
-	  "fr": "Pour rédiger le résumé et les réponses, seuls les passages nécessaires sont envoyés à Cloudflare Workers AI, qui fait tourner Llama 3.3 (Meta). Cloudflare indique ne pas utiliser ces contenus pour entraîner des modèles d’IA, et Margin ne conserve rien.",
-	  "es": "Para escribir el resumen y las respuestas, solo se envían los pasajes necesarios a Cloudflare Workers AI, que ejecuta Llama 3.3 (Meta). Cloudflare declara que no usa este contenido para entrenar modelos de IA, y Margin no guarda nada.",
-	  "pt": "Para escrever o resumo e as respostas, só os trechos necessários são enviados ao Cloudflare Workers AI, que executa o Llama 3.3 (Meta). A Cloudflare afirma não usar esse conteúdo para treinar modelos de IA, e o Margin não guarda nada.",
-	  "de": "Für die Zusammenfassung und die Antworten werden nur die nötigen Stellen an Cloudflare Workers AI gesendet, wo Llama 3.3 (Meta) läuft. Cloudflare erklärt, diese Inhalte nicht zum Training von KI-Modellen zu verwenden, und Margin speichert nichts.",
-	  "it": "Per scrivere il riassunto e le risposte, vengono inviati solo i passaggi necessari a Cloudflare Workers AI, che esegue Llama 3.3 (Meta). Cloudflare dichiara di non usare questi contenuti per addestrare modelli di IA, e Margin non conserva nulla.",
-	  "ru": "Для сводки и ответов в Cloudflare Workers AI, где работает Llama 3.3 (Meta), отправляются только нужные фрагменты. Cloudflare заявляет, что не использует эти данные для обучения моделей ИИ, а Margin ничего не хранит.",
-	  "tr": "Özet ve yanıtları yazmak için yalnızca gereken bölümler, Llama 3.3’ü (Meta) çalıştıran Cloudflare Workers AI’a gönderilir. Cloudflare bu içeriği yapay zekâ modellerini eğitmek için kullanmadığını belirtir; Margin de hiçbir şey saklamaz.",
-	  "id": "Untuk menulis ringkasan dan jawaban, hanya bagian yang diperlukan yang dikirim ke Cloudflare Workers AI, yang menjalankan Llama 3.3 (Meta). Cloudflare menyatakan tidak memakai konten ini untuk melatih model AI, dan Margin tidak menyimpan apa pun.",
-	  "he": "כדי לכתוב את הסיכום והתשובות, רק הקטעים הנדרשים נשלחים ל־Cloudflare Workers AI, שמריץ את Llama 3.3 ‏(Meta). Cloudflare מצהירה שהיא אינה משתמשת בתוכן הזה לאימון מודלים, ו־Margin אינו שומר דבר."
+	 "To write the summary and the answers, the document's text (for a long document, its most relevant passages) is sent to Cloudflare Workers AI, which runs Llama 3.3 (Meta). Cloudflare states that it does not use this content to train AI models, and Margin keeps none of your documents on its server.": {
+	  "fr": "Pour rédiger le résumé et les réponses, le texte du document (pour un long document, ses passages les plus utiles) est envoyé à Cloudflare Workers AI, qui fait tourner Llama 3.3 (Meta). Cloudflare indique ne pas utiliser ces contenus pour entraîner des modèles d’IA, et Margin ne garde aucun de vos documents sur son serveur.",
+	  "es": "Para escribir el resumen y las respuestas, el texto del documento (en un documento largo, sus pasajes más relevantes) se envía a Cloudflare Workers AI, que ejecuta Llama 3.3 (Meta). Cloudflare declara que no usa este contenido para entrenar modelos de IA, y Margin no guarda ninguno de tus documentos en su servidor.",
+	  "pt": "Para escrever o resumo e as respostas, o texto do documento (num documento longo, os trechos mais relevantes) é enviado ao Cloudflare Workers AI, que executa o Llama 3.3 (Meta). A Cloudflare afirma não usar esse conteúdo para treinar modelos de IA, e o Margin não guarda nenhum dos seus documentos no servidor.",
+	  "de": "Für die Zusammenfassung und die Antworten wird der Text des Dokuments (bei einem langen Dokument die wichtigsten Stellen) an Cloudflare Workers AI gesendet, wo Llama 3.3 (Meta) läuft. Cloudflare erklärt, diese Inhalte nicht zum Training von KI-Modellen zu verwenden, und Margin speichert keines Ihrer Dokumente auf seinem Server.",
+	  "it": "Per scrivere il riassunto e le risposte, il testo del documento (per un documento lungo, i passaggi più rilevanti) viene inviato a Cloudflare Workers AI, che esegue Llama 3.3 (Meta). Cloudflare dichiara di non usare questi contenuti per addestrare modelli di IA, e Margin non conserva nessuno dei tuoi documenti sul suo server.",
+	  "ru": "Для сводки и ответов текст документа (для длинного документа — самые важные фрагменты) отправляется в Cloudflare Workers AI, где работает Llama 3.3 (Meta). Cloudflare заявляет, что не использует эти данные для обучения моделей ИИ, а Margin не хранит ваши документы на своём сервере.",
+	  "tr": "Özet ve yanıtları yazmak için belgenin metni (uzun bir belgede en ilgili bölümleri), Llama 3.3’ü (Meta) çalıştıran Cloudflare Workers AI’a gönderilir. Cloudflare bu içeriği yapay zekâ modellerini eğitmek için kullanmadığını belirtir; Margin de belgelerinizin hiçbirini sunucusunda saklamaz.",
+	  "id": "Untuk menulis ringkasan dan jawaban, teks dokumen (untuk dokumen panjang, bagian yang paling relevan) dikirim ke Cloudflare Workers AI, yang menjalankan Llama 3.3 (Meta). Cloudflare menyatakan tidak memakai konten ini untuk melatih model AI, dan Margin tidak menyimpan dokumen Anda di servernya.",
+	  "he": "כדי לכתוב את הסיכום והתשובות, הטקסט של המסמך (במסמך ארוך, הקטעים הרלוונטיים ביותר שלו) נשלח ל־Cloudflare Workers AI, שמריץ את Llama 3.3 ‏(Meta). Cloudflare מצהירה שהיא אינה משתמשת בתוכן הזה לאימון מודלים, ו־Margin אינו שומר אף אחד מהמסמכים שלכם בשרת שלו."
 	 },
 	 "Margin helps you read a document. It is not legal, financial or medical advice: for an important decision, ask a professional. The AI can be wrong. Always check the highlighted source.": {
 	  "fr": "Margin vous aide à lire un document. Ce n’est pas un conseil juridique, financier ou médical : pour une décision importante, demandez à un professionnel. L’IA peut se tromper. Vérifiez toujours la source surlignée.",

@@ -29,6 +29,10 @@ const next = nextSlug ? allProjects.find((p) => p.slug === nextSlug) : null;
 // Étape 14, ajout 1 (S33): the page text comes from pageIntro when there is
 // one (it already spells out UKGC on Playright); shortDesc stays for the cards.
 const intro = project.pageIntro ?? project.shortDesc;
+// V19, S218: mobile (< 640 px), the text under the title is limited to 4 lines
+// with "… Read more" on these 7 pages only (the ones with a pageIntro).
+const INTRO_MORE = ['gamingtech','branding-old','ui-ux-vintage','playright','tradologic','top5','ryze-brand'];
+const introMore = INTRO_MORE.includes(project.slug);
 // Phase D — Behance-style layout: each project page is split into responsive
 // "zones" (Desktop·Light / Desktop·Dark / Mobile·Light / Mobile·Dark for
 // Sonary Dashboard; Desktop / Mobile for simpler projects; a single Gallery
@@ -139,7 +143,14 @@ const visual = topLayouts[project.slug];
 		<div class="ptv-hero mt-4" data-ptv-hero={visual ? '' : undefined}>
 		<div class="ptv-text">
 		<h1 class="max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
-		<p class="mt-4 max-w-2xl proj-intro">{intro}</p>
+		{introMore ? (
+			<div class="intro-more-wrap mt-4 max-w-2xl" data-intro-more>
+				<p id="proj-intro-text" class="proj-intro intro-more-text"><span class="intro-more-in">{intro}</span></p>
+				<button type="button" class="intro-more-btn font-semibold text-accent-text" aria-expanded="false" aria-controls="proj-intro-text" hidden>… Read more</button>
+			</div>
+		) : (
+			<p class="mt-4 max-w-2xl proj-intro">{intro}</p>
+		)}
 
 		<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
 			<span><span class="font-semibold text-ink">Company</span> · {project.client}</span>
@@ -762,7 +773,7 @@ const visual = topLayouts[project.slug];
 													<img
 														src={`/tradologic/${n}-1188.webp`}
 														srcset={`/tradologic/${n}-600.webp 600w, /tradologic/${n}-1188.webp 1188w`}
-														sizes="(min-width: 1248px) 580px, calc(50vw - 44px)"
+														sizes="(max-width: 639px) calc(100vw - 48px), (min-width: 1248px) 580px, calc(50vw - 44px)"
 														width="1188"
 														height="540"
 														alt={project.title}
@@ -878,9 +889,50 @@ const visual = topLayouts[project.slug];
 			animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
 			min-height: 200px;
 		}
+		/* V19, S218: mobile (< 640 px) only, 4 lines + "… Read more" (7 pages). The whole
+		   text stays in the page; the clamp is set by the script only when the text is
+		   longer than 4 lines (class is-clamped). The browser ellipsis takes the colour
+		   of the paragraph (transparent), the text keeps its own colour (inner span). */
+		.intro-more-wrap { position: relative; }
+		.intro-more-btn { display: none; }
+		@media (max-width: 639.98px) {
+			.intro-more-wrap.is-clamped .intro-more-text {
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 4;
+				line-clamp: 4;
+				overflow: hidden;
+				color: transparent;
+			}
+			.intro-more-wrap.is-clamped .intro-more-in { color: var(--c-proj-text); }
+			.intro-more-wrap.is-clamped .intro-more-btn {
+				display: block;
+				position: absolute;
+				bottom: 0;
+				right: 0;
+				height: 28px;
+				line-height: 28px;
+				padding-left: 0.25em;
+				font-size: var(--fs-proj-intro);
+				text-align: left;
+				white-space: nowrap;
+				background: var(--color-bg);
+			}
+			/* 44 px tap area without moving the text (as .about-more) */
+			.intro-more-btn::after {
+				content: '';
+				position: absolute;
+				inset: 50% auto auto 50%;
+				width: max(100%, 44px);
+				height: 44px;
+				transform: translate(-50%, -50%);
+			}
+		}
 		/* V16, S195: Tradologic, the 2 Swedish banners side by side (40 px = the gap of the stack) */
 		.trado-pair { display: flex; gap: 40px; width: 100%; margin-inline: auto; }
 		.trado-pair-item { flex: 1 1 0; min-width: 0; }
+		/* V19, S221: mobile (< 640 px), one banner per line, full width; same 40 px gap as the stack */
+		@media (max-width: 639.98px) { .trado-pair { flex-direction: column; } .trado-pair-item { flex: 0 0 auto; } }
 		/* V13 ajout 2, S165.6: "> picture > img" = the GamingTech banners wrapped in a <picture> */
 		.img-skeleton > img, .img-skeleton > picture > img {
 			opacity: 0;
@@ -1135,6 +1187,80 @@ const visual = topLayouts[project.slug];
 				if (img.complete) fit();
 				else img.addEventListener('load', fit, { once: true });
 			});
+		})();
+	</script>
+
+	<script is:inline>
+		// V19, S218: mobile (< 640 px), 4 lines then "… Read more" (no "Read less").
+		// The button sits on the 4th line, right after the last whole word that leaves
+		// room for it, on the page background (it covers the rest of that line).
+		(function () {
+			var wrap = document.querySelector('[data-intro-more]');
+			if (!wrap) return;
+			var text = wrap.querySelector('.intro-more-text');
+			var inner = wrap.querySelector('.intro-more-in');
+			var btn = wrap.querySelector('.intro-more-btn');
+			var mq = matchMedia('(max-width: 639.98px)');
+			var opened = false;
+			function place() {
+				if (opened) return;
+				wrap.classList.remove('is-clamped');
+				btn.hidden = true;
+				btn.style.left = '';
+				if (!mq.matches) return;
+				var lh = parseFloat(getComputedStyle(text).lineHeight) || 28;
+				if (text.scrollHeight <= lh * 4 + 2) return; // 4 lines or fewer: no button
+				wrap.classList.add('is-clamped');
+				btn.hidden = false;
+				var box = text.getBoundingClientRect();
+				var line4Top = box.top + lh * 3;
+				var node = inner.firstChild;
+				var maxRight = box.width - btn.offsetWidth;
+				var best = 0;
+				var r = document.createRange();
+				var str = node.textContent;
+				for (var i = 0; i < str.length; i++) {
+					if (str[i] === ' ' || i === str.length - 1) {
+						var end = str[i] === ' ' ? i : i + 1;
+						if (end === 0) continue;
+						r.setStart(node, end - 1); r.setEnd(node, end);
+						var rc = r.getBoundingClientRect();
+						if (rc.top < line4Top - 2) continue;
+						if (rc.top > line4Top + lh - 2) break;
+						var x = rc.right - box.left;
+						if (x <= maxRight) best = x;
+					}
+				}
+				btn.style.left = best ? best + 'px' : '0px';
+			}
+			btn.addEventListener('click', function () {
+				var h0 = text.offsetHeight;
+				opened = true;
+				wrap.classList.remove('is-clamped');
+				btn.setAttribute('aria-expanded', 'true');
+				btn.hidden = true;
+				if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				var h1 = text.offsetHeight;
+				var ease = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+				text.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 450, easing: ease });
+				// the lines that appear fade in (same fade as the About block: 400 ms, 80 ms delay)
+				var t0 = performance.now();
+				function step(now) {
+					var t = Math.min(1, Math.max(0, (now - t0 - 80) / 400));
+					var a = 1 - Math.pow(1 - t, 2);
+					var m = 'linear-gradient(#000 0, #000 ' + h0 + 'px, rgba(0,0,0,' + a + ') ' + h0 + 'px)';
+					text.style.webkitMaskImage = m; text.style.maskImage = m;
+					if (t < 1) requestAnimationFrame(step);
+					else { text.style.webkitMaskImage = ''; text.style.maskImage = ''; }
+				}
+				requestAnimationFrame(step);
+			});
+			// the focus moves to the text that just opened (the button is gone)
+			btn.addEventListener('click', function () { text.tabIndex = -1; text.focus({ preventScroll: true }); });
+			place();
+			if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+			var rt;
+			addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(place, 100); });
 		})();
 	</script>
 

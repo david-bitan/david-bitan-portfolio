@@ -914,9 +914,24 @@ body:has(.needs-you.on) .bot-fab { bottom: 104px; } /* never cover the "Otium ne
 .pcard .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .pcard .fine { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; }
 .pcard .fine svg.i { width: 15px; height: 15px; flex: none; margin-top: 2px; }
-.ccard { margin-top: 14px; padding: 16px 18px; border-radius: 14px; background: linear-gradient(135deg, #C2344C, #A12A3F); color: #fff; display: grid; gap: 4px; max-width: 340px; }
-.ccard b { font-size: 17px; letter-spacing: .04em; direction: ltr; text-align: start; }
-.ccard span { font-size: 13px; opacity: .85; }
+/* V19, S223: invented demo card (no card field). Real card format (1.586), 100 % of the block,
+   340 px at most; squircle corners (as the APEX demo), 14 px radius as fallback; no outline;
+   no real network or bank. Texts on the card stay in English. */
+.demo-card { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1.586; margin-top: 14px; padding: 18px 20px; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; color: #fff; background: radial-gradient(110% 90% at 100% 0%, rgba(249,221,226,.30) 0%, rgba(249,221,226,0) 55%), linear-gradient(135deg, #C2344C 0%, #A12A3F 100%); box-shadow: 0 10px 28px rgba(161,42,63,.28); user-select: none; text-align: left; }
+@supports (corner-shape: superellipse(3)) { .demo-card { corner-shape: superellipse(3); } }
+.demo-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.demo-card-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.demo-card-brand svg { width: 22px; height: 22px; flex: none; }
+.demo-card-tag { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #A12A3F; background: #FBF8F3; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.demo-card-chip { display: block; width: 38px; height: 28px; margin-top: auto; border-radius: 6px; background: linear-gradient(90deg, transparent 0 32%, rgba(0,0,0,.25) 32% 34%, transparent 34% 66%, rgba(0,0,0,.25) 66% 68%, transparent 68%), linear-gradient(0deg, transparent 0 46%, rgba(0,0,0,.25) 46% 54%, transparent 54%), linear-gradient(135deg, #E3E1DD 0%, #B9B4AC 55%, #D6D2CB 100%); }
+.demo-card-number { margin: 12px 0 0; font-size: clamp(15px, 4.6vw, 19px); font-weight: 600; letter-spacing: .1em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.demo-card-bottom { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.demo-card-holder { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-card-exp { flex: none; }
+.demo-card-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+/* V19, S225 / S227: "(This is a demo.)" notes, their own line under the sentence, smaller, grey */
+.demo-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
+.modal p.demo-sub-pass { margin: 8px 0 10px; font-size: 12px; color: var(--ink-3); }
 .danger { color: var(--rose) !important; }
 .pmore { display: grid; gap: 2px; }
 .pmore h3 { margin-bottom: 8px; }
@@ -1395,8 +1410,8 @@ body.touring #tourCard { pointer-events: auto; }
 	<section class="view home" id="home">
 		<div class="hero2">
 			<span class="badge-ai"><i data-i="sparkles"></i>Your AI travel agent</span>
-			<h1>You decide.<br><span class="accent">Otium</span> does the legwork.</h1>
-			<p class="lead">Describe a short trip in your own words. Otium searches, compares and holds it.<br class="br-d"> It always asks you before it pays, shares your details or goes over budget.</p>
+			<h1>You decide.<br><span class="accent">Otium</span> handles it.</h1>
+			<p class="lead">Describe a trip. Otium finds it and asks before it pays or shares your details.</p>
 			<button type="button" class="tour-cta" data-video><i data-i="play"></i><span>Watch the 1-minute video</span></button>
 			<form class="composer" id="composer" autocomplete="off">
 				<label class="seg seg-ask"><span class="seg-l">Your trip</span><textarea id="ask" rows="1" maxlength="400" placeholder="A long weekend in Lisbon for two, food and viewpoints, under £900"></textarea></label>
@@ -1543,7 +1558,7 @@ body.touring #tourCard { pointer-events: auto; }
 
 <div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="postit" id="postit" role="status" hidden><span class="pin"><i data-i="info"></i></span><div><b>This is a demo: relax.</b><span>Nothing you do here is booked, charged or sent anywhere. Airlines, hotels and prices are invented.</span></div><button type="button" id="postitX" aria-label="Got it">Got it</button></div>
+<div class="postit" id="postit" role="status" hidden><span class="pin"><i data-i="info"></i></span><div><b>This is a demo: relax.</b><span>Nothing you do here is booked or charged. Airlines, hotels and prices are invented.</span></div><button type="button" id="postitX" aria-label="Got it">Got it</button></div>
 
 <button class="needs-you" id="needsYou" type="button"><span><i data-i="hand"></i> Otium is waiting for your OK</span><span class="ny-go">Show me <i data-i="arrow-right"></i></span></button>
 

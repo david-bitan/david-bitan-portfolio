@@ -725,6 +725,73 @@
 	}
 	.cc-row .field { min-width: 0; }
 	.cc-row input { width: 100%; min-width: 0; }
+	/* V19, S223: invented demo card (no card field). Real card format (1.586),
+	   100 % of the block, 340 px at most; squircle corners like the rest of the
+	   demo, 14 px radius as fallback; no outline; no real network or bank. */
+	.demo-card {
+		position: relative;
+		width: 100%;
+		max-width: 340px;
+		aspect-ratio: 1.586;
+		margin: 4px 0 0;
+		padding: 18px 20px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		border-radius: 14px;
+		overflow: hidden;
+		color: var(--white);
+		background:
+			radial-gradient(120% 90% at 100% 0%, rgba(255, 46, 126, 0.42) 0%, rgba(255, 46, 126, 0) 58%),
+			radial-gradient(90% 80% at 0% 100%, rgba(0, 229, 160, 0.22) 0%, rgba(0, 229, 160, 0) 60%),
+			linear-gradient(155deg, #1E1E28 0%, #0C0C13 70%);
+		box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+		user-select: none;
+	}
+	@supports (corner-shape: superellipse(3)) {
+		.demo-card { corner-shape: superellipse(3); }
+	}
+	.demo-card::after {
+		content: "";
+		position: absolute;
+		left: 0; right: 0; bottom: 0;
+		height: 4px;
+		background: linear-gradient(90deg, var(--pink) 0%, var(--pink) 62%, var(--mint) 100%);
+	}
+	.demo-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+	.demo-card-brand {
+		display: inline-flex; align-items: center; gap: 8px;
+		font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em;
+		white-space: nowrap;
+	}
+	.demo-card-brand .apex-mark {
+		width: 18px; height: 18px; display: inline-block; flex: none;
+		background: conic-gradient(from 135deg at 50% 50%, var(--pink) 0deg 90deg, var(--mint) 90deg 180deg, var(--white) 180deg 270deg, var(--pink) 270deg 360deg);
+		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	}
+	.demo-card-tag {
+		font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+		color: var(--ink); background: var(--white); border-radius: 999px; padding: 4px 9px; white-space: nowrap;
+	}
+	.demo-card-chip {
+		display: block; width: 38px; height: 28px; margin-top: auto; border-radius: 6px;
+		background:
+			linear-gradient(90deg, transparent 0 32%, rgba(0, 0, 0, 0.28) 32% 34%, transparent 34% 66%, rgba(0, 0, 0, 0.28) 66% 68%, transparent 68%),
+			linear-gradient(0deg, transparent 0 46%, rgba(0, 0, 0, 0.28) 46% 54%, transparent 54%),
+			linear-gradient(135deg, #D9DCE3 0%, #A9AEB9 55%, #C8CCD4 100%);
+	}
+	.demo-card-number {
+		margin: 12px 0 0; font-family: var(--font-mono); font-size: clamp(15px, 4.6vw, 19px);
+		letter-spacing: 0.08em; white-space: nowrap; color: var(--white);
+	}
+	.demo-card-bottom {
+		display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+		margin-top: 10px; margin-bottom: 4px;
+		font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+	}
+	.demo-card-holder { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.demo-card-exp { flex: none; }
+	.demo-card-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--white-mute); }
 	.modal .field input,
 	.modal .field select,
 	.modal .field textarea { width: 100%; min-width: 0; box-sizing: border-box; }
@@ -784,6 +851,10 @@
 		opacity: 1;
 		transform: translate(-50%, 0);
 	}
+	/* V19, S225: "(This is a demo.)" notes, their own line under the sentence, smaller, grey */
+	.demo-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--white-mute); }
+	/* V19, S225: the note right after #order-hint (its own paragraph, both cases) */
+	.order-demo-note { margin: -20px 0 24px !important; font-size: 12px !important; color: var(--white-mute) !important; }
 
 	/* ============================================================
 	   FOOTER
@@ -2391,7 +2462,7 @@
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
 		</button>
 		<h3>You're on the list.</h3>
-		<p class="hint">Show this at the front desk. We've emailed a copy too.</p>
+		<p class="hint">Show this at the front desk. We've emailed a copy too.<span class="demo-sub">(This is a demo. No email was actually sent.)</span></p>
 
 		<div class="pass-card" id="pass-card">
 			<div class="pass-top">
@@ -2478,26 +2549,23 @@
 		<!-- STEP 2 — Payment (fake credit card) -->
 		<div class="join-step" data-step="2" style="display: none;">
 			<h3>Payment</h3>
-			<p class="hint">Step 2 of 2: <strong style="color: var(--pink);" id="join-summary">Signature · $259 / month</strong>. Any card number will be accepted (demo only, no real payment).</p>
+			<p class="hint">Step 2 of 2: <strong style="color: var(--pink);" id="join-summary">Signature · $259 / month</strong>.</p>
 			<form id="join-form">
-				<div class="field">
-					<label for="cc-name">Name on card</label>
-					<input type="text" id="cc-name" required placeholder="Alex Reyes (any name)" />
-				</div>
-				<div class="field">
-					<label for="cc-number">Card number</label>
-					<input type="text" id="cc-number" required placeholder="4242 4242 4242 4242 (any number)" inputmode="numeric" maxlength="19" />
-				</div>
-				<div class="cc-row">
-					<div class="field">
-						<label for="cc-expiry">Expiry (MM / YY)</label>
-						<input type="text" id="cc-expiry" required placeholder="12 / 28" maxlength="7" />
+				<!-- V19, S223: an invented demo card, shown as a picture (no card field at all,
+				     so the browser never offers the visitor's real card). Texts stay in English. -->
+				<div class="demo-card">
+					<div class="demo-card-top">
+						<span class="demo-card-brand"><span class="apex-mark" aria-hidden="true"></span>APEX Credit Card</span>
+						<span class="demo-card-tag">DEMO CARD</span>
 					</div>
-					<div class="field">
-						<label for="cc-cvc">CVC</label>
-						<input type="text" id="cc-cvc" required placeholder="123" maxlength="4" inputmode="numeric" />
+					<span class="demo-card-chip" aria-hidden="true"></span>
+					<p class="demo-card-number">0000 0000 0000 0000</p>
+					<div class="demo-card-bottom">
+						<span class="demo-card-holder" data-demo-card-holder>Alex Reyes</span>
+						<span class="demo-card-exp">12/99</span>
 					</div>
 				</div>
+				<p class="demo-card-note">(This is a demo. No real card is asked for or kept, and no payment is made.)</p>
 				<div class="modal-actions" style="gap: 10px;">
 					<button type="button" class="btn btn-ghost" id="join-back">Back</button>
 					<button type="submit" class="btn btn-primary" style="flex: 1;">Confirm &amp; join</button>
@@ -2684,6 +2752,7 @@
 		</button>
 		<h3>Order placed.</h3>
 		<p class="hint" id="order-hint">We've emailed the receipt with your batch numbers.</p>
+		<p class="hint order-demo-note">(This is a demo. Nothing was charged or emailed.)</p>
 		<div class="order-lines" id="order-lines"></div>
 		<div class="order-ref">
 			Order reference
@@ -3032,6 +3101,15 @@
 		});
 
 		// --- Join flow: step 1 -> step 2 -> save + swap nav ---
+		// V19, S223: name on the demo card = the connected demo account, else "Alex Reyes".
+		function demoCardName() {
+			try { const a = JSON.parse(localStorage.getItem("apex_account") || "null"); if (a && a.name) return a.name; } catch (_) {}
+			return "Alex Reyes";
+		}
+		function fillDemoCard() {
+			document.querySelectorAll("[data-demo-card-holder]").forEach((el) => { el.textContent = demoCardName(); });
+		}
+		fillDemoCard();
 		function saveAccount(name, tier) {
 			try {
 				localStorage.setItem("apex_account", JSON.stringify({ name, tier, joined: Date.now() }));
@@ -3044,6 +3122,7 @@
 			const m = parseInt(selected.dataset.monthly, 10);
 			const summary = document.getElementById("join-summary");
 			if (summary) summary.textContent = tier + " · $" + m + " / month";
+			fillDemoCard();
 			const overlay = document.getElementById("join-overlay");
 			overlay.querySelectorAll(".join-step").forEach((s) => {
 				s.style.display = s.dataset.step === "2" ? "" : "none";
@@ -3057,7 +3136,7 @@
 		});
 		document.getElementById("join-form")?.addEventListener("submit", (e) => {
 			e.preventDefault();
-			const name = document.getElementById("cc-name").value.trim() || "Alex Reyes";
+			const name = demoCardName(); // V19, S223: the connected account, else the demo default name
 			const selected = document.querySelector('input[name="plan"]:checked');
 			const tier = selected ? selected.value : "Signature";
 			saveAccount(name, tier);

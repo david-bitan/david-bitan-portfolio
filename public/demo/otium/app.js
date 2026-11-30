@@ -1139,7 +1139,7 @@
 		const hit = (BOT_RULES.find(([, re]) => re.test(text)) || [null])[0];
 		switch (hit) {
 			case "how": return [t("You describe a trip in your own words. Otium searches flights and stays, checks your budget, and stops to ask you before it pays or shares your details. You can change anything, pause or cancel."), S.plan ? null : "new_trip"];
-			case "human": return [t("Our travel team is there 24/7 by phone, chat or email. They see everything Otium did, so you won’t have to explain twice."), "human"];
+			case "human": return [t("Our travel team is there 24/7 by phone, chat or email. They see everything Otium did, so you won’t have to explain twice."), "human", t("(This is a demo. The travel team is fictional.)")]; // V19, S225: note under the text, in the bubble
 			case "cancel": return held ? [t("You can cancel the flight, the stay, or both from your trip page. Otium always shows you what you get back first."), "cancel"] : [t("Nothing is booked yet, so there is nothing to cancel. You can keep the plan as a draft, or delete it from My trips."), TRIPS.length ? "trips" : null];
 			case "pay": return [t("Otium never pays without your OK. Each payment waits on a card where you approve, edit or say no. In this demo, nothing is ever charged."), !readyToPay() ? "profile" : pc ? "pending" : null];
 			case "profile": return [readyToPay() ? t("Your profile is complete: Otium uses your saved details and card, and still asks before every payment.") : t("Otium needs your traveller details, billing address and a card in your profile before it can pay. It takes a minute."), "profile"];
@@ -1177,7 +1177,7 @@
 		const log = $("#botLog"); if (!log) return;
 		log.innerHTML = BOT.msgs.map((m) => {
 			const a = m.action && BOT_ACTIONS[m.action] && BOT_ACTIONS[m.action][2]() ? BOT_ACTIONS[m.action] : null;
-			return `<div class="bm ${m.by}"><p>${esc(m.text)}</p>${a ? `<button type="button" class="btn btn-ghost btn-sm" data-bot-act="${m.action}">${ic(a[0])}${t(a[1])}</button>` : ""}</div>`;
+			return `<div class="bm ${m.by}"><p>${esc(m.text)}${m.note ? `<span class="demo-sub">${esc(m.note)}</span>` : ""}</p>${a ? `<button type="button" class="btn btn-ghost btn-sm" data-bot-act="${m.action}">${ic(a[0])}${t(a[1])}</button>` : ""}</div>`;
 		}).join("") + (BOT.busy ? `<div class="bm bot typing"><p>${ICON.spin}${t("T-Bot is thinking…")}</p></div>` : "");
 		$("#botSugg").innerHTML = BOT.busy ? "" : BOT_SUGG().map((x) => `<button type="button" class="chip" data-bot-q="${esc(x)}">${t(x)}</button>`).join("");
 		$("#botMode").textContent = t(BOT.ai === true ? "Your trip helper · AI" : BOT.ai === false ? "Your trip helper · basic answers" : "Your trip helper");
@@ -1197,7 +1197,7 @@
 	async function botSend(text) {
 		text = text.trim().slice(0, 300); if (!text || BOT.busy) return;
 		BOT.msgs.push({ by: "user", text }); BOT.busy = true; renderBot();
-		let lt = "", la = null; try { [lt, la] = botLocal(text); } catch (e) { console.error(e); }
+		let lt = "", la = null, ln = null; try { [lt, la, ln] = botLocal(text); } catch (e) { console.error(e); }
 		let reply = null, action = null;
 		if (S.scenario !== "offline") {
 			try {
@@ -1211,7 +1211,7 @@
 		}
 		BOT.ai = reply != null;
 		// Never pretend: without the model, say so before the scripted answer.
-		BOT.msgs.push(reply ? { by: "bot", text: reply, action } : { by: "bot", text: `${BOT.limit ? t("Today’s free AI is used up (Meta’s Llama 3.3 model, through Cloudflare’s free Workers AI service). It comes back at {time}. Until then, here is the basic answer:", { time: resetTime() }) : t("My AI can’t be reached right now, so here is the basic answer:")} ${lt || t("I can help with dates, budget, bags, payment, cancelling, or finding a person. What is blocking you?")}`, action: la || "human", local: true });
+		BOT.msgs.push(reply ? { by: "bot", text: reply, action } : { by: "bot", text: `${BOT.limit ? t("Today’s free AI is used up (Meta’s Llama 3.3 model, through Cloudflare’s free Workers AI service). It comes back at {time}. Until then, here is the basic answer:", { time: resetTime() }) : t("My AI can’t be reached right now, so here is the basic answer:")} ${lt || t("I can help with dates, budget, bags, payment, cancelling, or finding a person. What is blocking you?")}`, action: la || "human", note: ln || null, local: true });
 		BOT.busy = false; renderBot();
 	}
 	let botTimer = null;
@@ -1246,16 +1246,26 @@
 	const profileParts = () => ({
 		personal: Boolean(ME.first && ME.last && ME.email && ME.phone && ME.dob && ME.passport),
 		address: Boolean(ME.street && ME.city && ME.zip && ME.country),
-		card: Boolean(ME.card),
+		card: ME.signedIn, // V19, S223: always the demo card when signed in
 	});
 	const readyToPay = () => ME.signedIn && Object.values(profileParts()).every(Boolean);
-	const cardLabel = () => (ME.card ? `${ME.card.brand} •••• ${ME.card.last4}` : "");
+	const cardLabel = () => (ME.signedIn ? "Otium Credit Card (demo)" : ""); // V19, S223
 	const fullName = () => `${ME.first} ${ME.last}`.trim();
+	// V19, S223: no card field and no card kept. Signed in = the invented demo card,
+	// in the name of the signed-in account (default demo name: Alex Martin).
+	const syncDemoCard = () => { ME.card = ME.signedIn ? { demo: true, name: fullName() || "Alex Martin" } : null; };
+	// At load, a card saved by an older version is wiped (otium-me and otium-accounts, field card).
+	try {
+		const all = JSON.parse(localStorage.getItem("otium-accounts") || "null");
+		if (all && typeof all === "object") { let ch = false; Object.values(all).forEach((a) => { if (a && typeof a === "object" && a.card && !a.card.demo) { a.card = null; ch = true; } }); if (ch) localStorage.setItem("otium-accounts", JSON.stringify(all)); }
+	} catch {}
+	syncDemoCard(); saveMe();
+	const demoCardHtml = () => `<div class="demo-card" dir="ltr"><div class="demo-card-top"><span class="demo-card-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#FBF8F3"/><path d="M7 19a9 9 0 0 1 18 0" fill="none" stroke="#C2344C" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="23" r="1.8" fill="#C2344C"/></svg>Otium Credit Card</span><span class="demo-card-tag">DEMO CARD</span></div><span class="demo-card-chip" aria-hidden="true"></span><p class="demo-card-number">0000 0000 0000 0000</p><div class="demo-card-bottom"><span class="demo-card-holder">${esc(fullName() || "Alex Martin")}</span><span class="demo-card-exp">12/99</span></div></div>`;
 	const missingList = () => { const m = profileParts(); return [!ME.signedIn && "An Otium account", !m.personal && "Traveller details (name, birth date, passport)", !m.address && "Billing address", !m.card && "A payment card"].filter(Boolean); };
 	const profWaiters = [];
 	const profileReady = () => new Promise((r) => profWaiters.push(r));
 	function profileChanged() {
-		saveMe(); if (ME.signedIn) keepAccount();
+		syncDemoCard(); saveMe(); if (ME.signedIn) keepAccount();
 		renderAcct();
 		if (!$("#profile").hidden) renderProfile();
 		if (readyToPay() && profWaiters.length) { profWaiters.splice(0).forEach((r) => r("ready")); }
@@ -1283,6 +1293,7 @@
 			<div class="auth-tabs" role="tablist"><button type="button" role="tab" data-auth="in" aria-selected="${!up}">${t("I have an account")}</button><button type="button" role="tab" data-auth="up" aria-selected="${up}">${t("I’m new here")}</button></div>
 			<div class="flds">${up ? `<div class="fld-row"><label class="fld"><span>${t("First name")}</span><input id="siFirst" autocomplete="off"></label><label class="fld"><span>${t("Last name")}</span><input id="siLast" autocomplete="off"></label></div>` : ""}<label class="fld"><span>${t("Email")}</span><input id="siEmail" type="email" autocomplete="off" spellcheck="false"></label>
 			<label class="fld"><span>${t(up ? "Choose a password" : "Password")}</span><input id="siPass" type="password" autocomplete="off"></label></div>
+			<p class="demo-sub demo-sub-pass">${t("(This is a demo. Use invented details, never your real passport or password.)")}</p>
 			<p class="err" id="siErr" hidden></p>
 			<p class="fine">${ICON.info}<span>${t("Demo: passwords aren’t checked and nothing is sent. Your account stays in this browser, signed in until you sign out.")}</span></p>
 			<div class="row"><button class="btn btn-text btn-sm" data-m="cancel">${t("Cancel")}</button><button class="btn btn-ghost btn-sm" id="siDemo" type="button">${t("Use demo account")}</button><button class="btn btn-primary btn-sm" id="siGo" type="button">${t(up ? "Create my account" : "Sign in")}</button></div>`, () => {});
@@ -1293,7 +1304,7 @@
 			keepAccount(); profileChanged(); (then || (() => { if (!readyToPay()) show("profile"); }))();
 		};
 		const go = (demo) => {
-			if (demo) { Object.assign(ME, { first: "Alex", last: "Martin", phone: "+44 20 7946 0000", dob: "14/03/1990", passport: "X1234567", street: "12 Harbour Lane", city: "London", zip: "N1 7GU", country: "GB", card: { brand: "Visa", last4: "4242", exp: "12/29", name: "Alex Martin" } }); return done("alex.martin@otium.example", "Signed in"); }
+			if (demo) { Object.assign(ME, { first: "Alex", last: "Martin", phone: "+44 20 7946 0000", dob: "14/03/1990", passport: "X1234567", street: "12 Harbour Lane", city: "London", zip: "N1 7GU", country: "GB" }); return done("alex.martin@otium.example", "Signed in"); }
 			const em = $("#siEmail").value.trim(), key = em.toLowerCase();
 			if (up && (!$("#siFirst").value.trim() || !$("#siLast").value.trim())) return err("Enter your first and last name.");
 			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || !$("#siPass").value) return err("Enter an email and a password.");
@@ -1329,18 +1340,16 @@
 			<div class="pstat"><div><b>${t("{n} of 3 ready", { n })}</b><span>${chip(m.personal, "Traveller details")}${chip(m.address, "Billing address")}${chip(m.card, "Payment card")}</span></div>
 				${wt ? `<div class="pwait">${ICON.hand}<span>${readyToPay() ? t("All set. Your {city} trip can go on.", { city: D.cities[wt.plan.city].name }) : t("Your {city} trip is waiting for these details.", { city: D.cities[wt.plan.city].name })}</span>${readyToPay() ? `<button class="btn btn-primary btn-sm" type="button" data-backtrip>${t("Back to your trip")}</button>` : ""}</div>` : ""}</div>
 			<div class="pgrid">
-				<section class="pcard" data-sec="personal"><h3>${ic("user")}${t("Traveller details")}</h3><p class="psub">${t("As written in your passport. Used for tickets.")}</p>
+				<section class="pcard" data-sec="personal"><h3>${ic("user")}${t("Traveller details")}</h3><p class="psub">${t("As written in your passport. Used for tickets.")}<span class="demo-sub">${t("(This is a demo. Use invented details, never your real passport or password.)")}</span></p>
 					<div class="flds two">${fld("pFirst", "First name", ME.first)}${fld("pLast", "Last name", ME.last)}${fld("pEmail", "Email", ME.email, 'type="email"')}${fld("pPhone", "Phone", ME.phone, 'type="tel" dir="ltr"')}${fld("pDob", "Date of birth", ME.dob, 'placeholder="DD/MM/YYYY" inputmode="numeric" dir="ltr"')}${fld("pPass", "Passport number", ME.passport, 'dir="ltr"')}<div class="fld"><span>${t("Travel assistance")}</span>${dd("u", "assist", ASSIST.map(([v, l]) => [v, t(l)]), ME.assist, t("Travel assistance"), "pdd")}</div></div>
 					<p class="err" hidden></p><div class="row"><button class="btn btn-primary btn-sm" type="button" data-save="personal">${t("Save")}</button></div></section>
-				<section class="pcard" data-sec="address"><h3>${ic("map-pin")}${t("Billing address")}</h3><p class="psub">${t("Must match your card.")}</p>
+				<section class="pcard" data-sec="address"><h3>${ic("map-pin")}${t("Billing address")}</h3><p class="psub">${t("Must match your card.")}<span class="demo-sub">${t("(This is a demo. Use invented details, never your real passport or password.)")}</span></p>
 					<div class="flds two">${fld("pStreet", "Street and number", ME.street)}${fld("pCity", "City", ME.city)}${fld("pZip", "Postcode", ME.zip, 'dir="ltr"')}<div class="fld"><span>${t("Country")}</span>${country}</div></div>
 					<p class="err" hidden></p><div class="row"><button class="btn btn-primary btn-sm" type="button" data-save="address">${t("Save")}</button></div></section>
 				<section class="pcard" data-sec="card"><h3>${ic("credit-card")}${t("Payment card")}</h3>
-					${ME.card ? `<div class="ccard"><b>${esc(cardLabel())}</b><span>${esc(ME.card.name)} · ${t("Expires {x}", { x: ME.card.exp })}</span></div><p class="psub">${t("Otium pays with this card only after you approve each payment.")}</p><div class="row"><button class="btn btn-ghost btn-sm" type="button" data-card="replace">${t("Replace card")}</button><button class="btn btn-text btn-sm danger" type="button" data-card="remove">${t("Remove")}</button></div>`
-					: `<p class="psub">${t("Otium pays with this card only after you approve each payment.")}</p>
-					<div class="flds two">${fld("cName", "Name on card", ME.card?.name || fullName())}${fld("cNum", "Card number", "", 'inputmode="numeric" dir="ltr" placeholder="4242 4242 4242 4242" maxlength="23"')}${fld("cExp", "Expiry (MM/YY)", "", 'inputmode="numeric" dir="ltr" placeholder="12/29" maxlength="5"')}${fld("cCvc", "CVC", "", 'inputmode="numeric" dir="ltr" placeholder="123" maxlength="4"')}</div>
-					<p class="fine">${ICON.lock}<span>${t("Demo: use the test card 4242 4242 4242 4242, never a real one. Only the brand and last 4 digits are kept, in this tab.")}</span></p>
-					<p class="err" hidden></p><div class="row"><button class="btn btn-primary btn-sm" type="button" data-save="card">${t("Save card")}</button></div>`}
+					<p class="psub">${t("Otium pays with this card only after you approve each payment.")}</p>
+					${demoCardHtml()}
+					<p class="demo-card-note">${t("(This is a demo. No real card is asked for or kept, and no payment is made.)")}</p>
 				</section>
 				<section class="pcard pmore"><h3>${ic("shield-check")}${t("Account")}</h3>
 					<button type="button" class="plink" data-go="trips">${ic("luggage")}<span>${t("My trips ({n})", { n: TRIPS.length })}</span>${ICON.arrow}</button>
@@ -1349,8 +1358,6 @@
 				</section>
 			</div>`;
 	}
-	const luhn = (n) => { let s = 0; [...n].reverse().forEach((d, i) => { let x = +d; if (i % 2) { x *= 2; if (x > 9) x -= 9; } s += x; }); return s % 10 === 0; };
-	const brandOf = (n) => (/^4/.test(n) ? "Visa" : /^(5[1-5]|2[2-7])/.test(n) ? "Mastercard" : /^3[47]/.test(n) ? "Amex" : t("Card"));
 	function saveSection(sec) {
 		const box = document.querySelector(`.pcard[data-sec="${sec}"]`); const err = box.querySelector(".err");
 		const v = (id) => $("#" + id)?.value.trim() || "";
@@ -1368,18 +1375,10 @@
 			const x = { street: v("pStreet"), city: v("pCity"), zip: v("pZip") };
 			if (Object.values(x).some((y) => !y) || !ME.country) msg = t("Fill in every field.");
 			else Object.assign(ME, x);
-		} else if (sec === "card") {
-			const num = v("cNum").replace(/\D/g, ""), exp = v("cExp"), cvc = v("cCvc"), name = v("cName");
-			const em = exp.match(/^(\d{2})\/(\d{2})$/); const now = new Date();
-			if (!name || !num || !exp || !cvc) msg = t("Fill in every field.");
-			else if (num.length < 13 || num.length > 19 || !luhn(num)) msg = t("This card number isn’t valid. In this demo, use 4242 4242 4242 4242.");
-			else if (!em || +em[1] < 1 || +em[1] > 12 || new Date(2000 + +em[2], +em[1], 0) < now) msg = t("Check the expiry date (MM/YY).");
-			else if (!/^\d{3,4}$/.test(cvc)) msg = t("Check the CVC.");
-			else ME.card = { brand: brandOf(num), last4: num.slice(-4), exp, name }; // the full number and CVC are never kept
 		}
 		if (msg) { err.hidden = false; err.textContent = msg; return; }
-		log("You", t(sec === "card" ? "Saved a payment card" : "Updated my profile"));
-		toast(sec === "card" ? t("Card saved: {x}", { x: cardLabel() }) : t("Saved"));
+		log("You", t("Updated my profile"));
+		toast(t("Saved"));
 		profileChanged();
 		if (readyToPay() && waitingTrip()) toast(t("All set. Your {city} trip can go on.", { city: D.cities[waitingTrip().plan.city].name }), t("Back to your trip"), () => backToWaiting());
 	}
@@ -1392,11 +1391,8 @@
 			if (e.target.closest("[data-backtrip]")) return backToWaiting();
 			if (e.target.closest("[data-signout]")) { keepAccount(); ME.signedIn = false; Object.assign(ME, BLANK_ME, { email: "" }); log("You", t("Signed out")); profileChanged(); show("home"); toast(t("Signed out. Your details stay on this account.")); return; }
 			const sv = e.target.closest("[data-save]"); if (sv) return saveSection(sv.dataset.save);
-			const cd = e.target.closest("[data-card]"); if (cd) { if (cd.dataset.card === "remove") { ME.card = null; log("You", t("Removed the payment card")); } else ME.card = null; profileChanged(); if (cd.dataset.card === "replace") setTimeout(() => $("#cNum")?.focus(), 50); }
 		});
 		document.addEventListener("input", (e) => {
-			if (e.target.id === "cNum") { const d = e.target.value.replace(/\D/g, "").slice(0, 19); e.target.value = d.replace(/(.{4})/g, "$1 ").trim(); }
-			if (e.target.id === "cExp") { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; }
 			if (e.target.id === "pDob") { const d = e.target.value.replace(/\D/g, "").slice(0, 8); e.target.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/"); }
 			if (e.target.closest?.(".pcard")) { const er = e.target.closest(".pcard").querySelector(".err"); if (er) er.hidden = true; }
 		});
@@ -2216,7 +2212,7 @@
 	}
 	async function startTour(auto) {
 		if (TOUR.on) return; TOUR.on = true; TOUR.i = 0; TOUR.auto = auto === true; document.body.classList.add("touring");
-		if (!ME.signedIn) { Object.assign(ME, { signedIn: true, email: "alex.martin@otium.example", first: "Alex", last: "Martin", phone: "+44 20 7946 0000", dob: "14/03/1990", passport: "X1234567", street: "12 Harbour Lane", city: "London", zip: "N1 7GU", country: "GB", card: { brand: "Visa", last4: "4242", exp: "12/29", name: "Alex Martin" } }); profileChanged(); }
+		if (!ME.signedIn) { Object.assign(ME, { signedIn: true, email: "alex.martin@otium.example", first: "Alex", last: "Martin", phone: "+44 20 7946 0000", dob: "14/03/1990", passport: "X1234567", street: "12 Harbour Lane", city: "London", zip: "N1 7GU", country: "GB" }); profileChanged(); }
 		show("home"); window.scrollTo({ top: 0, behavior: "auto" }); tourCard(0); tourHL(".composer");
 		const q = t(EXAMPLES[0]), a = $("#ask"); a.value = "";
 		if (TOUR.auto) await new Promise((r) => setTimeout(r, 2600));
@@ -2259,7 +2255,7 @@
 		let seen = false; try { seen = sessionStorage.getItem("otium-demo-note") === "1"; } catch {}
 		if (seen) return;
 		const el = $("#postit"); el.hidden = false;
-		note(t("Demo: nothing you do here is booked, charged or sent anywhere."));
+		note(t("Demo: nothing you do here is booked or charged."));
 		const hide = () => { el.classList.remove("on"); setTimeout(() => (el.hidden = true), 600); try { sessionStorage.setItem("otium-demo-note", "1"); } catch {} };
 		setTimeout(() => el.classList.add("on"), 700);
 		const timer = setTimeout(hide, 7500);

@@ -10,7 +10,7 @@
  * its scripted replies.
  */
 
-import { budget, limitResponse, RATE_IN, RATE_OUT } from "../_lib/budget.js";
+import { budget, limitResponse, RATE_IN, RATE_OUT, fromSite } from "../_lib/budget.js";
 const COACH_BUDGET = 1000; // neurons a day (see functions/_lib/budget.js)
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_TURNS = 10;
@@ -64,6 +64,7 @@ function bad(status, msg) {
 }
 
 export async function onRequestPost({ request, env }) {
+	if (!fromSite(request)) return bad(403, "forbidden_origin"); // V19, S231: only the site may spend the AI budget
 	if (!env.AI) return bad(503, "ai_not_configured");
 	let body;
 	try { body = await request.json(); } catch { return bad(400, "invalid_json"); }

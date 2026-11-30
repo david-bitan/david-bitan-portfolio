@@ -1071,9 +1071,9 @@
 			id: "medical",
 			test: /(chest pain|douleur (à la|a la|dans la) poitrine|faint|fainted|passed out|évanoui|can't breathe|cannot breathe|short(ness)? of breath|essoufflé au repos|palpitation)/i,
 			reply: () => ({
-				text: "Stop training now. Chest pain, fainting or trouble breathing need a medical check today. If it is severe or doesn't pass within minutes, call emergency services (911 in the US). Tell the front desk and Dr. Lena Okafor.",
+				text: "Stop training now. Chest pain, fainting or trouble breathing need a medical check today. If it is severe or doesn't pass within minutes, call emergency services (101 in Israel, 112 in Europe, 911 in the US). Tell the front desk and Dr. Lena Okafor.",
 				note: { kind: "safe", text: "Safety rule: warning signs always get a direct, human answer, never an AI guess." },
-				chips: [{ label: "Book Dr. Lena Okafor (club doctor)", href: BASE + "index.html", primary: true }, { label: "Show me low-impact classes", ask: "Which classes are low impact?" }]
+				chips: [{ label: "Book Dr. Lena Okafor (fictional club doctor)", href: BASE + "index.html", primary: true }, { label: "Show me low-impact classes", ask: "Which classes are low impact?" }]
 			})
 		},
 		{

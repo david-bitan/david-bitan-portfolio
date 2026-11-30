@@ -105,6 +105,9 @@ h2 { font: 700 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter-spacing: -.025em;
 .sample .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .privacy { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-3); font-size: 13.5px; margin-top: 18px; max-width: 720px; }
 .privacy .i { width: 16px; height: 16px; margin-top: 2px; }
+/* V19, S224: the "(This is a demo.)" note, its own line under the sentence, smaller, grey */
+.privacy-txt { min-width: 0; }
+.demo-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); }
 
 .check { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
 .thumbs { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -506,7 +509,7 @@ footer .wrap { padding-top: 10px; padding-bottom: 12px; align-items: center; gap
 
 		<div class="err" id="err1" role="alert" hidden></div>
 		<div class="nav-row">
-			<p class="privacy"><span data-ic="lock"></span><span data-t="Your file is read in this browser. Only the passages needed for an answer are sent to the AI, and nothing is kept: close the page and it’s gone. Demo: avoid very personal documents.">Your file is read in this browser.</span></p>
+			<p class="privacy"><span data-ic="lock"></span><span class="privacy-txt"><span data-t="Your file is read in this browser, then by an AI to write the answers. Nothing is kept on our server.">Your file is read in this browser.</span><span class="demo-sub" data-t="(This is a demo.)">(This is a demo.)</span></span></p>
 			<button type="button" class="btn btn-ink" id="analyse" disabled><span data-ic="sparkles"></span><span data-t="Analyse">Analyse</span></button>
 		</div>
 		<div class="quota" id="quota1" hidden></div>

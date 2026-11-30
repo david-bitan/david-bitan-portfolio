@@ -109,9 +109,9 @@ export const imageSizes: Record<string, [number, number]> = {
 	'/lab-assets/margin/m-my-analyses.webp': [780, 1688],
 	'/lab-assets/margin/m-report.webp': [780, 4998],
 	'/lab-assets/margin/m-source.webp': [780, 1688],
-	'/lab-assets/otium/m-approve.webp': [780, 8434],
+	'/lab-assets/otium/m-approve.webp': [780, 8516], // V19, S223 f3
 	'/lab-assets/otium/m-home.webp': [780, 1688],
 	'/lab-assets/otium/m-plan.webp': [780, 9206],
 	'/lab-assets/otium/m-seats.webp': [780, 3196],
-	'/lab-assets/otium/m-summary.webp': [780, 7710],
+	'/lab-assets/otium/m-summary.webp': [780, 7788], // V19, S223 f3
 };

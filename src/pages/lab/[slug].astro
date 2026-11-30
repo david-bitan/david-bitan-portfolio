@@ -310,7 +310,9 @@ const visual = topLayouts[project.slug];
 						<h3 class="ds-h3">Constraints</h3>
 						<ul class="ds-list">
 							{ds.constraints.map((item) => (
-								<li>{item}</li>
+								typeof item === 'string'
+									? <li>{item}</li>
+									: <li>{item.text}<span class="ds-note">{item.note}</span></li>
 							))}
 						</ul>
 					</div>
@@ -482,6 +484,8 @@ const visual = topLayouts[project.slug];
 		padding-left: 0;
 		color: var(--color-ink);
 	}
+	/* V19, S224 f: a note under a list item (block, smaller, text-muted) */
+	.ds-note { display: block; margin-top: 2px; font-size: 0.875em; color: var(--color-muted); }
 	.ds-list li {
 		position: relative;
 		padding-left: 18px;

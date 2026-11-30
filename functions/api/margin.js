@@ -10,6 +10,7 @@
  * re-checks every id and every number before showing anything. Nothing is stored.
  * Same Workers AI binding ("AI") as /api/otium and /api/coach.
  */
+import { fromSite } from "../_lib/budget.js"; // V19, S231
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type" };
 const LANG = { en: "English", fr: "French", es: "Spanish", pt: "Portuguese", de: "German", it: "Italian", ru: "Russian", tr: "Turkish", id: "Indonesian", he: "Hebrew" };
@@ -96,7 +97,7 @@ const clean = (arr, ids) => (Array.isArray(arr) ? arr : []).slice(0, 8)
 /* Daily budget. Workers AI gives this account 10,000 free "neurons" a day, shared by every demo (Margin, Otium, APEX Coach)
  * and reset at 00:00 UTC. Margin keeps itself under MARGIN_BUDGET, counted in a KV namespace bound as MARGIN_KV.
  * Without that binding, Margin still works; it just can't show what's left. */
-const MARGIN_BUDGET = 3000; // see functions/_lib/budget.js for how the 10,000 free neurons are shared
+const MARGIN_BUDGET = 1500; // see functions/_lib/budget.js for how the 10,000 free neurons are shared
 const COST = { report: 500, ask: 300, summary: 450, simple: 400, translate: 80 };
 const RATE_IN = 26668 / 1e6, RATE_OUT = 204805 / 1e6;
 const dayKey = () => "used:" + new Date().toISOString().slice(0, 10);
@@ -113,6 +114,7 @@ async function spend(env, n) {
 const neurons = (r, promptChars) => { const u = r?.usage || {}; const pin = +u.prompt_tokens || promptChars / 3.5, pout = +u.completion_tokens || String(r?.response ?? "").length / 3.5; return pin * RATE_IN + pout * RATE_OUT; };
 
 export async function onRequestPost({ request, env }) {
+	if (!fromSite(request)) return bad(403, "forbidden_origin"); // V19, S231: only the site may spend the AI budget
 	if (!env.AI) return bad(503, "ai_not_configured");
 	let body;
 	try { body = await request.json(); } catch { return bad(400, "invalid_json"); }

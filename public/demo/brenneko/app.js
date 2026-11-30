@@ -98,7 +98,7 @@
 				<li><h3>${esc(t("It is read on your device"))}</h3><p>${esc(t("Dates, labels and amounts are found in your browser. Each merchant is sorted into a category, and you can correct any of them."))}</p></li>
 				<li><h3>${esc(t("Get the full picture"))}</h3><p>${esc(t("Spending by category, month by month, regular payments, unusual expenses. Every figure opens on the lines of your file it comes from."))}</p></li>
 			</ol>
-			<div class="trust">${ic("lock")}<p>${t("<b>Your file stays in your browser.</b> Only merchant names (and, for a question, the period your statement covers) are sent to the AI: never an amount or an account number. Merchant names it had to sort are kept for 60 days, so they are not sorted twice.")}</p></div>
+			<div class="trust">${ic("lock")}<p>${t("<b>Your file stays in your browser.</b> Only merchant names, plus your question and its dates if you ask one, are sent to the AI: never an amount or an account number. Merchant names it had to sort are kept for 60 days, so they are not sorted twice.")}<span class="demo-sub">${esc(t("(This is a demo.)"))}</span></p></div>
 		</main>${footer()}</div>`);
 		$$("[data-open-auth]").forEach((x) => x.addEventListener("click", () => go("#/" + x.dataset.openAuth)));
 		if (tab) openAuth(tab); else closeAuth(true);
@@ -247,7 +247,7 @@
 		$("#main").innerHTML = `<header><h1>${esc(t("New analysis"))}</h1><p>${esc(t("Drop one or several statements. Brenneko finds the dates, labels and amounts on its own."))}</p></header>
 			<label class="drop" id="drop" for="file"><span class="ic">${ic("upload")}</span><b>${esc(t("Drop your files here"))}</b><span>${esc(t("Excel (.xlsx), CSV, PDF statement, Word (.docx) or text"))}</span><span class="btn">${ic("folder-open")}${esc(t("Choose files"))}</span></label>
 			<input type="file" id="file" class="sr" multiple accept=".csv,.xlsx,.xlsm,.xls,.pdf,.docx,.txt,.tsv,text/csv,application/pdf">
-			<p class="priv">${ic("lock")}<span>${esc(t("Read in your browser. Only unknown merchant names go to the AI, without amounts, dates or account numbers."))}</span></p>
+			<p class="priv">${ic("lock")}<span>${esc(t("Read in your browser. Only unknown merchant names go to the AI, never an amount or an account number. A question you ask is read by the AI too."))}<span class="demo-sub">${esc(t("(This is a demo.)"))}</span></span></p>
 			${S.fail ? failBox(S.fail) : ""}
 			<div class="sec-row"><h2 class="sec hl"><span>${esc(t("No statement at hand? Try a sample"))}</span></h2><button type="button" class="btn btn-sm btn-g" id="smTog" aria-expanded="${S.smHide ? "false" : "true"}" aria-controls="smBox"><span>${esc(t(S.smHide ? "Show the samples" : "Hide the samples"))}</span>${ic("chevron-down", "chev")}</button></div>
 			<div id="smBox" ${S.smHide ? "hidden" : ""}><div class="sm-in"><p class="sec-sub">${esc(t("Three invented statements in three formats. Open one here, or download it to drop it yourself."))}</p>

@@ -1177,6 +1177,8 @@ html.js-reveal-ready #spaceOverlay .lb-header .eyebrow { opacity: 1; transform: 
   color: var(--or);
   font-weight: 300;
 }
+/* V19, S225: "(This is a demo.)" note, its own line under the sentence, smaller, grey (not italic) */
+.demo-sub { display: block; margin-top: 4px; font-family: var(--sans); font-style: normal; font-size: 12px; line-height: 1.5; color: var(--charcoal-soft); opacity: 0.75; }
 .lb-success-msg {
   font-family: var(--serif);
   font-size: 17px;
@@ -1543,7 +1545,7 @@ html.js-reveal-ready #spaceOverlay .lb-header .eyebrow { opacity: 1; transform: 
       </div>
       <div class="info-meta-item">
         <p class="info-meta-label">Phone</p>
-        <p class="info-meta-value">+39 0577 940 218</p>
+        <p class="info-meta-value">+39 000 000 0000</p>
       </div>
     </div>
   </div>
@@ -1964,7 +1966,7 @@ html.js-reveal-ready #spaceOverlay .lb-header .eyebrow { opacity: 1; transform: 
     <div class="lb-header">
       <p class="eyebrow">Prenotazione</p>
       <h2 class="lb-title" id="reserveTitle">Reserve a <em>table</em></h2>
-      <p class="lb-caption">Marco confirms every reservation by phone within two hours.</p>
+      <p class="lb-caption">Marco confirms every reservation by phone within two hours.<span class="demo-sub">(This is a demo. No one will actually call.)</span></p>
     </div>
     <form class="reserve-form lb-form" id="reserveForm" novalidate>
       <div class="reserve-field">
@@ -2010,7 +2012,7 @@ html.js-reveal-ready #spaceOverlay .lb-header .eyebrow { opacity: 1; transform: 
     <div class="lb-success" aria-live="polite">
       <div class="lb-success-mark" aria-hidden="true">&check;</div>
       <h3 class="lb-success-title"><em>Grazie</em></h3>
-      <p class="lb-success-msg">Your reservation request has been received. Marco will confirm within two hours.</p>
+      <p class="lb-success-msg">Your reservation request has been received. Marco will confirm within two hours.<span class="demo-sub">(This is a demo. No one will actually call.)</span></p>
       <div class="lb-success-actions">
         <button type="button" class="btn btn-dark" data-open-space="1">See my reservations</button>
         <button type="button" class="btn btn-outline" data-lb-close="reserve">Close</button>

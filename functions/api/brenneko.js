@@ -8,6 +8,7 @@
  * the page computes every number from the transactions and drops anything it does not understand. Nothing is stored.
  * Same Workers AI binding ("AI") as the other demos. Daily budget counted in the MARGIN_KV namespace, under its own key.
  */
+import { fromSite } from "../_lib/budget.js"; // V19, S231
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type" };
 const LANG = { en: "English", fr: "French", es: "Spanish", pt: "Portuguese", de: "German", it: "Italian", ru: "Russian", tr: "Turkish", id: "Indonesian", he: "Hebrew" };
@@ -81,6 +82,7 @@ async function classify(body, env) {
 }
 
 export async function onRequestPost({ request, env }) {
+	if (!fromSite(request)) return bad(403, "forbidden_origin"); // V19, S231: only the site may spend the AI budget
 	if (!env.AI) return bad(503, "ai_not_configured");
 	let body; try { body = await request.json(); } catch { return bad(400, "bad_json"); }
 	if (body?.mode === "classify") return classify(body, env);

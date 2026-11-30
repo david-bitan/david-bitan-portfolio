@@ -22,7 +22,7 @@ export interface AILabProject {
 		typography: Array<{ family: string; weights: string; role: string; sample: string }>;
 		micro: string[];
 		interactions: string[];
-		constraints: string[];
+		constraints: (string | { text: string; note: string })[]; // V19, S224 f: an item may carry a note shown under it
 		/** Optional stylesheet with the demo’s self-hosted fonts, loaded so the typography samples show the real faces. */
 		fontCss?: string;
 	};
@@ -72,7 +72,7 @@ export const aiLabProjects: AILabProject[] = [
 
 Most gyms go for soft wellness pastels, and APEX goes the other way: an ink canvas, one hot pink accent, one mint signal, Space Grotesk for display and JetBrains Mono for every number (times, prices, capacities). The timetable reads like a schedule board. The photos are stock from six unrelated shoots, so I gave them one shared treatment in the grid: grayscale and dimmed, with colour coming back on hover.
 
-Most of the work went into the parts that demos usually fake. Only members can book a class, so the button asks the visitor to sign in instead of sending them to pay. Once they sign in, the booking they first clicked goes through on its own. The seven-day timetable follows the real date, so it never shows an old week. The shop works out the member discount from the list price each time the page renders, so no second price can fall out of sync. The guest pass gives you a real ticket with a QR code that scans. The QR encoder is written by hand (around 200 lines of Reed-Solomon and mask scoring), and a check decodes the rendered image, since a QR that looks right but never scans is easy to ship by mistake.`,
+Most of the work went into the parts that demos usually fake. Only members can book a class, so the button asks the visitor to sign in instead of sending them to pay. Once they sign in, the booking they first clicked goes through on its own. The seven-day timetable follows the real date, so it never shows an old week. The shop works out the member discount from the list price each time the page renders, so no second price can fall out of sync. The guest pass gives you a real ticket with a QR code that scans. The QR encoder is written by hand (around 200 lines of Reed-Solomon and mask scoring).`,
 		aiFeature: {
 			eyebrow: 'AI UX · Assistant',
 			title: 'APEX Coach',
@@ -84,7 +84,7 @@ Most of the work went into the parts that demos usually fake. Only members can b
 				{ title: 'Show what it uses', body: 'A context bar lists exactly what Coach can see: membership tier, calculator numbers, this week’s timetable. Users trust an answer more when they know where it comes from.' },
 				{ title: 'Ask before guessing', body: 'A vague goal like “lose weight” gets one clarifying question with tappable options instead of a generic plan. One question, not an interview.' },
 				{ title: 'Answers that lead to action', body: 'A training week comes back as a structured card where every session has a Book link into the real class flow, not a wall of text to copy.' },
-				{ title: 'Model for talk, code for numbers', body: 'The LLM handles open questions, but BMI, healthy weight range, water, protein and calorie targets are computed in code and passed to it as facts, so it explains numbers instead of guessing them. Programs and prices never go through the model.' },
+				{ title: 'Model for talk, code for numbers', body: 'The LLM handles open questions, but BMI, healthy weight range, water, protein and calorie targets are computed in code and passed to it as facts, so it explains numbers instead of guessing them. Programs and billing never go through the model.' },
 				{ title: 'One plan, not two', body: 'Workout and menu come from the same settings. Training days get more food, rest days less, so the weekly average hits the goal, and loads progress week by week with a lighter fourth week. Everything exports as a PDF with blank log sheets, like a real gym program.' },
 				{ title: 'Say when it’s unsure', body: 'Plans and nutrition answers carry a short note on their limits (no access to training history, not a meal prescription), and point to the human who can go further.' },
 				{ title: 'Refuse safely, then redirect', body: 'Warning signs like chest pain or fainting get a fixed, human-written answer, never a model guess. Injury and medical questions are redirected to the club doctor and physio by the system prompt.' },
@@ -136,9 +136,7 @@ Most of the work went into the parts that demos usually fake. Only members can b
 			constraints: [
 				'Five self-contained HTML files: no framework, no bundler, no CDN',
 				'Vanilla JS only, including the QR encoder: Reed-Solomon over GF(256), all eight masks',
-				'localStorage as the only backend: account, cart and wishlist',
-				'Every QR decoded by machine before shipping, not eyeballed',
-				'Overflow detection run programmatically across 5 pages × 8 widths, overlays opened and measured individually',
+				'localStorage for account, cart and wishlist, plus one server function for Coach',
 			],
 		},
 		gallery: [
@@ -171,7 +169,7 @@ Brenneko then builds the report: money in and out, spending by category and mont
 		aiFeature: {
 			eyebrow: 'AI UX · Generated interface',
 			title: 'The AI picks the screen, the code computes the numbers',
-			lead: 'Brenneko uses an open model (Llama 3.3 on Cloudflare Workers AI) for two narrow jobs: sorting merchant names it does not recognise, and turning a question into a description of the screen that answers it (which blocks, which period, which filters). The model never sees an amount and never writes one. Every number is computed in the browser from the lines of the file, so an answer can always be traced back to its source.',
+			lead: 'Brenneko uses an open model (Llama 3.3 on Cloudflare Workers AI) for two narrow jobs: sorting merchant names it does not recognise, and turning a question into a description of the screen that answers it (which blocks, which period, which filters). The model never sees an amount from your file. Every number is computed in the browser from the lines of the file, so an answer can always be traced back to its source.',
 			tryUrl: '/demo/brenneko/',
 			tryLabel: 'Try a sample statement',
 			states: ['Excel, CSV, PDF, Word or text, several files at once', 'Column check when a table is unclear', 'Merchants sorted by the AI, shown for review', 'Lines left to check, fixed in one tap', 'Report: overview, where the money goes, worth knowing, regular payments', 'Question answered in one sentence plus charts', 'Lines behind any figure, with search and sort', 'Filters for period, categories and amount', 'Free AI used up: simpler reader, figures still exact', 'Dark and light themes, seven languages, Hebrew in RTL'],
@@ -180,7 +178,7 @@ Brenneko then builds the report: money in and out, spending by category and mont
 				{ title: 'Every number opens its lines', body: '“See the lines” sits under every figure and chart. It opens a side panel with the exact lines of the file, their line number or page, and a search, a category filter and a sort, so checking a number costs one tap.' },
 				{ title: 'Ask before guessing the columns', body: 'When a table has no header or leaves many lines aside, Brenneko shows a preview with a choice above each column and counts the lines found as you change them. Reading a stranger’s file wrong is the fastest way to lose trust.' },
 				{ title: 'Rules first, the AI last', body: 'Categories written in the file come first, then common words in English and French, and only the merchants left go to the AI. Fewer calls, faster results, and the AI’s choices are listed right after the analysis so they can be confirmed or corrected.' },
-				{ title: 'Your file stays on your device', body: 'Files are opened in the browser: Excel without any library, PDF with PDF.js, Word with Mammoth. Only merchant names (and, for a question, the period your statement covers) are sent to the AI, never an amount or an account number.' },
+				{ title: 'Your file stays on your device', body: 'Files are opened in the browser: Excel without any library, PDF with PDF.js, Word with Mammoth. Only merchant names, plus the question and its dates when one is asked, are sent to the AI, never an amount or an account number.' },
 				{ title: 'A question field, not a chatbot', body: 'People ask about their money, they do not want to chat. One field at the top, suggested questions written from the file itself, and an answer in one sentence above the charts. Each answer can be removed or changed, with undo.' },
 				{ title: 'Correct once, everything follows', body: 'Changing the category of one line moves every line from that merchant, and every chart, total and insight updates. One undo takes it back.' },
 				{ title: 'When the free AI runs out', body: 'The demo has a small daily allowance. When it is spent, nothing breaks: a simpler local reader answers, unknown merchants wait in “To check”, and a short note says why and when the AI comes back, in the visitor’s own time.' },
@@ -226,7 +224,6 @@ Brenneko then builds the report: money in and out, spending by category and mont
 				'Free plans only: a daily AI budget, and a local reader as a fallback',
 				'Invented sample statements, merchants and account holder',
 				'Not financial advice: Brenneko describes, it does not recommend',
-				'Tested in a headless browser: 13 screen sizes in portrait and landscape, seven languages, dark and light',
 			],
 		},
 		gallery: [
@@ -262,7 +259,7 @@ People need to trust an AI reader, so I designed Margin around one rule: if you 
 		aiFeature: {
 			eyebrow: 'AI UX · Grounded answers',
 			title: 'Every answer points to its source',
-			lead: 'Margin sends the relevant passages of the document to an open model (Llama 3.3 on Cloudflare Workers AI) and asks for short points, each one tied to the passages it comes from. The interface then checks every point against those passages before showing it. The reader never has to take the AI’s word for it: one tap shows the original text.',
+			lead: 'Margin sends the relevant passages of the document to an open model (Llama 3.3 on Cloudflare Workers AI) and asks for short points, each one tied to the passages it comes from. The interface then checks that every point cites its passage, and that its numbers appear in it, before showing it. The reader never has to take the AI’s word for it: one tap shows the original text.',
 			tryUrl: '/demo/margin/?sample=1',
 			tryLabel: 'Try a sample contract',
 			states: ['PDF and Word files, a link or pasted text', 'Several files, one report section each', 'Report in five groups: in short, in your favour, against you, watch out, key numbers', 'Where it says it: the passage highlighted on its page', 'Points removed when no source or a wrong number', 'Questions about the document, with sources', 'Not in the document: says so instead of guessing', 'Suggested questions', 'Listen and copy', 'Machine translation of a passage, the original stays the reference', 'Numbers written the local way (68 000 € in French)', 'Daily free AI allowance shown, with reset time', 'Allowance used up: a clear message, nothing lost', 'AI offline or slow: retry without losing the files', 'Sign in or create a demo account', 'My analyses: saved, reopened read-only, deleted with undo', 'Sign out with undo', 'Ten languages from one menu, Hebrew in RTL'],
@@ -270,13 +267,12 @@ People need to trust an AI reader, so I designed Margin around one rule: if you 
 				{ title: 'No source, no point', body: 'Every point must cite a passage that was sent, and every number in it must appear in that passage. A point that fails either test is removed before it reaches the screen, and the report says how many were removed.' },
 				{ title: 'Answers you can check in one tap', body: '“Where it says it” sits at the end of every point. It opens the original passage in place, highlighted, with its page number, so checking costs one tap instead of a search through the file.' },
 				{ title: 'Five questions people really ask', body: 'Instead of a generic summary, the report answers what a reader wants to know before signing: what it is, what is in my favour, what could work against me, what I must not miss, and the key dates and amounts.' },
-				{ title: 'Read in the browser, send only what is needed', body: 'PDF and Word files are opened in the browser. Only the passages useful for the report or the question go to the AI, and nothing is stored on a server. A link is fetched once, only to read the page.' },
+				{ title: 'Read in the browser, send only what is needed', body: 'PDF and Word files are opened in the browser. The document\'s text (for a long document, its most relevant passages) goes to the AI, and no document is stored on a server. A link is fetched once, only to read the page.' },
 				{ title: 'Say “not in the document”', body: 'When a question has no answer in the text, Margin says so plainly instead of filling the gap with general knowledge. An honest “I can’t find it” keeps the other answers credible.' },
 				{ title: 'Your language, the original’s authority', body: 'The interface, the report and the answers follow the language chosen in one menu. A cited passage can be machine translated, but the highlighted original stays visible and is what counts.' },
 				{ title: 'Numbers that cannot be misread', body: 'Amounts are rewritten the way the reader’s language writes them, so “68,000” is never read as 68 in French or German. The check against the source still uses the original figure.' },
 				{ title: 'A limit shown, not hidden', body: 'The demo runs on a free daily AI allowance shared by all visitors. The page shows what is left and when it renews, in the visitor’s own time zone, so running out is expected, not a surprise.' },
 				{ title: 'Keep your analyses', body: 'With a demo account, every finished analysis is saved in My analyses: the points and the cited passages as text, never the files. Saved analyses open read-only, and deleting or signing out can be undone.' },
-				{ title: 'What I left out on purpose', body: 'Voice questions, photos and spreadsheets were tried, then removed. Voice failed silently on some browsers, text read from a poor-quality photo could contain errors, and figures in tables were harder to check against their source. PDF and Word cover the documents people actually need explained, and every point stays checkable.' },
 				{ title: 'How I would test it', body: 'Moderated sessions with 6 to 8 people per round, each reading a real contract of their own type. I would measure how often people open “Where it says it”, whether they can find a risky clause faster than with the file alone, and a short trust score before and after checking a source.' },
 			],
 		},
@@ -317,7 +313,6 @@ People need to trust an AI reader, so I designed Margin around one rule: if you 
 				'Ten languages from one string table, Hebrew in RTL',
 				'An invented contract as the sample: no real names or brands',
 				'Not legal advice: the report says it, the terms say it',
-				'Tested in a headless browser: full flow, ten languages, five screen widths from 320 to 1440 px',
 			],
 		},
 		gallery: [
@@ -349,7 +344,7 @@ People need to trust an AI reader, so I designed Margin around one rule: if you 
 
 My answer is an agent that works in the open. You describe a trip in your own words. Otium shows each step as it happens, flags what it assumed and lets you correct any of it. Search runs on its own. Before Otium pays, shares your details or goes over budget, it waits for your explicit yes and shows a before/after view of what changes. You can cancel any booking from the trip, Otium logs every decision in a trip history, and a human travel team is one tap away.
 
-The language model only reads the request. Prices, the plan, the budget check and every action are computed in code, so the model can never invent a fare or approve a payment. The demo runs on invented airlines, stays and prices; nothing is ever booked or charged.`,
+The language model reads the request and writes T-Bot's answers. Prices, the plan, the budget check and every action are computed in code, so the model can never invent a fare or approve a payment. The demo runs on invented airlines, stays and prices; nothing is ever booked or charged.`,
 		aiFeature: {
 			eyebrow: 'AI UX · Agent',
 			title: 'An agent that asks before it acts',
@@ -385,7 +380,7 @@ The language model only reads the request. Prices, the plan, the budget check an
 				{ name: 'White', hex: '#FFFFFF', role: 'Canvas: light, rounded cards, fine lines' },
 			],
 			typography: [
-				{ family: 'Plus Jakarta Sans', weights: '400 · 500 · 600 · 700', role: 'Interface · headings · body', sample: 'You decide. Otium does the legwork.' },
+				{ family: 'Plus Jakarta Sans', weights: '400 · 500 · 600 · 700', role: 'Interface · headings · body', sample: 'You decide. Otium handles it.' },
 				{ family: 'Heebo', weights: '400 · 500 · 700', role: 'Hebrew, right-to-left', sample: 'אתם מחליטים. Otium עושה את העבודה.' },
 			],
 			micro: [
@@ -403,16 +398,15 @@ The language model only reads the request. Prices, the plan, the budget check an
 				'My trips: several plans kept side by side, each resumes where it stopped',
 				'Language switch translates every trip in place: nothing is re-planned',
 				'T-Bot chat with contextual suggestions and one safe action per answer',
-				'Sign-in and profile: payment waits until traveller details, address and a card are saved',
+				'Sign-in and profile: payment waits until traveller details and an address are saved',
 				'32 destinations with filters and sorting',
 			],
 			constraints: [
 				'Plain HTML, CSS and JavaScript: no framework, no bundler, no CDN',
-				'The model only reads; prices and actions are computed in code',
+				'The model reads and writes T-Bot\'s answers; prices and actions are computed in code',
 				'Five languages from one string table, Hebrew in RTL',
-				'Invented airlines, stays and prices: nothing is booked, charged or sent',
+				{ text: 'Invented airlines, stays and prices', note: '(This is a demo. Nothing is really booked or charged.)' },
 				'Photography from Pexels (free licence, credits in /demo/otium/media/CREDITS.txt), one daylight treatment for all 32 destinations',
-				'Tested end-to-end in a headless browser: full flow, six tricky cases, mobile at 390 px, five languages',
 			],
 		},
 		gallery: [
@@ -448,7 +442,7 @@ The language model only reads the request. Prices, the plan, the budget check an
 
 The look comes from fine-dining print: Playfair Display and Cormorant Garamond on a noir, brushed-gold and ivory palette, dish photos treated like paintings, and menu details (dotted leaders, lining figures, italic wine notes) that would suit a printed carte.
 
-The site is one self-contained page of hand-written HTML, CSS and vanilla JS, with no framework and no CMS. It has view transitions between sections, a reservation flow in a lightbox with a mock sign-in (demo account or email), a “My space” client area with cancel confirmation, and a hero parallax that respects reduced motion. I set that limit to see how far a single-file mini-site could go with AI as my sparring partner.`,
+The site is two self-contained pages of hand-written HTML, CSS and vanilla JS, with no framework and no CMS. It has view transitions between sections, a reservation flow in a lightbox with a mock sign-in (demo account or email), a “My space” client area with cancel confirmation, and a hero parallax that respects reduced motion. I set that limit to see how far a two-page mini-site could go with AI as my sparring partner.`,
 		designSystem: {
 			colors: [
 				{ name: 'Noir', hex: '#0F0E0C', role: 'Canvas · nav · deep backgrounds' },
