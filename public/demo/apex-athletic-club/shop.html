@@ -2921,8 +2921,24 @@
 		function showToast(msg) {
 			const t = document.getElementById("toast");
 			t.textContent = msg;
+			placeToast(t);
 			t.classList.add("show");
 			setTimeout(() => t.classList.remove("show"), 2400);
+		}
+		// V20, S242: where the floating buttons ("Portfolio" on the left, "Ask Coach" on the right) would cover the
+		// notification, it goes above them: its bottom edge 12 px above the top of the highest floating button.
+		// Where nothing covers it, it keeps its place (30 px from the bottom).
+		function placeToast(t) {
+			t.style.bottom = "";
+			const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+			const w = t.offsetWidth, h = t.offsetHeight, base = parseFloat(getComputedStyle(t).bottom) || 30;
+			const left = (vw - w) / 2, right = left + w, bottom = vh - base, top = bottom - h;
+			const fabs = [...document.querySelectorAll(".dbk-full, .dbk-tab, .cx-launch")].map((el) => {
+				const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+				return cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0 || !r.width || !r.height || r.bottom <= 0 || r.top >= vh ? null : r;
+			}).filter(Boolean);
+			const covered = fabs.some((r) => r.left < right && r.right > left && r.top < bottom && r.bottom > top);
+			if (covered) t.style.bottom = Math.round(vh - Math.min(...fabs.map((r) => r.top)) + 12) + "px";
 		}
 
 		// --- Guest pass form submit ---

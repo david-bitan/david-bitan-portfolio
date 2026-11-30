@@ -18,10 +18,9 @@ export interface Testimonial {
 	featured?: boolean;
 }
 
-// Order validated by David (14/11): left to right, then the next row, on
-// the home page and on /about#recommendations.
-// V17, S211: About order validated by David (27/11): Elad, Leah, Ben, Yuri,
-// Daniel, Hadas, Liska, Hagay, Shir (home unchanged: Elad, Leah, Ben).
+// Order validated by David (30/11, V20 ajout 1, S249): left to right, then
+// the next row, at every width. About: Elad, Tamir, Leah, Ben, Yuri, Daniel,
+// Hadas, Liska, Hagay, Shir. Home (featured): Elad, Tamir, Leah.
 export const testimonials: Testimonial[] = [
 	{
 		name: 'Elad Shachar',
@@ -36,6 +35,20 @@ export const testimonials: Testimonial[] = [
 			'David is self-taught, new technology has always fascinated him. He has been following AI closely since day one.',
 			'David is super fast and adapts to any project. His work is always polished and always delivered on time.',
 			'I recommend David without the slightest hesitation.',
+		],
+	},
+	{
+		name: 'Tamir Nagar',
+		photo: '/recommendations/tamir-nagar.webp',
+		role: 'Head of Operations, Ryze Beyond',
+		relation: 'Worked with David at Ryze Beyond, on different teams',
+		featured: true, // V20 ajout 1, S249: 2nd everywhere
+		excerpt:
+			'Every product we launched, from Top 5 and Sonary to Playright and our internal tools, was built on design systems he created […] so when we wanted to test a new market, design was never the bottleneck.',
+		text: [
+			'For nearly seven years, David shaped Ryze Beyond’s design language as the company grew from 32 to over 110 people. Every product we launched, from Top 5 and Sonary to Playright and our internal tools, was built on design systems he created, and he led the company’s 2026 brand redesign.',
+			'As Head of Operations, I saw what that meant for the business. His multi-brand system for Top 5 serves 40+ verticals with one template, so when we wanted to test a new market, design was never the bottleneck.',
+			'What I value most is that David puts his heart into his work. He never treated a project as just another task; he cared about getting it right because he cared about the people who would use it, and the people he built it with.',
 		],
 	},
 	{
@@ -57,7 +70,7 @@ export const testimonials: Testimonial[] = [
 		photo: '/recommendations/ben-calfon.webp',
 		role: 'Technical Product Lead, Ryze Beyond',
 		relation: 'Worked with David on the same team',
-		featured: true,
+		featured: false, // V20 ajout 1, S249: on About only (4th); excerpt kept
 		excerpt:
 			'David is a natural talent. He always starts from the user […] and more than once he caught gaps I hadn’t seen myself. Any product team would be lucky to have him.',
 		text: [

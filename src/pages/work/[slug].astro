@@ -10,7 +10,7 @@ import { GT_ROWS, GT_ENLARGED, GT_SIZES, GT_BANNERS_SR } from '../../data/gaming
 import { GT_FILES, gtSrc, gtSrcset, gtSrcsetAvif } from '../../data/gamingtechFiles';
 import { UIUX_ORIG_W } from '../../data/boostImages';
 import { allProjects } from '../../data/allProjects';
-import { cld, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset, lbUp, boost, imageKey } from '../../lib/cloudinary';
+import { cld, cldOg, cldProbe, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrcset, lbUp, boost, imageKey } from '../../lib/cloudinary';
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
 import { caseLines, nextOf, WORK_ORDER } from '../../data/caseLines';
 import CaseLines from '../../components/CaseLines.astro';
@@ -96,7 +96,7 @@ const hasScreens = project.gallery.length > 0;
 // the same landscape thumbnail crop used on the Selected Work grid so social
 // previews match what the visitor already saw in the referring context.
 const seoDescription = project.shortDesc;
-const seoOgImage = cld(project.thumbnail, LANDSCAPE);
+const seoOgImage = cldOg(project.thumbnail, LANDSCAPE); // V20, S234: local copy of the share image
 
 // Schema.org CreativeWork — surfaces the case study to search engines as a
 // discrete piece of work with a creator, image and year. `about` reflects the
@@ -743,6 +743,7 @@ const visual = topLayouts[project.slug];
 											/></picture>}
 											{!gtSr(url) && !boost(url) && <img
 												src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp` : cld(url, FULL)}
+												data-probe={gtEnlarged(url) || !url.includes('/upload/') ? undefined : cldProbe(url, FULL)}
 												srcset={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp 1200w, /gamingtech/${fileName(url)}.webp ${gtEnlarged(url)!.w}w` : fullSrcset(url, sizeOf(url, imageSizes)?.[0], sizeOf(url, imageSizes)?.[1]) ?? landscapeSrcset(url)}
 												sizes="(min-width: 1280px) 1200px, 100vw"
 												alt={project.title}
@@ -1127,7 +1128,8 @@ const visual = topLayouts[project.slug];
 						// wide enough.
 						if (servedW >= NARROW_THRESHOLD) return;
 
-						const trueW = await probeSourceWidth(img.src);
+						// V20, S234: the local copy of the probe file (data-probe); no request to Cloudinary any more
+						const trueW = await probeSourceWidth(img.dataset.probe || img.src);
 						if (!trueW || trueW >= NARROW_THRESHOLD) return;
 
 						// Genuinely narrow source: cap the item’s inline

@@ -1,5 +1,5 @@
 ---
-import { cld, LANDSCAPE } from '../lib/cloudinary';
+import { cld, cldFile, LANDSCAPE } from '../lib/cloudinary';
 import type { FullProject } from '../data/allProjects';
 
 interface Props {
@@ -22,7 +22,7 @@ const cardCategories = (project.categories ?? [project.category]).join('|');
 >
 	<div class="aspect-[4/3] overflow-hidden">
 		<img
-			src={project.cardThumb ?? cld(project.thumbnail, LANDSCAPE)}
+			src={project.cardThumb ? cldFile(project.cardThumb) : cld(project.thumbnail, LANDSCAPE)}
 			alt={project.title}
 			width="1200"
 			height="900"

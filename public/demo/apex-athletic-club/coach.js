@@ -1800,23 +1800,37 @@
 })();
 
 /* No word alone on the last line, in every language: the last two words of each sentence are kept together,
- * unless together they no longer fit (big titles on small screens): then the line breaks normally. Re-checked on resize. */
+ * unless together they no longer fit (big titles on small screens): then the line breaks normally. Re-checked on resize.
+ * V20, S243: while a Coach reply is being written, its text grows (the reply writes "p.textContent += word", which
+ * makes a new text node each time and keeps any no-break space already there); the no-break space put at the previous
+ * end is given back (a normal space) before the new end is glued, so only the final last two words stay together. */
 (function () {
 	const SEL = "h1,h2,h3,h4,p,li,td,small,figcaption,blockquote,dd,dt,label,button";
-	const orig = new Map(); let q = 0, rz = 0;
+	const glued = new Map(); let q = 0, rz = 0; // element -> place (in its whole text) of the no-break space put there
+	function textNodes(el) { const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) out.push(n); return out; }
+	function unglue(el) {
+		if (!glued.has(el)) return;
+		let at = glued.get(el); glued.delete(el);
+		for (const n of textNodes(el)) {
+			if (at < n.data.length) { if (n.data[at] === "\u00a0") n.data = n.data.slice(0, at) + " " + n.data.slice(at + 1); return; }
+			at -= n.data.length;
+		}
+	}
 	function fix() {
 		q = 0;
 		document.querySelectorAll(SEL).forEach((el) => {
 			const len = String(el.textContent.length); if (el.dataset.nw === len) return;
+			unglue(el);
 			el.dataset.nw = len;
 			if (el.textContent.trim().split(/\s+/).length < 4) return;
-			const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let last = null, n; while ((n = w.nextNode())) if (n.data.trim()) last = n;
-			if (!last || !/ \S+\s*$/.test(last.data)) return;
-			const before = last.data; last.data = before.replace(/ (\S+\s*)$/, "\u00a0$1");
-			if (el.scrollWidth > el.clientWidth + 1) last.data = before; else orig.set(last, before);
+			let last = null, before = 0, pos = 0;
+			for (const n of textNodes(el)) { if (n.data.trim()) { last = n; before = pos; } pos += n.data.length; }
+			const m = last && / (\S+\s*)$/.exec(last.data); if (!m) return;
+			const old = last.data; last.data = old.slice(0, m.index) + "\u00a0" + old.slice(m.index + 1);
+			if (el.scrollWidth > el.clientWidth + 1) last.data = old; else glued.set(el, before + m.index);
 		});
 	}
 	new MutationObserver(() => { if (!q) q = requestAnimationFrame(fix); }).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-	addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { for (const [node, text] of orig) node.data = text; orig.clear(); document.querySelectorAll("[data-nw]").forEach((e) => delete e.dataset.nw); fix(); }, 200); });
+	addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { for (const el of [...glued.keys()]) unglue(el); document.querySelectorAll("[data-nw]").forEach((e) => delete e.dataset.nw); fix(); }, 200); });
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix); else fix();
 })();

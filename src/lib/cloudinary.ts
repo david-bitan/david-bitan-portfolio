@@ -1,8 +1,42 @@
 // A gallery URL may carry its own fix-up first (e.g. `c_crop,w_375,g_west/`
 // to cut a scrollbar baked into a capture). The preset goes after it, so the
 // crop runs first and the original file on Cloudinary is never touched.
-export function cld(url: string, transform: string): string {
+//
+// V20, S234: the site no longer loads anything from res.cloudinary.com. cldUrl() builds the Cloudinary
+// address exactly as before (it stays the name of the image); cld() gives the local copy of the very file
+// Cloudinary served for that address (src/data/cldLocal.ts, made by scripts/cloudinary-local.py).
+// No local file: the build stops with a clear message, never a quiet fallback to Cloudinary.
+import { CLD_LOCAL } from '../data/cldLocal';
+export function cldUrl(url: string, transform: string): string {
 	return url.replace(/\/upload\/((?:[a-z]{1,3}_[^/]+\/)*)/, (_m, pre) => `/upload/${pre}${transform}/`);
+}
+function local(address: string, kind: 'file' | 'og' = 'file'): string {
+	if (!address.includes('res.cloudinary.com')) return address;
+	const f = CLD_LOCAL[address]?.[kind];
+	if (!f) {
+		throw new Error(
+			`[cloudinary-local] No local file for this Cloudinary address (${kind}):\n  ${address}\n` +
+			'Run: npm run build, python3 scripts/cloudinary-local.py scan, download, install, then build again.'
+		);
+	}
+	return f;
+}
+export function cld(url: string, transform: string): string {
+	return local(cldUrl(url, transform));
+}
+// An address already written whole in the data (e.g. a card thumbnail with its own layer): its local copy.
+export function cldFile(address: string): string {
+	return local(address);
+}
+// The share image (og:image, twitter:image, JSON-LD): the file Cloudinary serves with "Accept: */*" (as LinkedIn).
+export function cldOg(url: string, transform: string): string {
+	return local(cldUrl(url, transform), 'og');
+}
+// The address the Work pages' script used to ask Cloudinary for, to learn an image's true width
+// ("probe", c_limit,w_9999): its local copy, read by the script instead (data-probe).
+export function cldProbe(url: string, transform: string): string {
+	const probe = cldUrl(url, transform).replace(/\/upload\/(c_[^/]+\/)?/, '/upload/c_limit,w_9999,q_100,f_auto/');
+	return local(probe);
 }
 
 // Detects tall mobile-viewport screenshots (folder/filename contains "mobile")
