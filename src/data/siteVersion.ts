@@ -1,4 +1,6 @@
-// Étape 9, E3 (David): release marker shown in the footer, right of "Colophon".
-// RULE: add exactly 1 at EVERY release (V1, V2, V3…), so David sees at once
-// that the live site has changed.
-export const SITE_VERSION = 'V18';
+// Étape 9, E3 (David): release marker shown in the footer,
+// right of "Colophon". RULE (David, 29/11): the internal
+// version number still goes up by 1 at every release (v19,
+// v20…), but the marker SHOWN is that number divided by 10:
+// V18 -> "V1.8", V19 -> "V1.9", V20 -> "V2.0", V21 -> "V2.1".
+export const SITE_VERSION = 'V1.8';
