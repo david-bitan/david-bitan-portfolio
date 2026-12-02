@@ -11,7 +11,9 @@
 // end it goes back to its first image and stops (S262 d). Reduced motion: nothing plays.
 const A = '/icons-animations';
 
-type Anim = { file: string; label: string; depart?: string; restEnd?: boolean };
+// rest: the rest image when it is not the first one: 'end' = the last image (S262 g, S269.7).
+// full: the drawing uses the whole card, so its moving parts may pass through the white margin (S269.6).
+type Anim = { file: string; label: string; depart?: string; restEnd?: boolean; restAt?: number; full?: boolean };
 // S263: the 6 colour illustrations (Top 5, Ryze), alphabetical order of the files.
 // Calculator, Mortgage, Tax are empty at their first image: at rest they show their LAST image,
 // play once from the start, then come back to that last image (David, 02/12 16:06, answer B).
@@ -21,7 +23,7 @@ const ILLUS: Anim[] = [
 	{ file: 'Medal', label: 'medal' },
 	{ file: 'Mortgage', label: 'house and stacks of coins', restEnd: true },
 	{ file: 'Star', label: 'star' },
-	{ file: 'Tax', label: 'tax papers', restEnd: true },
+	{ file: 'Tax', label: 'tax papers', restEnd: true, full: true }, // V23 ajout 2, S269.15 (viewBox of the site copy)
 ];
 // S265: 16 thin-line icons, alphabetical order. Checker, Retail and Retail03 are empty at their
 // first image: CL2's start images show at rest, hide while the animation plays (S265 c).
@@ -29,7 +31,7 @@ const ANIM: Anim[] = [
 	{ file: 'Checker', label: 'check mark', depart: 'Checker-depart' },
 	{ file: 'Cloud', label: 'storm cloud' },
 	{ file: 'Diamond', label: 'diamond' },
-	{ file: 'Finance', label: 'finance' },
+	{ file: 'Finance', label: 'finance', restAt: 4422 }, // V23 ajout 2, S269.14: rest on the image with all the leaves
 	{ file: 'Hand', label: 'waving hand' },
 	{ file: 'Healthness', label: 'meditation' },
 	{ file: 'Hunting', label: 'hunting' },
@@ -53,7 +55,10 @@ const BOLD: Anim[] = [
 	{ file: 'Worker', label: 'worker' },
 ];
 // S264: 46 icons, grey (__N) then blue (__S), in the order of CL2's preview (apercu-icones.html,
-// Both_01 removed by David).
+// Both_01 removed by David). V23 ajout 1, S269.3: 3 calendars kept (Next 2 weeks, 0 to 3, 1 to 2);
+// the 6 others are off the page (their files in hors-ligne\icones-retirees\). 40 icons.
+// V23 ajout 2, S269.11: the 22 Top 5 robots, files copied as they are, in the order given by CL2.
+const ROBOTS = ['21', '22', '23', '24', '05', '06', '07', '09', '15', '17', '14', '18', '19', '20', '08', '10', '12', '13', '01', '02', '03', '04'];
 const ICONS: [string, string][] = [
 	['Both', 'Both'], ['Both_02', 'Both, second version'], ['Unsure', 'Unsure'], ['Yes', 'Yes'], ['No', 'No'],
 	['Not_Yet', 'Not yet'], ['Other', 'Other'], ['Centralized', 'Centralized'], ['No_Feedback_Fill_The_Form', 'No feedback, fill the form'],
@@ -63,8 +68,7 @@ const ICONS: [string, string][] = [
 	['Restaurant', 'Restaurant'], ['Food', 'Food'], ['Match', 'Match'], ['Software', 'Software'], ['Wellness', 'Wellness'], ['Trophy', 'Trophy'],
 	['One', 'One'], ['Two', 'Two'], ['Three', 'Three'], ['Four', 'Four'], ['Five', 'Five'], ['Trust', 'Trust'], ['Asap', 'As soon as possible'],
 	['Imediatly', 'Immediately'], ['Shop', 'Shop'], ['Calendar_Next_2_Week', 'Calendar, next 2 weeks'], ['Calendar_0_3', 'Calendar, 0 to 3'],
-	['Calendar_1_2', 'Calendar, 1 to 2'], ['Calendar_1_3', 'Calendar, 1 to 3'], ['Calendar_2', 'Calendar, 2'], ['Calendar_3_6', 'Calendar, 3 to 6'],
-	['Calendar_4_6', 'Calendar, 4 to 6'], ['Calendar_6_12', 'Calendar, 6 to 12'], ['Calendar_12', 'Calendar, 12'],
+	['Calendar_1_2', 'Calendar, 1 to 2'],
 ];
 ---
 
@@ -74,7 +78,28 @@ const ICONS: [string, string][] = [
 	<div class="ia-grid ia-grid-anim mt-title">
 		{ILLUS.map((a) => (
 			<button type="button" class="ia-card ia-play" data-anim data-rest-end={a.restEnd ? '' : undefined} aria-label={`Play the animated illustration: ${a.label}`}>
-				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/illustrations/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+				<object class:list={['ia-obj', { 'ia-full': a.full }]} type="image/svg+xml" data-src={`${A}/illustrations/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+			</button>
+		))}
+	</div>
+</section>
+
+{/* V23 ajout 2, S269.11 · robots: grey-blue at rest (a filter on a copy of the drawing), colour and a
+    gentle sway when on. Two stacked images, only their opacity changes (0.7 s), never the filter. */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-robots">
+	<h2 id="ia-h-robots" class="ia-h">Robot illustrations for Top 5</h2>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+		<filter id="ia-bleute" color-interpolation-filters="sRGB">
+			<feColorMatrix type="matrix" values="0.1501 0.5048 0.0510 0 0.2431 0.1451 0.4880 0.0493 0 0.2745 0.1317 0.4431 0.0447 0 0.3529 0 0 0 0.8 0" />
+		</filter>
+	</svg>
+	<div class="ia-grid ia-grid-anim mt-title">
+		{ROBOTS.map((n) => (
+			<button type="button" class="ia-card ia-robot" aria-label="Top 5 robot character">
+				<span class="ia-rp">
+					<img class="ia-rg" src={`${A}/robots/robot-${n}.svg`} alt="" width="700" height="700" loading="lazy" decoding="async" />
+					<img class="ia-rc" src={`${A}/robots/robot-${n}.svg`} alt="" width="700" height="700" loading="lazy" decoding="async" />
+				</span>
 			</button>
 		))}
 	</div>
@@ -99,7 +124,7 @@ const ICONS: [string, string][] = [
 	<h2 id="ia-h-anim" class="ia-h">Animated icons</h2>
 	<div class="ia-grid ia-grid-anim mt-title">
 		{ANIM.map((a) => (
-			<button type="button" class="ia-card ia-play" data-anim aria-label={`Play the animated icon: ${a.label}`}>
+			<button type="button" class="ia-card ia-play" data-anim data-rest-end={a.restEnd ? '' : undefined} data-rest-at={a.restAt} aria-label={`Play the animated icon: ${a.label}`}>
 				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
 				{a.depart && <img class="ia-depart" src={`${A}/animated/${a.depart}.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />}
 			</button>
@@ -132,7 +157,12 @@ const ICONS: [string, string][] = [
 		</button>
 	</div>
 	<figure class="ia-gif">
-		<img src={`${A}/Ryze_logo.gif`} width="200" height="113" alt="Ryze Beyond animated logo" loading="lazy" decoding="async" />
+		{/* V23 ajout 1, S269.10: phones get CL2's 400 x 226 copy (2x, light sharpen) at the full width of
+		    the content; tablets and computers keep the original 200 x 113 GIF. Only one of the two loads. */}
+		<picture>
+			<source media="(max-width: 639px)" srcset={`${A}/Ryze_logo-mobile.gif`} width="400" height="226" />
+			<img src={`${A}/Ryze_logo.gif`} width="200" height="113" alt="Ryze Beyond animated logo" loading="lazy" decoding="async" />
+		</picture>
 		<figcaption class="mt-2 text-sm text-muted">Animated email signature for Ryze Beyond.</figcaption>
 	</figure>
 </section>
@@ -143,19 +173,28 @@ const ICONS: [string, string][] = [
 	@media (min-width: 640px) { .ia-h { font-size: 1.5rem; line-height: 2rem; } }
 	/* cards: white in both themes, 16 px squircle, the drawing at 72 % in the middle (CL2's preview) */
 	.ia-grid { display: grid; gap: var(--sp-cards); }
-	.ia-grid-anim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.ia-grid-icons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	@media (min-width: 640px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-	@media (min-width: 1024px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+	/* V23 ajout 1, S269.5: the 4 grids, 2 per row on phones, 5 on tablets, 6 on computers */
+	.ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	@media (min-width: 640px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+	@media (min-width: 1024px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 	.ia-card { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: #fff; border-radius: var(--radius-box); overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 	@supports (corner-shape: superellipse(3)) { .ia-card { corner-shape: superellipse(3); } }
 	.ia-card > img, .ia-card > object { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: block; }
 	.ia-card > object { pointer-events: none; visibility: hidden; }
+	.ia-card > object.ia-full { left: 0; top: 0; width: 100%; height: 100%; } /* S269.6 */
 	.ia-card.ready > object { visibility: visible; }
-	/* S264: blue on top of grey, fades in (0.35 s); no lift */
-	.ia-icon .ia-s { opacity: 0; transition: opacity 0.35s ease; }
-	@media (hover: hover) { .ia-icon:hover .ia-s { opacity: 1; } }
-	.ia-icon:focus-visible .ia-s, .ia-icon.on .ia-s { opacity: 1; }
+	/* S264: blue on top of grey; V23 ajout 2, S269.12: fades in and out in 0.7 s; S269.16: shown
+	   while the card is on (class .on, set by the script for mouse, tap and keyboard alike) */
+	.ia-icon .ia-s { opacity: 0; transition: opacity 0.7s ease; }
+	.ia-icon.on .ia-s { opacity: 1; }
+	/* V23 ajout 2, S269.11: robots, #D3D7E0 card in both themes, drawing at 86 % in the middle */
+	.ia-card.ia-robot { background: #D3D7E0; }
+	.ia-rp { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; will-change: transform; }
+	.ia-rp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+	.ia-rg { filter: url(#ia-bleute); transition: opacity 0.7s ease; }
+	.ia-rc { opacity: 0; transition: opacity 0.7s ease; }
+	.ia-robot.on .ia-rc { opacity: 1; }
+	.ia-robot.on .ia-rg { opacity: 0; }
 	@media (hover: hover) { .ia-tap { display: none; } }
 	@media not (hover: hover) { .ia-hov { display: none; } }
 	/* S265 c: the start image hides while the animation plays */
@@ -171,35 +210,122 @@ const ICONS: [string, string][] = [
 	.ia-video.playing .ia-playbtn { opacity: 0; pointer-events: none; }
 	.ia-gif { margin: var(--sp-title) 0 0; }
 	.ia-gif img { display: block; width: 200px; height: 113px; }
+	@media (max-width: 639px) { .ia-gif img { width: 100%; height: auto; } } /* S269.10 */
 	@media (prefers-reduced-motion: reduce) {
 		.ia-icon .ia-s, .ia-depart, .ia-playbtn { transition: none; }
 	}
 </style>
 
 <script>
-	// V23, S262 d, f, h: play once on hover (desktop) or tap (mobile), back to the first image, stop.
-	type Player = { set(k: string, v: number): void; stop(): void; play(): void; seekTo(ms: number): void; duration: number; on(e: string, f: () => void): void };
-	// rest image: the first one, or the last one for the cards marked data-rest-end
-	const rest = (card: HTMLElement, p: Player) => { p.stop(); if (card.hasAttribute('data-rest-end')) p.seekTo(p.duration); };
+	// V23 ajout 2, S269.16: one way to turn a card on and off, for the robots, the icons and the
+	// animations. Computer: on while a real mouse moves over the card (pointermove, never the "hover"
+	// Chrome gives when the page scrolls under a still mouse, S269.2), off when it leaves.
+	// Phone (no hover) and keyboard (Enter / Space, a click with detail 0): a tap turns it on, a 2nd
+	// tap turns it off, a tap on another card turns the first one off. Only ONE card is on in the page.
+	// Turning off is always smooth: the icons fade (0.7 s), the robots finish or rewind their sway,
+	// the animations go back to their rest image (S269.13).
+	type Player = {
+		set(k: string, v: number): void; stop(): void; play(): void; pause(): void; reverse(): void; seekTo(ms: number): void;
+		duration: number; currentTime: number; state: string; isRollingBack: boolean; on(e: string, f: () => void): void;
+	};
+	type Ctl = { on(): void; off(): void };
 	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const canHover = window.matchMedia('(hover: hover)');
+	const ctl = new Map<HTMLElement, Ctl>();
+	let active: HTMLElement | null = null;
+	function turnOn(card: HTMLElement) {
+		if (active === card) return;
+		if (active) turnOff(active);
+		active = card;
+		card.classList.add('on');
+		if (card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'true');
+		ctl.get(card)?.on();
+	}
+	function turnOff(card: HTMLElement) {
+		if (active !== card) return;
+		active = null;
+		card.classList.remove('on');
+		if (card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'false');
+		ctl.get(card)?.off();
+	}
+	function bind(card: HTMLElement, c: Ctl) {
+		ctl.set(card, c);
+		card.addEventListener('pointermove', (e) => { if (canHover.matches && e.pointerType === 'mouse') turnOn(card); });
+		card.addEventListener('pointerleave', (e) => { if (canHover.matches && e.pointerType === 'mouse') turnOff(card); });
+		card.addEventListener('click', (e) => { if (!canHover.matches || e.detail === 0) (active === card ? turnOff : turnOn)(card); });
+	}
 
-	// S264: phones and tablets without hover: a tap shows the blue, a second tap takes it away
-	document.querySelectorAll<HTMLButtonElement>('.ia-icon').forEach((b) => {
+	// S264, S269.12: icons, the blue fades in and out (CSS, class .on)
+	document.querySelectorAll<HTMLElement>('.ia-icon').forEach((b) => {
 		if (!canHover.matches) b.setAttribute('aria-pressed', 'false');
-		b.addEventListener('click', () => {
-			if (canHover.matches) return;
-			b.setAttribute('aria-pressed', String(b.classList.toggle('on')));
+		bind(b, { on() {}, off() {} });
+	});
+
+	// S269.11: robots, sway loop of 3 s (up and down + a small rotation, from the middle of the card).
+	// Off: past the middle of the cycle it finishes the cycle, before it rewinds (shortest way back);
+	// on again during the way back: it goes on forward from where it is. Reduced motion: no sway.
+	const pose = (t: number) => `translateY(${-4.5 * Math.sin(t * Math.PI) ** 2}%) rotate(${3 * Math.sin(2 * Math.PI * t)}deg)`;
+	document.querySelectorAll<HTMLElement>('.ia-robot').forEach((card) => {
+		const el = card.querySelector<HTMLElement>('.ia-rp');
+		if (!el) return;
+		let t = 0, mode: 'loop' | 'finish' | 'rewind' | null = null, raf = 0, last = 0;
+		const frame = (now: number) => {
+			const dt = (now - last) / 3000;
+			last = now;
+			if (mode === 'loop') t = (t + dt) % 1;
+			else if (mode === 'finish') { t += dt; if (t >= 1) t = 0; }
+			else { t -= dt; if (t <= 0) t = 0; }
+			if (mode !== 'loop' && t === 0) { el.style.transform = ''; mode = null; raf = 0; return; }
+			el.style.transform = pose(t);
+			raf = requestAnimationFrame(frame);
+		};
+		const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+		bind(card, {
+			on() { if (reduce.matches) return; mode = 'loop'; run(); },
+			off() { if (t === 0) return; mode = t >= 0.5 ? 'finish' : 'rewind'; run(); },
 		});
 	});
 
+	// Animations (SVGator player). On: plays from the start and loops (S269.4); on again while it goes
+	// back to rest: goes on forward from where it is. Off (S269.13): it goes back to its rest image at
+	// its normal speed, by the shortest way: rest = first image -> plays backwards (player reverse());
+	// rest = last image (Calculator, Mortgage, Tax) -> plays on to the end; rest = an image in the
+	// middle (Finance, data-rest-at) -> backwards if it is past it, forwards if it is before it.
+	// Then it stops. Reduced motion: nothing plays.
 	const players = new WeakMap<HTMLElement, Player>();
-	function play(card: HTMLElement) {
-		const p = players.get(card);
-		if (!p || reduce.matches || card.classList.contains('playing')) return;
-		card.classList.add('playing');
-		p.stop(); // always from the start
-		p.play();
+	const back = new Map<HTMLElement, number>(); // cards going back to rest (value: rAF id, 0 if none)
+	const restAt = (card: HTMLElement, p: Player) =>
+		card.hasAttribute('data-rest-end') ? p.duration : Number(card.getAttribute('data-rest-at') || 0);
+	// rest image, paused, played forwards next time
+	const rest = (card: HTMLElement, p: Player) => {
+		p.stop();
+		const r = restAt(card, p);
+		if (r) p.seekTo(r);
+	};
+	function arrived(card: HTMLElement, p: Player) {
+		cancelAnimationFrame(back.get(card) || 0);
+		back.delete(card);
+		card.classList.remove('playing');
+		if (p.isRollingBack && p.state === 'rollback') p.reverse(); // next time it plays forwards
+		rest(card, p);
+	}
+	function goBack(card: HTMLElement, p: Player) {
+		const r = restAt(card, p);
+		const moving = p.state === 'playing' || p.isRollingBack;
+		if (reduce.matches || !moving) { arrived(card, p); return; }
+		const t = p.currentTime;
+		back.set(card, 0);
+		if (r === p.duration) return; // forwards to the end: the 'end' event finishes it
+		const backwards = t > r;
+		if (backwards && !p.isRollingBack) p.reverse();
+		if (!backwards && p.isRollingBack) p.reverse();
+		const watch = () => {
+			if (!back.has(card)) return;
+			const now = p.currentTime;
+			if ((backwards && now <= r) || (!backwards && now >= r) || (!p.isRollingBack && p.state !== 'playing')) { arrived(card, p); return; }
+			back.set(card, requestAnimationFrame(watch));
+		};
+		back.set(card, requestAnimationFrame(watch));
 	}
 	function load(card: HTMLElement) {
 		const obj = card.querySelector('object');
@@ -208,20 +334,37 @@ const ICONS: [string, string][] = [
 			const svg = obj.contentDocument?.querySelector('svg') as (SVGSVGElement & { svgatorPlayer?: { ready(f: (p: Player) => void): void } }) | null;
 			if (!svg?.svgatorPlayer) { card.classList.add('ready'); return; }
 			svg.svgatorPlayer.ready((p) => {
-				p.set('iterations', 1); // the file may say 2 or more: once only (S262 d)
-				rest(card, p); // first image (or last one), paused
-				p.on('end', () => { rest(card, p); card.classList.remove('playing'); });
+				p.set('iterations', 1); // one turn at a time; the loop is made here (end -> again)
+				rest(card, p);
+				p.on('end', () => {
+					if (active === card) { p.stop(); p.play(); } // on: loops
+					else arrived(card, p); // going back to the last image, or anything else: rest
+				});
+				p.on('play', () => { if (active !== card && !back.has(card)) rest(card, p); }); // nothing plays unless it was asked
 				players.set(card, p);
 				card.classList.add('ready');
+				if (active === card) ctl.get(card)?.on(); // turned on before it was ready
 			});
 		}, { once: true });
 		obj.data = obj.dataset.src || '';
 	}
 	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-anim]'));
-	cards.forEach((card) => {
-		card.addEventListener('mouseenter', () => { if (canHover.matches) play(card); });
-		card.addEventListener('click', () => play(card)); // tap, mouse click, Enter / Space
-	});
+	cards.forEach((card) => bind(card, {
+		on() {
+			const p = players.get(card);
+			if (!p || reduce.matches) return;
+			card.classList.add('playing');
+			if (back.has(card)) { // on again during the way back: forward from where it is
+				cancelAnimationFrame(back.get(card) || 0);
+				back.delete(card);
+				if (p.isRollingBack) p.reverse();
+				return;
+			}
+			p.stop(); // from the start
+			p.play();
+		},
+		off() { const p = players.get(card); if (p) goBack(card, p); },
+	}));
 	// the animations load when they come near the screen (lighter page on phones)
 	const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLElement); io.unobserve(e.target); } }), { rootMargin: '300px 0px' });
 	cards.forEach((c) => io.observe(c));
