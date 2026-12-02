@@ -355,7 +355,7 @@
 	/* a point, with a quiet "Where it says it" that opens the highlighted passage underneath */
 	function pointHtml(it, owner = "report") {
 		const open = S.open.has(it.key);
-		return `${it.value ? `<b class="fv">${esc(it.value)}</b> ` : ""}<span>${esc(it.quote ? `“${it.text}”` : it.text)}</span><button type="button" class="where" data-where="${it.key}" aria-expanded="${open}">${t(open ? "Hide the source" : "Where it says it")}</button>${open ? `<div class="proof">${it.cite.map((id) => srcHtml(it, id, owner)).join("")}</div>` : ""}`;
+		return `${it.value ? `<b class="fv">${esc(it.value)}</b> ` : ""}<span>${esc(it.quote ? `“${it.text}”` : it.text)}</span><span class="w-sp"> </span><button type="button" class="where" data-where="${it.key}" aria-expanded="${open}"><span${open ? ' class="w-off"' : ""}>${t("Where it says it")}</span><span${open ? "" : ' class="w-off"'}>${t("Hide the source")}</span></button>${open ? `<div class="proof" data-proof="${it.key}"><div class="proof-in">${it.cite.map((id) => srcHtml(it, id, owner)).join("")}</div></div>` : ""}`;
 	}
 	function srcHtml(it, id, owner) {
 		const c = chunk(id); if (!c) return "";
@@ -413,7 +413,7 @@
 			let body;
 			if (tu.pending) body = `<p class="a busy">${ic("loader-circle", "spin")} ${t("Working on it…")}</p>`;
 			else if (tu.status === "notfound") body = `<p class="a"><span class="badge none">${ic("search-x")}${t("I found nothing about this in the document.")}</span></p>`;
-			else body = `<p class="a">${tu.items.map((it) => pointHtml(it, tu.id)).join(" ")}</p>${tu.status === "quoted" ? `<div class="trust"><span class="badge none">${ic("quote")}${t("Quoted directly")}</span><span>${tu.limit ? esc(limitMsg()) + " " + t("Here are the passages that match best, word for word.") : t("The AI can’t be reached right now. Here are the passages that match best, word for word.")}</span></div>` : ""}`;
+			else body = `<div class="a">${tu.items.map((it) => `<div class="pt">${pointHtml(it, tu.id)}</div>`).join("")}</div>${tu.status === "quoted" ? `<div class="trust"><span class="badge none">${ic("quote")}${t("Quoted directly")}</span><span>${tu.limit ? esc(limitMsg()) + " " + t("Here are the passages that match best, word for word.") : t("The AI can’t be reached right now. Here are the passages that match best, word for word.")}</span></div>` : ""}`;
 			const fresh = !tu.shown && !tu.pending; if (fresh) tu.shown = true;
 			return `<article class="turn${fresh ? " new" : ""}" id="${tu.id}" lang="${tu.lang}" dir="${tu.lang === "he" ? "rtl" : "ltr"}"><p class="q">${esc(tu.q)}</p>${body}${acts}</article>`;
 		}).join("");
@@ -502,7 +502,7 @@
 		el.style.height = from + "px"; void el.offsetHeight;
 		el.style.transition = "height .34s cubic-bezier(.2,.7,.2,1), opacity .26s ease";
 		el.style.height = to + "px"; el.style.opacity = open ? "1" : "0";
-		await new Promise((r) => { const done = () => { el.removeEventListener("transitionend", done); r(); }; el.addEventListener("transitionend", done); setTimeout(done, 420); });
+		await new Promise((r) => { const done = (e) => { if (e?.type === "transitionend" && e.propertyName !== "height") return; el.removeEventListener("transitionend", done); r(); }; el.addEventListener("transitionend", done); setTimeout(done, 420); });
 		el.style.height = el.style.overflow = el.style.transition = el.style.opacity = "";
 	}
 
@@ -663,13 +663,13 @@
 	}
 	let pasteBusy = false;
 	async function pasteOpen(on) {
-		const box = $("#pasteBox"); if (pasteBusy || box.hidden === !on) return; pasteBusy = true;
+		const box = $("#pasteOut"); if (pasteBusy || box.hidden === !on) return; pasteBusy = true;
 		$("#pasteBtn").setAttribute("aria-expanded", String(on));
 		if (on) { box.hidden = false; $("#pasteIn").focus({ preventScroll: true }); await slide(box, true); }
 		else { await slide(box, false); box.hidden = true; }
 		pasteBusy = false;
 	}
-	$("#pasteBtn").onclick = () => pasteOpen($("#pasteBox").hidden);
+	$("#pasteBtn").onclick = () => pasteOpen($("#pasteOut").hidden);
 	$("#pasteCancel").onclick = () => { pasteOpen(false); $("#pasteBtn").focus(); };
 	$("#pasteIn").addEventListener("input", (e) => ($("#pasteOk").disabled = e.target.value.trim().split(/\s+/).length < 30));
 	$("#pasteOk").onclick = () => { const v = $("#pasteIn").value; $("#pasteIn").value = ""; $("#pasteOk").disabled = true; pasteOpen(false); addText(v); };
@@ -688,8 +688,8 @@
 		const w = e.target.closest("[data-where]");
 		if (w) {
 			const k = w.dataset.where, again = () => (w.closest("#thread") ? renderThread() : renderReport());
-			if (S.open.has(k)) { await slide(w.nextElementSibling, false); S.open.delete(k); again(); document.querySelector(`[data-where="${k}"]`)?.focus(); return; }
-			S.open.add(k); again(); const b = document.querySelector(`[data-where="${k}"]`); b?.focus(); slide(b?.nextElementSibling, true); return;
+			if (S.open.has(k)) { await slide(document.querySelector(`.proof[data-proof="${k}"]`), false); S.open.delete(k); again(); document.querySelector(`[data-where="${k}"]`)?.focus(); return; }
+			S.open.add(k); again(); const b = document.querySelector(`[data-where="${k}"]`); b?.focus(); slide(document.querySelector(`.proof[data-proof="${k}"]`), true); return;
 		}
 		const tr = e.target.closest("[data-try]"); if (tr) return ask(t(tr.dataset.try));
 		const v = e.target.closest("[data-view]"); if (v) return view(v.dataset.view);
