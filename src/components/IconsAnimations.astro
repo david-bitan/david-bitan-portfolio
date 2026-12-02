@@ -21,7 +21,7 @@ const ILLUS: Anim[] = [
 	{ file: 'Calculator', label: 'calculator', restEnd: true },
 	{ file: 'Compare', label: 'comparison of three cards' },
 	{ file: 'Medal', label: 'medal' },
-	{ file: 'Mortgage', label: 'house and stacks of coins', restEnd: true },
+	{ file: 'Mortgage', label: 'house and stacks of coins', restEnd: true, full: true }, // V23 ajout 3, S269.19 (viewBox of the site copy, same rule as Tax)
 	{ file: 'Star', label: 'star' },
 	{ file: 'Tax', label: 'tax papers', restEnd: true, full: true }, // V23 ajout 2, S269.15 (viewBox of the site copy)
 ];
@@ -183,6 +183,13 @@ const ICONS: [string, string][] = [
 	.ia-card > object { pointer-events: none; visibility: hidden; }
 	.ia-card > object.ia-full { left: 0; top: 0; width: 100%; height: 100%; } /* S269.6 */
 	.ia-card.ready > object { visibility: visible; }
+	/* V23 ajout 3, S269.20: the 40 icons 7 % smaller in their card (72 % -> 66.96 %, still in the middle) */
+	.ia-card.ia-icon > img { left: 16.52%; top: 16.52%; width: 66.96%; height: 66.96%; }
+	/* V23 ajout 3, S269.18: still copy of the rest image, on the white of the card, same place as the
+	   animation; shown only while it fades (opacity animated by the script) */
+	.ia-card > img.ia-snap { background: #fff; pointer-events: none; visibility: hidden; }
+	.ia-card > img.ia-snap.ia-full { left: 0; top: 0; width: 100%; height: 100%; border-radius: var(--radius-box); }
+	@supports (corner-shape: superellipse(3)) { .ia-card > img.ia-snap.ia-full { corner-shape: superellipse(3); } }
 	/* S264: blue on top of grey; V23 ajout 2, S269.12: fades in and out in 0.7 s; S269.16: shown
 	   while the card is on (class .on, set by the script for mouse, tap and keyboard alike) */
 	.ia-icon .ia-s { opacity: 0; transition: opacity 0.7s ease; }
@@ -327,43 +334,154 @@ const ICONS: [string, string][] = [
 		};
 		back.set(card, requestAnimationFrame(watch));
 	}
+
+	// V23 ajout 3, S269.18: the 4 animations whose rest image is not the first one (Finance,
+	// Calculator, Mortgage, Tax) start with a fade. A still copy of the rest image (the drawing of
+	// the SVG at rest, without its script, on the white of the card) sits on top; underneath, the
+	// animation waits on its 1st image; the copy fades out in 0.5 s (opacity, ease), then the
+	// animation starts from the beginning. Off during the fade: the copy comes back in 0.5 s and the
+	// animation does not start. Images that are the same on both (Finance's pot) do not move.
+	const fades = new Map<HTMLElement, { a: Animation; on: boolean }>();
+	const hasFade = (card: HTMLElement) => card.hasAttribute('data-rest-end') || Number(card.getAttribute('data-rest-at') || 0) > 0;
+	function snapshot(card: HTMLElement, svg: SVGSVGElement) {
+		if (!hasFade(card)) return;
+		let img = card.querySelector<HTMLImageElement>('img.ia-snap');
+		if (!img) {
+			img = document.createElement('img');
+			img.className = 'ia-snap';
+			img.alt = '';
+			img.setAttribute('aria-hidden', 'true');
+			if (card.querySelector('object')?.classList.contains('ia-full')) img.classList.add('ia-full');
+			card.appendChild(img);
+		}
+		const copy = svg.cloneNode(true) as SVGSVGElement;
+		copy.querySelectorAll('script').forEach((x) => x.remove());
+		const old = img.src;
+		img.src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
+		img.decode().catch(() => {});
+		if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+	}
+	const snapReady = (card: HTMLElement) => {
+		const img = card.querySelector<HTMLImageElement>('img.ia-snap');
+		return img && img.complete && img.naturalWidth > 0 ? img : null;
+	};
+	function fade(card: HTMLElement, p: Player, img: HTMLImageElement, on: boolean) {
+		const was = fades.get(card);
+		const from = was ? Number(getComputedStyle(img).opacity) : on ? 1 : 0;
+		was?.a.cancel();
+		img.style.visibility = 'visible';
+		if (on) p.stop(); // the 1st image, hidden under the copy until the copy has faded
+		const a = img.animate([{ opacity: from }, { opacity: on ? 0 : 1 }], { duration: 500, easing: 'ease', fill: 'forwards' });
+		fades.set(card, { a, on });
+		a.onfinish = () => {
+			if (fades.get(card)?.a !== a) return;
+			fades.delete(card);
+			if (on) { // faded out: the animation starts from the beginning (and loops, S269.4)
+				a.cancel();
+				img.style.visibility = '';
+				p.stop();
+				p.play();
+			} else { // came back: the animation goes to its rest image under the copy, then the copy goes
+				arrived(card, p);
+				a.cancel();
+				img.style.visibility = '';
+			}
+		};
+	}
+
+	// V23 ajout 3, S269.17: whatever the order in which the page, the <object> and the SVG with its
+	// player load, a card is shown only once the player of the SVG it really shows is in hand and on
+	// its rest image (Tax, Calculator and Mortgage start by themselves when their file opens).
+	// Before, the card was shown as soon as the <object> said 'load', even if no player was found
+	// in it yet; then nothing controlled the animation: it played by itself and never answered.
+	// Now: every 'load' of the <object> is looked at (not only the first one), and a short check
+	// (every 100 ms) also catches the SVG and its player before 'load'. A new document in the
+	// <object> = a new player: the card hides until that one is in hand. An SVG with no player at
+	// all (or a player that never comes) is a still drawing: shown as it is.
+	type Svg = SVGSVGElement & { svgatorPlayer?: { ready(f: (p: Player) => void): void; play?: unknown } };
+	const owned = new WeakMap<HTMLElement, Svg>(); // the <svg> whose player is (or will be) in hand
+	function setup(card: HTMLElement, svg: Svg, p: Player) {
+		if (owned.get(card) !== svg) return; // the <object> holds another document by now
+		p.set('iterations', 1); // one turn at a time; the loop is made here (end -> again)
+		rest(card, p);
+		p.on('end', () => {
+			if (players.get(card) !== p) return;
+			if (active === card) { p.stop(); p.play(); } // on: loops
+			else arrived(card, p); // going back to the last image, or anything else: rest
+		});
+		p.on('play', () => { if (players.get(card) === p && active !== card && !back.has(card)) rest(card, p); }); // nothing plays unless it was asked
+		players.set(card, p);
+		snapshot(card, svg);
+		card.classList.add('ready');
+		if (active === card) ctl.get(card)?.on(); // turned on before it was ready
+	}
+	function take(card: HTMLElement) {
+		const obj = card.querySelector('object');
+		const doc = obj?.contentDocument;
+		const svg = doc?.querySelector('svg') as Svg | null;
+		if (!obj || !doc || !svg || new URL(doc.URL).pathname !== obj.dataset.src) return; // nothing yet, or the empty first page
+		if (owned.get(card) === svg) return; // already in hand (or on its way)
+		const api = svg.svgatorPlayer;
+		if (!api) { // no player yet; when the file is fully read and there is none: a still drawing
+			if (doc.readyState === 'complete') { owned.set(card, svg); players.delete(card); card.classList.add('ready'); }
+			return;
+		}
+		owned.set(card, svg);
+		players.delete(card);
+		card.classList.remove('ready', 'playing');
+		api.ready((p) => setup(card, svg, p));
+	}
+	// the player of the document the <object> shows now, or nothing (then it is taken again)
+	function current(card: HTMLElement) {
+		const p = players.get(card);
+		const svg = card.querySelector('object')?.contentDocument?.querySelector('svg');
+		if (p && svg && owned.get(card) === svg) return p;
+		take(card);
+		return undefined;
+	}
 	function load(card: HTMLElement) {
 		const obj = card.querySelector('object');
 		if (!obj || obj.data) return;
-		obj.addEventListener('load', () => {
-			const svg = obj.contentDocument?.querySelector('svg') as (SVGSVGElement & { svgatorPlayer?: { ready(f: (p: Player) => void): void } }) | null;
-			if (!svg?.svgatorPlayer) { card.classList.add('ready'); return; }
-			svg.svgatorPlayer.ready((p) => {
-				p.set('iterations', 1); // one turn at a time; the loop is made here (end -> again)
-				rest(card, p);
-				p.on('end', () => {
-					if (active === card) { p.stop(); p.play(); } // on: loops
-					else arrived(card, p); // going back to the last image, or anything else: rest
-				});
-				p.on('play', () => { if (active !== card && !back.has(card)) rest(card, p); }); // nothing plays unless it was asked
-				players.set(card, p);
-				card.classList.add('ready');
-				if (active === card) ctl.get(card)?.on(); // turned on before it was ready
-			});
-		}, { once: true });
+		obj.addEventListener('load', () => take(card)); // every load, not only the first one
 		obj.data = obj.dataset.src || '';
+		const t0 = performance.now();
+		let complete = 0;
+		const check = window.setInterval(() => {
+			take(card);
+			const doc = obj.contentDocument;
+			const svg = doc?.querySelector('svg') as Svg | null;
+			const inHand = players.has(card) && owned.get(card) === svg;
+			if (doc && doc.readyState === 'complete' && svg && new URL(doc.URL).pathname === obj.dataset.src) complete ||= performance.now();
+			// a player script that never arrives: after 8 s the drawing is still, it is shown as it is
+			if (!inHand && complete && performance.now() - complete > 8000 && svg && typeof svg.svgatorPlayer?.play !== 'function') card.classList.add('ready');
+			if (inHand || card.classList.contains('ready') || performance.now() - t0 > 60000) window.clearInterval(check);
+		}, 100);
 	}
 	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-anim]'));
 	cards.forEach((card) => bind(card, {
 		on() {
-			const p = players.get(card);
+			const p = current(card);
 			if (!p || reduce.matches) return;
 			card.classList.add('playing');
-			if (back.has(card)) { // on again during the way back: forward from where it is
+			if (back.has(card)) { // on again during the way back: forward from where it is, no fade (S269.18 e)
 				cancelAnimationFrame(back.get(card) || 0);
 				back.delete(card);
 				if (p.isRollingBack) p.reverse();
 				return;
 			}
+			const img = hasFade(card) ? snapReady(card) : null;
+			if (img) { fade(card, p, img, true); return; } // S269.18: from the rest image, with the fade
 			p.stop(); // from the start
 			p.play();
 		},
-		off() { const p = players.get(card); if (p) goBack(card, p); },
+		off() {
+			const p = current(card);
+			if (!p) return;
+			const f = fades.get(card);
+			const img = card.querySelector<HTMLImageElement>('img.ia-snap');
+			if (f && f.on && img) { fade(card, p, img, false); return; } // S269.18 f: off during the fade
+			goBack(card, p);
+		},
 	}));
 	// the animations load when they come near the screen (lighter page on phones)
 	const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLElement); io.unobserve(e.target); } }), { rootMargin: '300px 0px' });
