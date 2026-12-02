@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* V23 (David, 02/12 16:06, point 5): Tailwind does not read the SVGator files of the Icons & animations
+   page (their player code holds words like "drop-shadow" that would become unused rules). */
+@source not "../../public/icons-animations";
 
 @theme {
   /* Design tokens extracted from launchnow.design + brand accent */

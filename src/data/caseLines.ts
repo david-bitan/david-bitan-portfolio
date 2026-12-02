@@ -6,8 +6,8 @@
 //   (Work pages chain among themselves, AI Lab pages too; the last goes back
 //   to the first).
 
-export const WORK_RECENT = ['sonary-dashboard', 'top5', 'sonary-website', 'playright', 'ryze-brand', 'sonary-mailer'];
-export const WORK_EARLIER = ['ui-ux-vintage', 'branding-old', 'gamingtech', 'tradologic'];
+export const WORK_RECENT = ['sonary-dashboard', 'top5', 'sonary-website', 'playright', 'ryze-brand', 'sonary-mailer', 'icons-animations']; // V23, S261: 7th card
+export const WORK_EARLIER = ['logo-options', 'ui-ux-vintage', 'branding-old', 'gamingtech', 'tradologic']; // V23, S268: 1st card
 export const WORK_ORDER = [...WORK_RECENT, ...WORK_EARLIER];
 export const LAB_ORDER = ['apex-athletic-club', 'brenneko', 'margin', 'otium', 'vitranzoni']; // étape 12, 22
 

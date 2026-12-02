@@ -744,4 +744,40 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		featured: false,
 		orientation: 'landscape',
 	},
+	// V23, S261: card "Icons & animations" (7th of Selected work, UI/UX filter); its page shows the
+	// gallery of components/IconsAnimations.astro. Card image: CL2's icons-vignette-1600x1200.png
+	// (validated by David), 1200 x 900 WebP for the card, JPEG for the share image (S250 rule).
+	{
+		slug: 'icons-animations',
+		title: `Icons & animations`,
+		client: `Ryze Beyond`,
+		year: '2019 – 2026',
+		category: 'UI/UX',
+		categories: ['UI/UX'],
+		shortDesc: `Icons, illustrations and animations I designed at Ryze Beyond.`,
+		thumbnail: '/icons-animations/thumb-icons-animations.jpg',
+		cardThumb: '/icons-animations/thumb-icons-animations.webp',
+		gallery: [],
+		tags: [],
+		featured: false,
+		orientation: 'landscape',
+	},
+	// V23, S268: card "Logo options" (1st of Earlier work, Branding filter); no company and no year
+	// (logos made for several companies, David): the page hides those 2 lines. Its page shows the
+	// gallery of components/LogoOptions.astro. Card image: montagne-fleche-mockup.png, 4:3 from the centre.
+	{
+		slug: 'logo-options',
+		title: `Logo options`,
+		client: '',
+		year: '',
+		category: 'Branding',
+		categories: ['Branding'],
+		shortDesc: `Logo options I designed for different companies.`,
+		thumbnail: '/logo-options/thumb-logo-options.jpg',
+		cardThumb: '/logo-options/thumb-logo-options.webp',
+		gallery: [],
+		tags: [],
+		featured: false,
+		orientation: 'landscape',
+	},
 ];

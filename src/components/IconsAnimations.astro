@@ -1,0 +1,246 @@
+---
+// V23, S262 to S267: content of /work/icons-animations/ (work done at Ryze Beyond).
+// 5 mini-sections, in this order: Illustrations, Icons, Animated icons, Animated icons bold,
+// Motion. Same spacing as the zones of the other Work pages (.zone-sec: a thin rule with
+// --sp-sec on each side). Files copied as they are from consignes-CL1\medias-v23\ (CL2).
+//
+// Animations (SVGator exports, JavaScript player): each one sits in an <object> (the way SVGator
+// recommends for JavaScript animations), loaded when it comes near the screen. Through the
+// SVGator player API (svgatorPlayer.ready, set, stop, play, on('end')), each animation is set to
+// play ONCE, stopped on its first image; hover (desktop) or tap (mobile) plays it once, and at the
+// end it goes back to its first image and stops (S262 d). Reduced motion: nothing plays.
+const A = '/icons-animations';
+
+type Anim = { file: string; label: string; depart?: string; restEnd?: boolean };
+// S263: the 6 colour illustrations (Top 5, Ryze), alphabetical order of the files.
+// Calculator, Mortgage, Tax are empty at their first image: at rest they show their LAST image,
+// play once from the start, then come back to that last image (David, 02/12 16:06, answer B).
+const ILLUS: Anim[] = [
+	{ file: 'Calculator', label: 'calculator', restEnd: true },
+	{ file: 'Compare', label: 'comparison of three cards' },
+	{ file: 'Medal', label: 'medal' },
+	{ file: 'Mortgage', label: 'house and stacks of coins', restEnd: true },
+	{ file: 'Star', label: 'star' },
+	{ file: 'Tax', label: 'tax papers', restEnd: true },
+];
+// S265: 16 thin-line icons, alphabetical order. Checker, Retail and Retail03 are empty at their
+// first image: CL2's start images show at rest, hide while the animation plays (S265 c).
+const ANIM: Anim[] = [
+	{ file: 'Checker', label: 'check mark', depart: 'Checker-depart' },
+	{ file: 'Cloud', label: 'storm cloud' },
+	{ file: 'Diamond', label: 'diamond' },
+	{ file: 'Finance', label: 'finance' },
+	{ file: 'Hand', label: 'waving hand' },
+	{ file: 'Healthness', label: 'meditation' },
+	{ file: 'Hunting', label: 'hunting' },
+	{ file: 'Loader', label: 'loading bar' },
+	{ file: 'Magnet', label: 'magnet with hearts' },
+	{ file: 'Magnifier', label: 'magnifying glass' },
+	{ file: 'Retail', label: 'fashion shop', depart: 'Retail-depart' },
+	{ file: 'Retail03', label: 'shop', depart: 'Retail03-depart' },
+	{ file: 'TiredWoman', label: 'tired woman' },
+	{ file: 'Vape', label: 'vape' },
+	{ file: 'WineGlass', label: 'wine glasses' },
+	{ file: 'WomanSteam', label: 'stressed woman' },
+];
+// S266: the 6 bold icons, original files (stroke width unchanged).
+const BOLD: Anim[] = [
+	{ file: 'Building', label: 'building' },
+	{ file: 'BuyOnline', label: 'buy online' },
+	{ file: 'FoodLoader', label: 'food loader' },
+	{ file: 'Hat', label: 'magic hat' },
+	{ file: 'HeartLoader', label: 'heart in hands' },
+	{ file: 'Worker', label: 'worker' },
+];
+// S264: 46 icons, grey (__N) then blue (__S), in the order of CL2's preview (apercu-icones.html,
+// Both_01 removed by David).
+const ICONS: [string, string][] = [
+	['Both', 'Both'], ['Both_02', 'Both, second version'], ['Unsure', 'Unsure'], ['Yes', 'Yes'], ['No', 'No'],
+	['Not_Yet', 'Not yet'], ['Other', 'Other'], ['Centralized', 'Centralized'], ['No_Feedback_Fill_The_Form', 'No feedback, fill the form'],
+	['Terminal_Pos_System', 'Payment terminal'], ['Heart', 'Heart'], ['Content_Creator_1', 'Content creator'], ['Content_Creator_2', 'Content creator, second version'],
+	['Influencer_Marketing', 'Influencer marketing'], ['Night_Club_1', 'Night club'], ['Night_Club_2', 'Night club, second version'], ['Cafe_Bakery', 'Cafe and bakery'],
+	['Pizzeria', 'Pizzeria'], ['Food_Truck', 'Food truck'], ['Full_Service', 'Full service'], ['Service_02', 'Service'], ['Quick_Service', 'Quick service'],
+	['Restaurant', 'Restaurant'], ['Food', 'Food'], ['Match', 'Match'], ['Software', 'Software'], ['Wellness', 'Wellness'], ['Trophy', 'Trophy'],
+	['One', 'One'], ['Two', 'Two'], ['Three', 'Three'], ['Four', 'Four'], ['Five', 'Five'], ['Trust', 'Trust'], ['Asap', 'As soon as possible'],
+	['Imediatly', 'Immediately'], ['Shop', 'Shop'], ['Calendar_Next_2_Week', 'Calendar, next 2 weeks'], ['Calendar_0_3', 'Calendar, 0 to 3'],
+	['Calendar_1_2', 'Calendar, 1 to 2'], ['Calendar_1_3', 'Calendar, 1 to 3'], ['Calendar_2', 'Calendar, 2'], ['Calendar_3_6', 'Calendar, 3 to 6'],
+	['Calendar_4_6', 'Calendar, 4 to 6'], ['Calendar_6_12', 'Calendar, 6 to 12'], ['Calendar_12', 'Calendar, 12'],
+];
+---
+
+{/* S263 · mini-section 1 */}
+<section class="zone-sec zone-first ia-sec" aria-labelledby="ia-h-illus">
+	<h2 id="ia-h-illus" class="ia-h">Illustrations</h2>
+	<div class="ia-grid ia-grid-anim mt-title">
+		{ILLUS.map((a) => (
+			<button type="button" class="ia-card ia-play" data-anim data-rest-end={a.restEnd ? '' : undefined} aria-label={`Play the animated illustration: ${a.label}`}>
+				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/illustrations/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+			</button>
+		))}
+	</div>
+</section>
+
+{/* S264 · mini-section 2 */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-icons">
+	<h2 id="ia-h-icons" class="ia-h">Icons</h2>
+	<p class="mt-2 text-sm text-muted"><span class="ia-hov">Hover the icons</span><span class="ia-tap">Tap the icons</span></p>
+	<div class="ia-grid ia-grid-icons mt-title">
+		{ICONS.map(([f, label]) => (
+			<button type="button" class="ia-card ia-icon">
+				<img src={`${A}/icons/${f}__N.svg`} alt={`${label} icon`} width="200" height="200" loading="lazy" decoding="async" />
+				<img class="ia-s" src={`${A}/icons/${f}__S.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />
+			</button>
+		))}
+	</div>
+</section>
+
+{/* S265 · mini-section 3 */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-anim">
+	<h2 id="ia-h-anim" class="ia-h">Animated icons</h2>
+	<div class="ia-grid ia-grid-anim mt-title">
+		{ANIM.map((a) => (
+			<button type="button" class="ia-card ia-play" data-anim aria-label={`Play the animated icon: ${a.label}`}>
+				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+				{a.depart && <img class="ia-depart" src={`${A}/animated/${a.depart}.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />}
+			</button>
+		))}
+	</div>
+</section>
+
+{/* S266 · mini-section 4 */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-bold">
+	<h2 id="ia-h-bold" class="ia-h">Animated icons, bold</h2>
+	<div class="ia-grid ia-grid-anim mt-title">
+		{BOLD.map((a) => (
+			<button type="button" class="ia-card ia-play" data-anim aria-label={`Play the animated icon: ${a.label}`}>
+				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+			</button>
+		))}
+	</div>
+</section>
+
+{/* S267 · mini-section 5: the DIA video (original file, 1440 x 1024, not re-encoded) at the
+    full width of the content, never wider than its own size; a Play button plays it once,
+    then it goes back to its first image and stops. No sound, no autoplay, no loop.
+    Then the Ryze GIF at its own size (200 x 113) with its caption (proposal: under the video). */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-motion">
+	<h2 id="ia-h-motion" class="ia-h">Motion</h2>
+	<div class="ia-video mt-title">
+		<video class="ia-vid" src={`${A}/DIA_Animation2.mp4#t=0.001`} width="1440" height="1024" preload="metadata" muted playsinline disablepictureinpicture aria-label="App animation"></video>
+		<button type="button" class="ia-playbtn" aria-label="Play the animation">
+			<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>
+		</button>
+	</div>
+	<figure class="ia-gif">
+		<img src={`${A}/Ryze_logo.gif`} width="200" height="113" alt="Ryze Beyond animated logo" loading="lazy" decoding="async" />
+		<figcaption class="mt-2 text-sm text-muted">Animated email signature for Ryze Beyond.</figcaption>
+	</figure>
+</section>
+
+<style is:global>
+	/* V23, S262: the 5 titles, same style (the case-study section titles of the Work pages) */
+	.ia-h { font-size: 1.25rem; line-height: 1.75rem; font-weight: 800; letter-spacing: -0.025em; }
+	@media (min-width: 640px) { .ia-h { font-size: 1.5rem; line-height: 2rem; } }
+	/* cards: white in both themes, 16 px squircle, the drawing at 72 % in the middle (CL2's preview) */
+	.ia-grid { display: grid; gap: var(--sp-cards); }
+	.ia-grid-anim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.ia-grid-icons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	@media (min-width: 640px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+	@media (min-width: 1024px) { .ia-grid-anim, .ia-grid-icons { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+	.ia-card { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: #fff; border-radius: var(--radius-box); overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+	@supports (corner-shape: superellipse(3)) { .ia-card { corner-shape: superellipse(3); } }
+	.ia-card > img, .ia-card > object { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; display: block; }
+	.ia-card > object { pointer-events: none; visibility: hidden; }
+	.ia-card.ready > object { visibility: visible; }
+	/* S264: blue on top of grey, fades in (0.35 s); no lift */
+	.ia-icon .ia-s { opacity: 0; transition: opacity 0.35s ease; }
+	@media (hover: hover) { .ia-icon:hover .ia-s { opacity: 1; } }
+	.ia-icon:focus-visible .ia-s, .ia-icon.on .ia-s { opacity: 1; }
+	@media (hover: hover) { .ia-tap { display: none; } }
+	@media not (hover: hover) { .ia-hov { display: none; } }
+	/* S265 c: the start image hides while the animation plays */
+	.ia-depart { transition: opacity 0.15s ease; }
+	.ia-play.playing .ia-depart { opacity: 0; }
+	/* S267: video, full width of the content, never wider than its real size */
+	.ia-video { position: relative; max-width: 1440px; border-radius: var(--radius-box); overflow: hidden; background: #000; }
+	@supports (corner-shape: superellipse(3)) { .ia-video { corner-shape: superellipse(3); } }
+	.ia-vid { display: block; width: 100%; height: auto; }
+	.ia-playbtn { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; display: grid; place-items: center; border: 0; border-radius: 999px; background: #F25C24; color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); transition: opacity 0.2s ease, transform 0.2s ease; }
+	.ia-playbtn svg { margin-left: 3px; } /* the triangle sits in the optical middle of the circle */
+	@media (hover: hover) { .ia-playbtn:hover { transform: scale(1.06); } }
+	.ia-video.playing .ia-playbtn { opacity: 0; pointer-events: none; }
+	.ia-gif { margin: var(--sp-title) 0 0; }
+	.ia-gif img { display: block; width: 200px; height: 113px; }
+	@media (prefers-reduced-motion: reduce) {
+		.ia-icon .ia-s, .ia-depart, .ia-playbtn { transition: none; }
+	}
+</style>
+
+<script>
+	// V23, S262 d, f, h: play once on hover (desktop) or tap (mobile), back to the first image, stop.
+	type Player = { set(k: string, v: number): void; stop(): void; play(): void; seekTo(ms: number): void; duration: number; on(e: string, f: () => void): void };
+	// rest image: the first one, or the last one for the cards marked data-rest-end
+	const rest = (card: HTMLElement, p: Player) => { p.stop(); if (card.hasAttribute('data-rest-end')) p.seekTo(p.duration); };
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const canHover = window.matchMedia('(hover: hover)');
+
+	// S264: phones and tablets without hover: a tap shows the blue, a second tap takes it away
+	document.querySelectorAll<HTMLButtonElement>('.ia-icon').forEach((b) => {
+		if (!canHover.matches) b.setAttribute('aria-pressed', 'false');
+		b.addEventListener('click', () => {
+			if (canHover.matches) return;
+			b.setAttribute('aria-pressed', String(b.classList.toggle('on')));
+		});
+	});
+
+	const players = new WeakMap<HTMLElement, Player>();
+	function play(card: HTMLElement) {
+		const p = players.get(card);
+		if (!p || reduce.matches || card.classList.contains('playing')) return;
+		card.classList.add('playing');
+		p.stop(); // always from the start
+		p.play();
+	}
+	function load(card: HTMLElement) {
+		const obj = card.querySelector('object');
+		if (!obj || obj.data) return;
+		obj.addEventListener('load', () => {
+			const svg = obj.contentDocument?.querySelector('svg') as (SVGSVGElement & { svgatorPlayer?: { ready(f: (p: Player) => void): void } }) | null;
+			if (!svg?.svgatorPlayer) { card.classList.add('ready'); return; }
+			svg.svgatorPlayer.ready((p) => {
+				p.set('iterations', 1); // the file may say 2 or more: once only (S262 d)
+				rest(card, p); // first image (or last one), paused
+				p.on('end', () => { rest(card, p); card.classList.remove('playing'); });
+				players.set(card, p);
+				card.classList.add('ready');
+			});
+		}, { once: true });
+		obj.data = obj.dataset.src || '';
+	}
+	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-anim]'));
+	cards.forEach((card) => {
+		card.addEventListener('mouseenter', () => { if (canHover.matches) play(card); });
+		card.addEventListener('click', () => play(card)); // tap, mouse click, Enter / Space
+	});
+	// the animations load when they come near the screen (lighter page on phones)
+	const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLElement); io.unobserve(e.target); } }), { rootMargin: '300px 0px' });
+	cards.forEach((c) => io.observe(c));
+
+	// S267: Play plays the video once, then back to its first image, stopped
+	const wrap = document.querySelector<HTMLElement>('.ia-video');
+	const video = wrap?.querySelector('video');
+	const btn = wrap?.querySelector<HTMLButtonElement>('.ia-playbtn');
+	if (wrap && video && btn) {
+		btn.addEventListener('click', () => {
+			video.currentTime = 0;
+			wrap.classList.add('playing');
+			video.play().catch(() => wrap.classList.remove('playing'));
+		});
+		video.addEventListener('ended', () => {
+			video.pause();
+			video.currentTime = 0;
+			wrap.classList.remove('playing');
+			btn.focus({ preventScroll: true });
+		});
+	}
+</script>

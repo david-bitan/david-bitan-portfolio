@@ -1,0 +1,63 @@
+---
+// V23, S269: content of /work/logo-options/. 4 blocks, one per logo direction, same weight, in
+// this order; no text at all (David). Each block: the mockup large, then the horizontal and the
+// stacked versions side by side (one under the other below 640 px: proposal). Same space between
+// blocks everywhere (--sp-sec: 40 / 48 / 64 px). Files: CL2's PNG (consignes-CL1\medias-v23\logos\),
+// converted like the other local images of the site: WebP q90 + AVIF q80 in several widths,
+// never enlarged (mockups 4000 px wide: 480 to 2400; versions 2200 px wide: 480 to 1440).
+// Outline (exception to rule 2, David 01/12): 1 px #E3E6EC around the images whose edge is white
+// or light, light mode only (.lo-line): the 8 versions (half white). The mockups' edge is a mid
+// grey (#C5C5C5), as in CL2's preview: no outline.
+const L = '/logo-options';
+const MOCK_W = [480, 768, 1080, 1440, 2400];
+const VER_W = [480, 768, 1080, 1440];
+const BLOCKS = [
+	{ id: 'montagne-fleche', name: 'mountain and arrow', h: 'montagne-fleche-frame78-horizontal', s: 'montagne-fleche-frame79-empile' },
+	{ id: 'rcfg', name: 'mountain line with initials', h: 'rcfg-frame82-horizontal', s: 'rcfg-frame83-empile' },
+	{ id: 'wordmark', name: 'wordmark with an orange band', h: 'wordmark-frame76-horizontal', s: 'wordmark-frame77-empile' },
+	{ id: 'monogramme-r', name: 'R monogram', h: 'monogramme-r-frame80-horizontal', s: 'monogramme-r-frame81-empile' },
+];
+const set = (n: string, ws: number[], ext: string) => ws.map((w) => `${L}/${n}-${w}.${ext} ${w}w`).join(', ');
+const MOCK_SIZES = '(min-width: 1248px) 1200px, calc(100vw - 48px)';
+const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 72px) / 2), (min-width: 640px) calc((100vw - 64px) / 2), calc(100vw - 48px)';
+---
+
+<section class="zone-sec zone-first lo-sec" aria-label="Logo options">
+	{BLOCKS.map((b, i) => (
+		<div class="lo-block">
+			<picture>
+				<source type="image/avif" srcset={set(`${b.id}-mockup`, MOCK_W, 'avif')} sizes={MOCK_SIZES} />
+				<img class="lo-img" src={`${L}/${b.id}-mockup-1440.webp`} srcset={set(`${b.id}-mockup`, MOCK_W, 'webp')} sizes={MOCK_SIZES} width="4000" height="2500" alt={`Logo option: ${b.name}, stationery mockup`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+			</picture>
+			<div class="lo-pair">
+				{[[b.h, 'horizontal version on dark blue and on white'], [b.s, 'stacked version on dark blue and on white']].map(([n, what]) => (
+					<div class="lo-line">
+						<picture>
+							<source type="image/avif" srcset={set(n, VER_W, 'avif')} sizes={VER_SIZES} />
+							<img class="lo-img" src={`${L}/${n}-1080.webp`} srcset={set(n, VER_W, 'webp')} sizes={VER_SIZES} width="2200" height="1375" alt={`Logo option: ${b.name}, ${what}`} loading="lazy" decoding="async" />
+						</picture>
+					</div>
+				))}
+			</div>
+		</div>
+	))}
+</section>
+
+<style is:global>
+	.lo-sec { display: flex; flex-direction: column; gap: var(--sp-sec); }
+	.lo-img { display: block; width: 100%; height: auto; border-radius: var(--radius-box); }
+	.lo-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-cards); margin-top: var(--sp-cards); }
+	@media (min-width: 640px) { .lo-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.lo-line { position: relative; border-radius: var(--radius-box); }
+	:root:not([data-theme='dark']) .lo-line::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border: 1px solid #E3E6EC;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	@supports (corner-shape: superellipse(3)) {
+		.lo-img, .lo-line, .lo-line::after { corner-shape: superellipse(3); }
+	}
+</style>

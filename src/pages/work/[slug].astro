@@ -14,6 +14,8 @@ import { cld, cldOg, cldProbe, FULL, LANDSCAPE, landscapeSrcset, sizeOf, fullSrc
 import { groupImagesByZone, zoneDescription } from '../../lib/zones';
 import { caseLines, nextOf, WORK_ORDER } from '../../data/caseLines';
 import CaseLines from '../../components/CaseLines.astro';
+import IconsAnimations from '../../components/IconsAnimations.astro'; // V23, S262
+import LogoOptions from '../../components/LogoOptions.astro'; // V23, S269
 
 export function getStaticPaths() {
 	return allProjects.map((project) => ({
@@ -39,7 +41,8 @@ const introMore = INTRO_MORE.includes(project.slug);
 // for legacy Wix imports). See src/lib/zones.ts for the classifier.
 // No in-page lightbox — clicking an image opens the full Cloudinary URL in a
 // new tab so the visitor gets the browser’s native zoom / download UI.
-const zones = groupImagesByZone(project.gallery, project.imageDeviceOverrides);
+// V23, S262 b + S269 b: a page without any screen (empty gallery) gets no zone at all (no empty "Gallery").
+const zones = project.gallery.length ? groupImagesByZone(project.gallery, project.imageDeviceOverrides) : [];
 // Desktop items narrower than 900px whose size is known (email templates)
 // go to the masonry gallery under the full-width stack (CL2, 13/11).
 const isNarrow = (url: string) => {
@@ -115,7 +118,8 @@ const projectJsonLd: Record<string, unknown> = {
 	keywords: project.tags.join(', '),
 	// V15, S175: GamingTech's image is now a file of the site: made absolute, as the share image (Layout.astro)
 	image: new URL(seoOgImage, Astro.site ?? 'https://david-bitan-portfolio.pages.dev').toString(),
-	dateCreated: project.year,
+	// V23, S268 a: no date for Google when the project has no year.
+	...(project.year ? { dateCreated: project.year } : {}),
 	// V13, S158: no "publisher" (former employer) and no "url" (company site) any more.
 };
 import ProjectTopVisual from '../../components/ProjectTopVisual.astro';
@@ -152,14 +156,18 @@ const visual = topLayouts[project.slug];
 			<p class="mt-4 max-w-2xl proj-intro">{intro}</p>
 		)}
 
-		<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-			<span><span class="font-semibold text-ink">Company</span> · {project.client}</span>
-			<span><span class="font-semibold text-ink">Year</span> · {project.year}</span>
-		</div>
+		{/* V23, S268 a: a line is shown only when it has a value ("Logo options" has neither). */}
+		{(project.client || project.year) && (
+			<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+				{project.client && <span><span class="font-semibold text-ink">Company</span> · {project.client}</span>}
+				{project.year && <span><span class="font-semibold text-ink">Year</span> · {project.year}</span>}
+			</div>
+		)}
 
 		{/* Tags as plain text with separators: they aren’t clickable, so they
 		    must not look like pills or buttons (David’s rule). */}
-		<p class="mt-4 text-sm text-muted">{project.tags.join(' · ')}</p>
+		{/* V23 (David, 02/12 16:06, point 4): no empty line when the project has no tags. */}
+		{project.tags.length > 0 && <p class="mt-4 text-sm text-muted">{project.tags.join(' · ')}</p>}
 		{/* V15, S179: "See the screens" next to "Visit live site" (alone when there is no live site) */}
 		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual ? 'text' : 'always'} screens={hasScreens} />}
 		</div>
@@ -869,6 +877,9 @@ const visual = topLayouts[project.slug];
 			);
 		})
 	}
+		{/* V23, S262 to S269: the 2 new pages have no gallery of screens; their own content */}
+		{project.slug === 'icons-animations' && <IconsAnimations />}
+		{project.slug === 'logo-options' && <LogoOptions />}
 		</div>
 	</div>
 

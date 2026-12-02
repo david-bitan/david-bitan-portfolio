@@ -1,0 +1,18 @@
+<svg viewBox="6.90 23.15 110.70 110.70" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M105 37.5L108.399 38.2845C110.214 38.7033 111.5 40.3194 111.5 42.1821V86.818C111.5 88.6806 110.214 90.2967 108.399 90.7155L105 91.5V37.5Z" fill="#DDDDDD" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="13" y="37" width="94" height="55" rx="4" fill="#006FFF" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="18" y="42" width="84" height="45" rx="1" fill="white" stroke="#4A4A4A" stroke-width="2"/>
+<path d="M74.5 107.18C74.5 106.563 75.0549 106.092 75.6644 106.194L79.6644 106.861C80.1466 106.941 80.5 107.358 80.5 107.847V114.153C80.5 114.642 80.1466 115.059 79.6644 115.139L75.6644 115.806C75.0549 115.908 74.5 115.437 74.5 114.82V107.18Z" fill="#DDDDDD" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="26" y="48" width="68" height="2.66667" rx="1" fill="#DDDDDD"/>
+<rect x="26" y="55.6667" width="68" height="2.66667" rx="1" fill="#DDDDDD"/>
+<rect x="26" y="63.3333" width="68" height="2.66667" rx="1" fill="#DDDDDD"/>
+<rect x="26" y="71" width="68" height="2.66667" rx="1" fill="#DDDDDD"/>
+<rect x="26" y="78.6667" width="39.7183" height="2.66667" rx="1" fill="#DDDDDD"/>
+<rect x="53" y="92" width="22" height="14" rx="1" fill="white" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="49" y="92" width="22" height="14" rx="1" fill="white" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="44" y="106" width="32" height="10" rx="1" fill="#006FFF" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="40" y="116" width="40" height="4" rx="1" fill="white" stroke="#4A4A4A" stroke-width="2"/>
+<path d="M82 98H84.25L85.375 99.375H86.5L88.75 100.062L91 98L92.125 99.375L94.375 100.75L95.5 98.6875L97.75 100.406L98.6154 98.6875L100 98V108C100 108.552 99.5523 109 99 109H83C82.4477 109 82 108.552 82 108V98Z" fill="#006FFF" stroke="#4A4A4A" stroke-width="2"/>
+<path d="M105.5 109L108.743 109.811C109.188 109.922 109.5 110.322 109.5 110.781V118.219C109.5 118.678 109.188 119.078 108.743 119.189L105.5 120V109Z" fill="white" stroke="#4A4A4A" stroke-width="2" stroke-linejoin="round"/>
+<path d="M74 110C74 109.448 74.4477 109 75 109H105.5C106.052 109 106.5 109.448 106.5 110V119C106.5 119.552 106.052 120 105.5 120H75C74.4477 120 74 119.552 74 119V110Z" fill="white" stroke="#4A4A4A" stroke-width="2"/>
+</svg>
