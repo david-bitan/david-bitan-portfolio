@@ -1511,6 +1511,28 @@ window.MARGIN_I18N = (() => {
 	  "id": "Tidak punya dokumen?",
 	  "he": "אין מסמך בהישג יד?"
 	 },
+	 "Try the example contract": {
+	  "fr": "Essayer le contrat d’exemple",
+	  "es": "Probar el contrato de ejemplo",
+	  "pt": "Testar o contrato de exemplo",
+	  "de": "Beispielvertrag ausprobieren",
+	  "it": "Prova il contratto di esempio",
+	  "ru": "Открыть пример договора",
+	  "tr": "Örnek sözleşmeyi deneyin",
+	  "id": "Coba contoh kontrak",
+	  "he": "נסו את חוזה הדוגמה"
+	 },
+	 "or download it (PDF)": {
+	  "fr": "ou téléchargez-le (PDF)",
+	  "es": "o descárgalo (PDF)",
+	  "pt": "ou baixe-o (PDF)",
+	  "de": "oder herunterladen (PDF)",
+	  "it": "oppure scaricalo (PDF)",
+	  "ru": "или скачайте его (PDF)",
+	  "tr": "ya da indirin (PDF)",
+	  "id": "atau unduh (PDF)",
+	  "he": "או הורידו אותו (PDF)"
+	 },
 	 "Download the example contract (PDF)": {
 	  "fr": "Téléchargez le contrat d’exemple (PDF)",
 	  "es": "Descarga el contrato de ejemplo (PDF)",

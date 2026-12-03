@@ -638,6 +638,9 @@
 		catch { location.href = href; }
 	});
 	const openSample = async () => { S.autoOpen = true; const r = await fetch("samples/brevholt-kelmarion-employment-contract.pdf"); addFiles([new File([await r.blob()], "brevholt-kelmarion-employment-contract.pdf", { type: "application/pdf" })], true); };
+	/* V23, S259: "Try the example contract" = the same openSample() as the ?sample=1 link; a second click while it loads is ignored */
+	let sampleBusy = false;
+	$("#sampleTry").addEventListener("click", async () => { if (sampleBusy) return; sampleBusy = true; try { await openSample(); } finally { sampleBusy = false; } });
 	$("#analyse").onclick = () => { go(2); makeReport(); };
 	$("#legalBtn").onclick = () => { // privacy & terms, in the reader's language
 		const opener = document.activeElement, scrim = document.createElement("div"), v = document.createElement("div");
