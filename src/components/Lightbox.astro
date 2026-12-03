@@ -124,8 +124,26 @@
 			const w = Math.max(real, t.getBoundingClientRect().width * 1.25);
 			return Math.floor(Math.min(w, document.documentElement.clientWidth - 48));
 		}
+		// V23 ajout 6, S269.25 (Logo options only: the 4 mockups, marked data-lb-grow): width = width in
+		// the page x data-lb-grow (1.15); height never over data-lb-maxh (760 CSS px: the width goes down
+		// in proportion); never wider than the room (24 px on each side, 0 under 640 px). Sharp: the file
+		// comes from the srcset (up to 2400 px). Other pages: this branch never runs.
+		function sizeGrow(t: HTMLElement) {
+			stage.style.padding = '';
+			const ratio = +(t.getAttribute('height') || 0) / +(t.getAttribute('width') || 1);
+			let w = inPage * +(t.dataset.lbGrow || 1);
+			const room = window.innerWidth < 640 ? window.innerWidth : document.documentElement.clientWidth - 48;
+			if (w > room) w = room;
+			const maxH = +(t.dataset.lbMaxh || 0);
+			if (maxH && ratio && w * ratio > maxH) w = maxH / ratio;
+			w = Math.floor(w);
+			img.sizes = w + 'px';
+			img.style.width = w + 'px';
+			place();
+		}
 		function size() {
 			const t = opener;
+			if (t?.dataset.lbGrow) return sizeGrow(t); // V23 ajout 6, S269.25
 			if (t && (thumb125(t) || (t.dataset.lbRealW && window.innerWidth >= 640))) {
 				stage.style.padding = '';
 				if (thumb125(t) && isBig(t)) {

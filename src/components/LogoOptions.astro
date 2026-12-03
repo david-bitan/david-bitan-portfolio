@@ -27,7 +27,12 @@ const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 7
 		<div class="lo-block">
 			<picture>
 				<source type="image/avif" srcset={set(`${b.id}-mockup`, MOCK_W, 'avif')} sizes={MOCK_SIZES} />
-				<img class="lo-img" src={`${L}/${b.id}-mockup-1440.webp`} srcset={set(`${b.id}-mockup`, MOCK_W, 'webp')} sizes={MOCK_SIZES} width="4000" height="2500" alt={`Logo option: ${b.name}, stationery mockup`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+				{/* V23 ajout 6, S269.25: the 4 mockups open in the site's viewer (Lightbox.astro), 1 / 4 to 4 / 4;
+				    opened 15 % larger than in the page, never taller than 760 px (data-lb-grow, data-lb-maxh).
+				    The 8 versions below do not open. */}
+				<img class="lo-img" src={`${L}/${b.id}-mockup-1440.webp`} srcset={set(`${b.id}-mockup`, MOCK_W, 'webp')} sizes={MOCK_SIZES} width="4000" height="2500" alt={`Logo option: ${b.name}, stationery mockup`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+					data-lb data-lb-kind="desktop" data-lb-src={`${L}/${b.id}-mockup-2400.webp`} data-lb-srcset={set(`${b.id}-mockup`, MOCK_W, 'webp')} data-lb-w="2400" data-lb-grow="1.15" data-lb-maxh="760"
+					tabindex="0" role="button" aria-label={`Logo option: ${b.name}, stationery mockup: open full size`} />
 			</picture>
 			<div class="lo-pair">
 				{[[b.h, 'horizontal version on dark blue and on white'], [b.s, 'stacked version on dark blue and on white']].map(([n, what]) => (
