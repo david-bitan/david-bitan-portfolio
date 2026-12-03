@@ -99,7 +99,8 @@ const ICONS: [string, string][] = [
 	<div class="ia-grid ia-grid-anim mt-title">
 		{ILLUS.map((a) => (
 			<button type="button" class="ia-card ia-play" data-anim data-rest-end={a.restEnd ? '' : undefined} aria-label={`Play the animated illustration: ${a.label}`}>
-				<object class:list={['ia-obj', { 'ia-full': a.full }]} type="image/svg+xml" data-src={`${A}/illustrations/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+				{/* V24, S274: the <object> waits in a <template> (inert: no frame made) until the card comes near */}
+				<template class="ia-obj-t"><object class:list={['ia-obj', { 'ia-full': a.full }]} type="image/svg+xml" data-src={`${A}/illustrations/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object></template>
 			</button>
 		))}
 	</div>
@@ -132,7 +133,7 @@ const ICONS: [string, string][] = [
 	<div class="ia-grid ia-grid-anim mt-title">
 		{ANIM.map((a) => (
 			<button type="button" class="ia-card ia-play" data-anim data-rest-end={a.restEnd ? '' : undefined} data-rest-at={a.restAt} aria-label={`Play the animated icon: ${a.label}`}>
-				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+				<template class="ia-obj-t"><object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object></template>
 				{a.depart && <img class="ia-depart" src={`${A}/animated/${a.depart}.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />}
 			</button>
 		))}
@@ -145,7 +146,7 @@ const ICONS: [string, string][] = [
 	<div class="ia-grid ia-grid-anim mt-title">
 		{BOLD.map((a) => (
 			<button type="button" class="ia-card ia-play" data-anim aria-label={`Play the animated icon: ${a.label}`}>
-				<object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object>
+				<template class="ia-obj-t"><object class="ia-obj" type="image/svg+xml" data-src={`${A}/animated/${a.file}.svg`} aria-hidden="true" tabindex="-1"></object></template>
 			</button>
 		))}
 	</div>
@@ -158,7 +159,8 @@ const ICONS: [string, string][] = [
 <section class="zone-sec ia-sec" aria-labelledby="ia-h-motion">
 	<h2 id="ia-h-motion" class="ia-h">Motion</h2>
 	<div class="ia-video mt-title">
-		<video class="ia-vid" src={`${A}/DIA_Animation2.mp4#t=0.001`} width="1440" height="1024" preload="metadata" muted playsinline disablepictureinpicture aria-label="App animation"></video>
+		{/* V24, S275: the file is set by the script when the section comes near (data-src); width / height keep the place */}
+		<video class="ia-vid" data-src={`${A}/DIA_Animation2.mp4#t=0.001`} width="1440" height="1024" preload="metadata" muted playsinline disablepictureinpicture aria-label="App animation"></video>
 		<button type="button" class="ia-playbtn" aria-label="Play the animation">
 			<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>
 		</button>
@@ -235,6 +237,20 @@ const ICONS: [string, string][] = [
 	@media (prefers-reduced-motion: reduce) {
 		.ia-icon .ia-s, .ia-depart, .ia-playbtn { transition: none; }
 	}
+	/* V24 ajout 2, S276: loading reflection on the cards that are still white (David's "entre-deux"):
+	   a diagonal band (it goes down to the left) crosses the card from left to right in 1.2 s, steady
+	   speed, in a loop; in its middle the white becomes #F4F4F7, back to white over ~60 px on each side.
+	   Only its position moves (transform). Animations: until their player is in hand (.ready); icons
+	   and robots: until their image is there (.ia-wait, set by the script). The cards are white in both
+	   themes, so the same band. Reduced motion: no band, the card stays white. */
+	@media (prefers-reduced-motion: no-preference) {
+		.ia-card[data-anim]:not(.ready)::after, .ia-card.ia-wait::after {
+			content: ''; position: absolute; top: 0; bottom: 0; left: calc(-20% - 60px); width: calc(140% + 120px); pointer-events: none;
+			background: linear-gradient(112deg, rgb(244 244 247 / 0) calc(50% - 56px), #F4F4F7 50%, rgb(244 244 247 / 0) calc(50% + 56px));
+			animation: ia-shine 1.2s linear infinite;
+		}
+	}
+	@keyframes ia-shine { from { transform: translateX(-50%); } to { transform: translateX(50%); } }
 </style>
 
 <script>
@@ -280,6 +296,15 @@ const ICONS: [string, string][] = [
 	document.querySelectorAll<HTMLElement>('.ia-icon').forEach((b) => {
 		if (!canHover.matches) b.setAttribute('aria-pressed', 'false');
 		bind(b, { on() {}, off() {} });
+	});
+	// V24 ajout 2, S276: icon and robot cards show the loading reflection until their image is there
+	document.querySelectorAll<HTMLElement>('.ia-icon, .ia-robot').forEach((card) => {
+		const img = card.querySelector('img');
+		if (!img || img.complete) return;
+		card.classList.add('ia-wait');
+		const done = () => card.classList.remove('ia-wait');
+		img.addEventListener('load', done, { once: true });
+		img.addEventListener('error', done, { once: true });
 	});
 
 	// S269.11: robots, sway loop of 3 s (up and down + a small rotation, from the middle of the card).
@@ -454,6 +479,10 @@ const ICONS: [string, string][] = [
 		return undefined;
 	}
 	function load(card: HTMLElement) {
+		// V24, S274: the <object> is made now, from its <template> (same attributes), not at page load:
+		// 28 empty frames made at load blocked the page (V24 diagnostic, point 3.1)
+		const tpl = card.querySelector<HTMLTemplateElement>('template.ia-obj-t');
+		if (tpl) tpl.replaceWith(tpl.content.cloneNode(true));
 		const obj = card.querySelector('object');
 		if (!obj || obj.data) return;
 		obj.addEventListener('load', () => take(card)); // every load, not only the first one
@@ -500,13 +529,44 @@ const ICONS: [string, string][] = [
 	// the animations load when they come near the screen (lighter page on phones)
 	const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLElement); io.unobserve(e.target); } }), { rootMargin: '300px 0px' });
 	cards.forEach((c) => io.observe(c));
+	// V24 ajout 2, S277: when the browser gives an <object> a new document (same file), the new SVG
+	// starts by itself (Tax, Calculator, Mortgage) about 50 to 120 ms before the <object> says 'load':
+	// the card was still shown, so it played without hover (measured, CPU x4 and x6). Now, every frame,
+	// the cards near the screen are checked: a card whose <object> shows another SVG than the one in
+	// hand is hidden at once, before that frame is painted, and taken again (same as on 'load').
+	const near = new Set<HTMLElement>();
+	let wraf = 0;
+	const watch = () => {
+		wraf = 0;
+		near.forEach((card) => {
+			const own = owned.get(card);
+			if (!own || card.querySelector('object')?.contentDocument?.querySelector('svg') === own) return;
+			card.classList.remove('ready', 'playing');
+			take(card);
+		});
+		if (near.size) wraf = requestAnimationFrame(watch);
+	};
+	const nio = new IntersectionObserver((es) => {
+		es.forEach((e) => (e.isIntersecting ? near.add(e.target as HTMLElement) : near.delete(e.target as HTMLElement)));
+		if (near.size && !wraf) wraf = requestAnimationFrame(watch);
+	}, { rootMargin: '300px 0px' });
+	cards.forEach((c) => nio.observe(c));
 
 	// S267: Play plays the video once, then back to its first image, stopped
 	const wrap = document.querySelector<HTMLElement>('.ia-video');
 	const video = wrap?.querySelector('video');
 	const btn = wrap?.querySelector<HTMLButtonElement>('.ia-playbtn');
+	// V24, S275: the video file is asked for only when the section comes near: 4 000 px ahead. Measured on
+	// Fast 4G: up to ~3 s from the request to its 1st image; with 2 500 px a fast scroll on a computer
+	// reached it first (black box up to 3 s). Phone (page ~10 400 px): still not asked for at load.
+	const vidSrc = () => { if (video && !video.getAttribute('src')) video.src = video.dataset.src || ''; };
+	if (wrap && video) {
+		const vio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { vidSrc(); vio.disconnect(); } }, { rootMargin: '4000px 0px' });
+		vio.observe(wrap);
+	}
 	if (wrap && video && btn) {
 		btn.addEventListener('click', () => {
+			vidSrc();
 			video.currentTime = 0;
 			wrap.classList.add('playing');
 			video.play().catch(() => wrap.classList.remove('playing'));
