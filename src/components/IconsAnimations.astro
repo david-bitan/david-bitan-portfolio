@@ -1,7 +1,7 @@
 ---
 // V23, S262 to S267: content of /work/icons-animations/ (work done at Ryze Beyond).
-// 5 mini-sections, in this order: Illustrations, Icons, Animated icons, Animated icons bold,
-// Motion. Same spacing as the zones of the other Work pages (.zone-sec: a thin rule with
+// Mini-sections, in this order (V23 ajout 5, S269.24): Icons, Illustrations, Robot illustrations for
+// Top 5, Animated icons, Animated icons bold, Motion. Same spacing as the zones of the other Work pages (.zone-sec: a thin rule with
 // --sp-sec on each side). Files copied as they are from consignes-CL1\medias-v23\ (CL2).
 //
 // Animations (SVGator exports, JavaScript player): each one sits in an <object> (the way SVGator
@@ -61,6 +61,10 @@ const BOLD: Anim[] = [
 const ROBOTS = ['21', '22', '23', '24', '05', '06', '07', '09', '15', '17', '14', '18', '19', '20', '08', '10', '12', '13', '01', '02', '03', '04'];
 // V23 ajout 4, S269.21: the 5 light robots (5th, 6th, 7th, 8th, 15th on the page): grey C card while on
 const ROBOTS_CLAIRS = ['05', '06', '07', '09', '08'];
+// V23 ajout 5, S269.23: icons drawn smaller in their card (David's choice): -12 % for these 11,
+// -10 % for these 3; the others keep 66.96 % (S269.20), Calendar_Next_2_Week included.
+const ICONS_S88 = ['Yes', 'No', 'Not_Yet', 'Other', 'One', 'Two', 'Three', 'Four', 'Five', 'Calendar_0_3', 'Calendar_1_2'];
+const ICONS_S90 = ['No_Feedback_Fill_The_Form', 'Terminal_Pos_System', 'Heart'];
 const ICONS: [string, string][] = [
 	['Both', 'Both'], ['Both_02', 'Both, second version'], ['Unsure', 'Unsure'], ['Yes', 'Yes'], ['No', 'No'],
 	['Not_Yet', 'Not yet'], ['Other', 'Other'], ['Centralized', 'Centralized'], ['No_Feedback_Fill_The_Form', 'No feedback, fill the form'],
@@ -74,8 +78,23 @@ const ICONS: [string, string][] = [
 ];
 ---
 
-{/* S263 · mini-section 1 */}
-<section class="zone-sec zone-first ia-sec" aria-labelledby="ia-h-illus">
+{/* S264 · Icons; V23 ajout 5, S269.24: 1st mini-section (order: Icons, Illustrations, Robots,
+    Animated icons, Animated icons bold, Motion) */}
+<section class="zone-sec zone-first ia-sec" aria-labelledby="ia-h-icons">
+	<h2 id="ia-h-icons" class="ia-h">Icons</h2>
+	<p class="mt-2 text-sm text-muted"><span class="ia-hov">Hover the icons</span><span class="ia-tap">Tap the icons</span></p>
+	<div class="ia-grid ia-grid-icons mt-title">
+		{ICONS.map(([f, label]) => (
+			<button type="button" class:list={['ia-card ia-icon', { 'ia-icon-s88': ICONS_S88.includes(f), 'ia-icon-s90': ICONS_S90.includes(f) }]}>
+				<img src={`${A}/icons/${f}__N.svg`} alt={`${label} icon`} width="200" height="200" loading="lazy" decoding="async" />
+				<img class="ia-s" src={`${A}/icons/${f}__S.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />
+			</button>
+		))}
+	</div>
+</section>
+
+{/* S263 · Illustrations (2nd since V23 ajout 5, S269.24) */}
+<section class="zone-sec ia-sec" aria-labelledby="ia-h-illus">
 	<h2 id="ia-h-illus" class="ia-h">Illustrations</h2>
 	<div class="ia-grid ia-grid-anim mt-title">
 		{ILLUS.map((a) => (
@@ -102,20 +121,6 @@ const ICONS: [string, string][] = [
 					<img class="ia-rg" src={`${A}/robots/robot-${n}.svg`} alt="" width="700" height="700" loading="lazy" decoding="async" />
 					<img class="ia-rc" src={`${A}/robots/robot-${n}.svg`} alt="" width="700" height="700" loading="lazy" decoding="async" />
 				</span>
-			</button>
-		))}
-	</div>
-</section>
-
-{/* S264 · mini-section 2 */}
-<section class="zone-sec ia-sec" aria-labelledby="ia-h-icons">
-	<h2 id="ia-h-icons" class="ia-h">Icons</h2>
-	<p class="mt-2 text-sm text-muted"><span class="ia-hov">Hover the icons</span><span class="ia-tap">Tap the icons</span></p>
-	<div class="ia-grid ia-grid-icons mt-title">
-		{ICONS.map(([f, label]) => (
-			<button type="button" class="ia-card ia-icon">
-				<img src={`${A}/icons/${f}__N.svg`} alt={`${label} icon`} width="200" height="200" loading="lazy" decoding="async" />
-				<img class="ia-s" src={`${A}/icons/${f}__S.svg`} alt="" width="200" height="200" loading="lazy" decoding="async" />
 			</button>
 		))}
 	</div>
@@ -187,6 +192,10 @@ const ICONS: [string, string][] = [
 	.ia-card.ready > object { visibility: visible; }
 	/* V23 ajout 3, S269.20: the 40 icons 7 % smaller in their card (72 % -> 66.96 %, still in the middle) */
 	.ia-card.ia-icon > img { left: 16.52%; top: 16.52%; width: 66.96%; height: 66.96%; }
+	/* V23 ajout 5, S269.23: 11 icons -12 % (66.96 % x 0.88 = 58.92 %), 3 icons -10 % (x 0.90 = 60.26 %),
+	   both images (grey and blue), still in the middle of the card */
+	.ia-card.ia-icon.ia-icon-s88 > img { left: 20.54%; top: 20.54%; width: 58.92%; height: 58.92%; }
+	.ia-card.ia-icon.ia-icon-s90 > img { left: 19.87%; top: 19.87%; width: 60.26%; height: 60.26%; }
 	/* V23 ajout 3, S269.18: still copy of the rest image, on the white of the card, same place as the
 	   animation; shown only while it fades (opacity animated by the script) */
 	.ia-card > img.ia-snap { background: #fff; pointer-events: none; visibility: hidden; }
