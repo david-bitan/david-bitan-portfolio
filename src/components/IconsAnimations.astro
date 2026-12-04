@@ -208,10 +208,12 @@ const ICONS: [string, string][] = [
 	.ia-icon .ia-s { opacity: 0; transition: opacity 0.7s ease; }
 	.ia-icon.on .ia-s { opacity: 1; }
 	/* V23 ajout 2, S269.11: robots, drawing at 86 % in the middle. V23 ajout 4, S269.21: white card in
-	   both themes (was #D3D7E0); the 5 light robots (.ia-robot-clair): grey C #E9ECF1 while on,
-	   white -> grey C and back in 0.7 s, with the colour of the robot */
+	   both themes (was #D3D7E0); the 5 light robots (.ia-robot-clair): grey while on, white -> grey
+	   and back in 0.7 s, with the colour of the robot. V24 ajout 3, S278: grey #DDE1E8 in light mode
+	   (#E9ECF1 was almost the page background #EAEDF2), grey C #E9ECF1 in dark mode */
 	.ia-card.ia-robot { background: #FFFFFF; transition: background-color 0.7s ease; }
-	.ia-card.ia-robot.ia-robot-clair.on { background: #E9ECF1; }
+	.ia-card.ia-robot.ia-robot-clair.on { background: #DDE1E8; }
+	:root[data-theme='dark'] .ia-card.ia-robot.ia-robot-clair.on { background: #E9ECF1; }
 	.ia-rp { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; will-change: transform; }
 	.ia-rp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 	.ia-rg { filter: url(#ia-bleute); transition: opacity 0.7s ease; }
