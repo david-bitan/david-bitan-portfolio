@@ -15,12 +15,12 @@ const { target, class: cls } = Astro.props;
 </a>
 
 <style>
+	/* V25 ajout 7, S310: the OUTLINE is orange #F25C24 in both themes; the text and the chevron do not change */
 	.btn-outline-ink {
-		border: 1.5px solid #0d101a;
+		border: 1.5px solid #f25c24;
 		color: #0d101a;
 	}
 	:global([data-theme='dark']) .btn-outline-ink {
-		border-color: #ffffff;
 		color: #ffffff;
 	}
 	.btn-outline-ink:hover {

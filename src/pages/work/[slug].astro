@@ -46,6 +46,9 @@ const introMore = INTRO_MORE.includes(project.slug);
 // new tab so the visitor gets the browser’s native zoom / download UI.
 // V23, S262 b + S269 b: a page without any screen (empty gallery) gets no zone at all (no empty "Gallery").
 const zones = project.gallery.length ? groupImagesByZone(project.gallery, project.imageDeviceOverrides) : [];
+// V25 ajout 7, S309: a MOBILE GAME page (category "Game UI" and only Mobile zones, today Floating Islands) has no
+// "All / Mobile" filters: its ZoneFilters runs in "bare" mode, like the pages without filters.
+const mobileGame = (project.category === 'Game UI' || !!project.categories?.includes('Game UI')) && zones.length > 0 && zones.every((z) => /mobile/i.test(z.label) && !/desktop/i.test(z.label));
 // Desktop items narrower than 900px whose size is known (email templates)
 // go to the masonry gallery under the full-width stack (CL2, 13/11).
 const isNarrow = (url: string) => {
@@ -601,7 +604,7 @@ const hasVideo = project.slug === 'floating-islands';
 		ZoneFilters bar can extend edge-to-edge viewport (David’s ask).
 		Zones are wrapped in an inner max-w-1200 container below. */}
 	<div class="mt-sec">
-		<ZoneFilters zones={zones} backHref="/#work" backLabel="Back to work" />
+		<ZoneFilters zones={zones} backHref="/#work" backLabel="Back to work" noFilters={mobileGame} />
 		<div class="mx-auto max-w-[1200px] px-6 min-[1248px]:px-0">
 
 		{

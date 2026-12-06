@@ -798,8 +798,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
 			`51 game assets: icons, islands, characters, collectible cards`,
 			`Design System Foundation: buttons, type, colors, components`,
-			`30-second looping gameplay video with sound`,
-			`Pixel-perfect review of every screen`,
+			`30-second gameplay video with sound`, // V25 ajout 7, S308 (no more "looping": the video plays once, S295)
+			// V25 ajout 7, S307: "Pixel-perfect review of every screen" removed (4 points, one row on desktop)
 		],
 		sections: [
 			{
