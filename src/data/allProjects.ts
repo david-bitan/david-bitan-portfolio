@@ -50,6 +50,8 @@ export interface FullProject {
 	 * transforms, e.g. a desktop shot with the mobile view overlaid). Used
 	 * as-is by ProjectCard instead of the cropped `thumbnail`. */
 	cardThumb?: string;
+	/** V26 ajout 4, S319 c 5: alt text of the card image (default: the title). */
+	thumbAlt?: string;
 	gallery: string[];
 	tags: string[];
 	featured: boolean;
@@ -779,5 +781,89 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		tags: [],
 		featured: false,
 		orientation: 'landscape',
+	},
+	// V25, S280 to S283: new project "Floating Islands" (mobile game, personal project). 1st card of Selected work
+	// (WORK_RECENT, caseLines.ts) and of the UI/UX filter; the new "Game UI" filter shows it alone (last pill: this
+	// project is the last of the list, and the pills follow the first time each category appears). Texts of S281,
+	// word for word (validated by David, 06/12). Top of the page: the video in a phone (components/FloatingIslandsVideo.astro);
+	// after the gallery: the 2 large images and the credits (components/FloatingIslandsExtras.astro, texts in data/floatingIslands.ts).
+	{
+		slug: 'floating-islands',
+		title: `Floating Islands`,
+		client: `Personal project`,
+		year: '2026',
+		category: 'Game UI',
+		categories: ['Game UI', 'UI/UX'],
+		shortDesc: `A casual spin-and-build mobile game I invented to show my game UI: 14 screens, 51 assets, a design system foundation and a 30-second gameplay video.`,
+		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
+		scope: [
+			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`51 game assets: icons, islands, characters, collectible cards`,
+			`Design System Foundation: buttons, type, colors, components`,
+			`30-second gameplay video with sound`, // V25 ajout 7, S308 (no more "looping": the video plays once, S295)
+			// V25 ajout 7, S307: "Pixel-perfect review of every screen" removed (4 points, one row on desktop)
+		],
+		sections: [
+			{
+				heading: 'Context',
+				body: `I wanted my portfolio to show I can design for mobile games, a field with its own codes: big tactile buttons, rich materials, rewards that feel good. There was no client brief, so I wrote my own: a casual game in the spirit of the top spin-and-build titles, readable on a phone, with a full loop from spin to reward to building.`,
+			},
+			{
+				heading: 'Role',
+				body: `Game concept, art direction and UI design: I defined the game loop, the screen list and every design rule, and reviewed every element. AI tools handled part of the production (see below).`,
+			},
+			{
+				heading: 'Approach',
+				body: `I started by studying how the best casual games build their screens: button construction, bar sizes, how rewards are staged. I turned what I measured into rules: one button recipe (frame, highlights, glossy face, Titan One label), white text everywhere for legibility, squircle corners, and one shadow method for every 3D object.
+
+Then I built the screens in Figma on top of those rules, with one component library shared by all 14 screens, so a fix in one place updates every screen.`,
+			},
+			{
+				heading: 'Key challenge',
+				body: `Keeping AI-generated art consistent. Every object had to share the same camera angle, lighting and finish, with clean edges at 4× zoom. When an image didn’t match, I regenerated it instead of patching it. I checked every screen pixel by pixel: equal margins, nothing touching, optical centering.`,
+			},
+			{
+				heading: 'What I shipped',
+				body: `14 screens covering the full loop: splash, village, lucky wheel, big win, attack, raid result, building upgrade, chest, card album, shop, limited offer, sky race, team and village map.
+
+51 assets exported in high resolution, a Design System Foundation page, and a 30-second gameplay video built in HTML and GSAP: the wheel spins, coins rain on the big win, the map scrolls to new islands, with sound effects and music.`,
+			},
+			{
+				heading: 'How I used AI',
+				body: `Illustrations were generated with AI image tools inside Figma, then cleaned up, color-corrected and assembled. Claude helped me build the layouts and the video. Every decision, rule and validation was mine.`,
+			},
+			{
+				heading: 'What I took from it',
+				body: `AI speeds up production, but taste still decides. The work moved fastest once the rules were written down and every output was checked against them.`,
+			},
+		],
+		// S283 c 1: phone screens without the word "mobile" in their names -> the Mobile zone
+		imageDeviceOverrides: { 'floating-islands-screen-': 'mobile' },
+		// S282 a + f: card image (1600 x 1200 file of David, 4:3, reduced to 1200 x 900 like the other cards, no crop);
+		// the JPEG is the share image (og:image), as S250.
+		thumbnail: '/floating-islands/floating-islands-card.jpg',
+		cardThumb: '/floating-islands/floating-islands-card.webp',
+		// V26 ajout 4, S319: new card image (the 2 kids in the balloon, floating islands behind), same files, same size.
+		thumbAlt: 'Two kids waving from a hot-air balloon above floating islands',
+		// S283 c: the 14 screens, 00 -> 13 (files in several widths: upscaled.ts; sizes: imageSizes.ts)
+		gallery: [
+			'/floating-islands/floating-islands-screen-00-splash.webp',
+			'/floating-islands/floating-islands-screen-01-village.webp',
+			'/floating-islands/floating-islands-screen-02-lucky-wheel.webp',
+			'/floating-islands/floating-islands-screen-03-big-win.webp',
+			'/floating-islands/floating-islands-screen-04-attack-pick-island.webp',
+			'/floating-islands/floating-islands-screen-05-raid-result.webp',
+			'/floating-islands/floating-islands-screen-06-building-upgrade.webp',
+			'/floating-islands/floating-islands-screen-07-chest-opened.webp',
+			'/floating-islands/floating-islands-screen-08-card-album.webp',
+			'/floating-islands/floating-islands-screen-09-shop.webp',
+			'/floating-islands/floating-islands-screen-10-limited-offer.webp',
+			'/floating-islands/floating-islands-screen-11-sky-race.webp',
+			'/floating-islands/floating-islands-screen-12-team.webp',
+			'/floating-islands/floating-islands-screen-13-village-map.webp',
+		],
+		tags: ['Game UI', 'Mobile', 'Design System', 'AI'],
+		featured: true,
+		orientation: 'portrait',
 	},
 ];

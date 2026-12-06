@@ -1,0 +1,19 @@
+---
+// V26 ajout 4, S300: the game pages (today Floating Islands) are served at /games/<slug>.
+// Same page as before (the /work/[slug] template, unchanged), only the address and the way
+// back ("Back to Game UI", /#games) change. /work/floating-islands redirects here (public/_redirects).
+import ProjectPage from '../work/[slug].astro';
+import { allProjects } from '../../data/allProjects';
+import { GAMES } from '../../data/caseLines';
+
+export function getStaticPaths() {
+	return allProjects.filter((project) => GAMES.includes(project.slug)).map((project) => ({
+		params: { slug: project.slug },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectPage project={project} />

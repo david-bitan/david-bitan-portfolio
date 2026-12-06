@@ -1,0 +1,29 @@
+---
+/**
+ * V26 ajout 4, S300: home section "Game UI" (#games), after the Work block and before
+ * AI Lab Work. Same layout as AILabSection (width, margins, spaces, text styles, grid);
+ * the card is the one of "Selected work" (ProjectCard).
+ */
+import ProjectCard from './ProjectCard.astro';
+import { allProjects } from '../data/allProjects';
+import { GAMES } from '../data/caseLines';
+const games = GAMES.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean);
+---
+
+<section
+	id="games"
+	class="mx-auto max-w-[1200px] scroll-mt-24 px-6 min-[1248px]:px-0"
+	data-reveal
+>
+	<div class="mb-title">
+		<p class="text-sm font-semibold uppercase tracking-widest text-muted">Self-initiated</p>
+		<h2 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Game UI</h2>
+		<p class="mt-4 max-w-2xl text-base text-muted sm:text-lg">
+			Art generated with AI under my art direction. I reviewed every image as if I had drawn it, pointed out each flaw and directed every fix.
+		</p>
+	</div>
+
+	<div class="gap-cards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+		{games.map((project) => <ProjectCard project={project} />)}
+	</div>
+</section>

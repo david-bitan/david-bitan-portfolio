@@ -3,3 +3,5 @@
 /demo/facet/* /demo/brenneko/:splat 301
 /lab/trattoria-fiori /lab/vitranzoni 301
 /demo/trattoria-fiori/* /demo/vitranzoni/:splat 301
+/work/floating-islands /games/floating-islands 301
+/work/floating-islands/ /games/floating-islands 301
