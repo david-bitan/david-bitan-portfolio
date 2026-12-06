@@ -150,7 +150,8 @@ const hasVideo = project.slug === 'floating-islands';
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">{project.category}</p>
 		{/* Étape 14, ajout 1: the text on the left, the composition over the
 		    right part (desktop); phones: the composition under the text. */}
-		<div class="ptv-hero mt-4" data-ptv-hero={visual || hasVideo ? '' : undefined}>
+		{/* V25 ajout 4, S297 c: "fi-hero" = Floating Islands, a narrower text column (450 px) for a 750 px visual */}
+		<div class:list={['ptv-hero mt-4', { 'fi-hero': hasVideo }]} data-ptv-hero={visual || hasVideo ? '' : undefined}>
 		<div class="ptv-text">
 		<h1 class="max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
 		{introMore ? (

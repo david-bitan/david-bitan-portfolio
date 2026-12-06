@@ -105,6 +105,9 @@ html {
      document-level horizontal scroll below the lg breakpoint. */
   overflow-x: hidden;
   scroll-behavior: smooth;
+  /* V25 ajout 4, S299: the place of the scrollbar is always kept, so the site never moves sideways when the
+     viewer (Lightbox.astro) or the phone menu (Nav.astro) stop the page from scrolling (Windows: 17 px). */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -241,6 +244,11 @@ select:not(:disabled) {
     padding-bottom: 32px;
     position: relative;
     z-index: 1;
+  }
+  /* V25 ajout 4, S297 c: Floating Islands only (class set in work/[slug].astro): its visual is 25 % larger
+     (750 x 550 at 1 440 px), so its text column is 1 200 - 750 = 450 px; it shrinks with --f like the others. */
+  .ptv-hero[data-ptv-hero].fi-hero > .ptv-text {
+    max-width: calc(450px * var(--f, 1));
   }
 }
 

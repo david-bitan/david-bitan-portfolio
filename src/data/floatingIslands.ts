@@ -12,11 +12,14 @@ export const FI_VIDEO = {
 	label: 'Floating Islands gameplay video, 30 seconds, with sound',
 	play: 'Play video with sound',
 	sound: 'Sound on: turn on your speakers or put on headphones.',
+	watch: 'Watch full screen', // V25 ajout 4, S298 a
 };
 
 // S290 (V25 ajout 1; replaces the empty composition layer and FI_COMPOSITION_BACKGROUND of the V25): David's
 // composition around the phone, 3 transparent images made for the zone x 2 (left and right 400 x 880, over 24 x 880),
 // lossless WebP. Shown from 640 px only (S289 c). Places: components/FloatingIslandsVideo.astro.
+// V25 ajout 4, S297 d: the same 3 images re-exported at x 3 by CL2 (left and right 600 x 1 320, over 36 x 1 320),
+// WebP quality 90 with transparency, same names (the zone is 750 x 550 on desktop now).
 export const FI_COMPOSITION = {
 	left: `${D}/floating-islands-composition-left.webp`,
 	right: `${D}/floating-islands-composition-right.webp`,

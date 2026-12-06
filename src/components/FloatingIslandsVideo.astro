@@ -20,9 +20,12 @@
 // Space work the same (aria-pressed = playing). With its sound. No other control.
 // V25 ajout 3, S295: no more loop. At the end, back to the first image (time 0), paused: Play and the "Sound on"
 // line come back as in pause; a new Play starts again from the beginning.
+// V25 ajout 4, S297: from 640 px the whole zone is 25 % larger (750 x 550 on desktop, 750 px at most on tablets);
+// phones unchanged. S298: "Watch full screen" under the "Sound on" line.
 // The "Sound on" line (S284 d, proposed place: under the phone, centred; David validates on the test version):
 // shown before Play and in pause, hidden while the video plays (its place is kept, nothing moves).
 import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
+import Chevron from './Chevron.astro';
 ---
 
 <div class="fi-top" data-fi-video>
@@ -43,6 +46,9 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 		<span class="fi-comp fi-comp-over" aria-hidden="true" style={`--fi-bg: url(${FI_COMPOSITION.over})`}></span>
 	</div>
 	<p class="fi-sound text-sm text-muted">{FI_VIDEO.sound}</p>
+	{/* V25 ajout 4, S298: under "Sound on", centred, visible while the video plays. Desktop: the video in the site's
+	    viewer (Lightbox.astro); under 1 024 px: the device's full screen. */}
+	<p class="fi-watch-row"><button type="button" class="fi-watch inline-flex items-center text-sm font-semibold text-accent-text" data-lb-video-src={FI_VIDEO.src} data-lb-video-poster={FI_VIDEO.poster} data-lb-video-label={FI_VIDEO.label}>{FI_VIDEO.watch}<Chevron /></button></p>
 </div>
 
 <style>
@@ -85,18 +91,22 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 	.fi-top.playing .fi-playbtn { opacity: 0; }
 	.fi-sound { margin-top: 16px; text-align: center; text-wrap: balance; transition: opacity 0.2s ease, visibility 0s; }
 	.fi-top.playing .fi-sound { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+	/* V25 ajout 4, S298 b: centred under "Sound on", 8 px apart; never hidden */
+	.fi-watch-row { margin-top: 8px; text-align: center; }
+	.fi-watch { cursor: pointer; }
 	@media (prefers-reduced-motion: reduce) {
 		.fi-playbtn, .fi-sound, .fi-top.playing .fi-sound { transition: none; }
 	}
 	/* phones and tablets: under the intro, never larger than on desktop */
 	@media (max-width: 1023.98px) {
 		.fi-top { margin-top: var(--sp-title); }
-		.fi-zone { max-width: 600px; margin-inline: auto; }
+		.fi-zone { max-width: 750px; margin-inline: auto; } /* V25 ajout 4, S297 b 3: 750 px at most (was 600) */
 	}
 	/* desktop: the right half of the header, its top on the top of the tallest letter of the title */
 	@media (min-width: 1024px) {
-		.fi-top { position: relative; padding-top: var(--glyph, 8px); padding-left: calc(600px * var(--f, 1)); pointer-events: none; }
-		.fi-zone, .fi-sound { pointer-events: auto; }
+		/* V25 ajout 4, S297 b: the zone is 25 % larger, 750 x 550 at 1 440 px (was 600 x 440): it starts at 450 px */
+		.fi-top { position: relative; padding-top: var(--glyph, 8px); padding-left: calc(450px * var(--f, 1)); pointer-events: none; }
+		.fi-zone, .fi-sound, .fi-watch-row { pointer-events: auto; }
 	}
 </style>
 
@@ -118,5 +128,32 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 		video.addEventListener('pause', () => set(false));
 		// S295: the end (no loop): back to the first image, paused (the 'pause' event above shows Play again)
 		video.addEventListener('ended', () => { video.pause(); video.currentTime = 0; set(false); });
+		// V25 ajout 4, S298 c: "Watch full screen". The small video stops and goes back to its start (c 3, c 4); then
+		// from 1 024 px the site's viewer plays the video (Lightbox.astro, event "lb:video"), under 1 024 px this same
+		// video goes to the device's full screen (iPhone: its own video full screen), from the start, with its sound;
+		// leaving the full screen stops it and brings it back to its start.
+		const watch = root.querySelector<HTMLButtonElement>('.fi-watch')!;
+		const reset = () => { video.pause(); if (video.currentTime) video.currentTime = 0; set(false); };
+		let full = false;
+		const leave = () => { if (!full) return; full = false; reset(); };
+		document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== video) leave(); });
+		video.addEventListener('webkitendfullscreen', leave);
+		watch.addEventListener('click', () => {
+			reset();
+			if (innerWidth >= 1024) {
+				document.dispatchEvent(new CustomEvent('lb:video', { detail: { opener: watch } }));
+				return;
+			}
+			const v = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+			video.muted = false;
+			full = true;
+			if (v.requestFullscreen) {
+				video.play().catch(() => {});
+				v.requestFullscreen().catch(() => { full = false; reset(); });
+			} else if (v.webkitEnterFullscreen) {
+				video.play().catch(() => {});
+				try { v.webkitEnterFullscreen(); } catch { video.addEventListener('loadedmetadata', () => v.webkitEnterFullscreen!(), { once: true }); }
+			} else full = false;
+		});
 	});
 </script>

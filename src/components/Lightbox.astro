@@ -12,7 +12,7 @@
 
 <dialog class="lb" aria-label="Image viewer">
 	<div class="lb-scroll" tabindex="-1">
-		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /></div>
+		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /><video class="lb-vid" width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback hidden></video></div>
 	</div>
 	<button class="lb-btn lb-close" type="button" aria-label="Close">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -178,7 +178,42 @@
 			img.style.width = w + 'px';
 			place();
 		}
+		// V25 ajout 4, S298 c 1 (Floating Islands, from 1 024 px: "Watch full screen", event "lb:video"): the same viewer
+		// shows the gameplay video instead of an image: whole (as large as the window allows, never cut, never taller than
+		// the screen), at most its real size 888 x 1 920; between the close button and the bottom (8 px, no pill), 24 px
+		// on the sides. From the start, with its sound; a click on it pauses / plays; closing stops it.
+		const vid = dlg.querySelector<HTMLVideoElement>('.lb-vid')!;
+		let videoMode = false;
+		function sizeVideo() {
+			const fw = 888, fh = 1920, side = 24;
+			const cr = closeBtn.getBoundingClientRect();
+			const top = (cr.height ? cr.bottom : 64) + GAP;
+			stage.style.padding = `${top}px ${side}px ${GAP}px`;
+			let w = Math.min(fw, document.documentElement.clientWidth - 2 * side, ((window.innerHeight - top - GAP) * fw) / fh);
+			vid.style.width = Math.floor(w) + 'px';
+			nav.hidden = true;
+		}
+		document.addEventListener('lb:video', (e) => {
+			const t = (e as CustomEvent<{ opener: HTMLElement }>).detail.opener;
+			videoMode = true;
+			returnTo = t;
+			opener = null;
+			img.style.visibility = 'hidden';
+			img.style.display = 'none';
+			vid.hidden = false;
+			vid.poster = t.dataset.lbVideoPoster || '';
+			vid.src = t.dataset.lbVideoSrc || '';
+			vid.setAttribute('aria-label', t.dataset.lbVideoLabel || '');
+			document.documentElement.style.overflow = 'hidden';
+			dlg.showModal();
+			sizeVideo();
+			vid.muted = false;
+			vid.play().catch(() => {});
+			scroll.focus({ preventScroll: true });
+			if (!reduce.matches) dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+		});
 		function size() {
+			if (videoMode) return sizeVideo(); // V25 ajout 4, S298 c 1
 			const t = opener;
 			if (t?.dataset.lbFit === 'contain') return sizeContain(t); // V25 ajout 2, S294 c 1
 			if (useMobile(t)) return sizeMobile(); // V25 ajout 2, S294 c 2
@@ -379,12 +414,23 @@
 			img.style.visibility = 'hidden';
 			img.removeAttribute('srcset');
 			img.removeAttribute('src');
+			if (videoMode) {
+				// V25 ajout 4, S298 c 1: the video stops and is emptied; the image viewer is back as before
+				videoMode = false;
+				vid.pause();
+				vid.removeAttribute('src');
+				vid.removeAttribute('poster');
+				vid.load();
+				vid.hidden = true;
+				img.style.display = '';
+			}
 			document.documentElement.style.overflow = '';
 			returnTo?.focus({ preventScroll: true });
 		});
 		// A click anywhere but on the image or a button closes (the veil).
 		dlg.addEventListener('click', (e) => {
 			const el = e.target as HTMLElement;
+			if (el === vid) { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); return; } // V25 ajout 4, S298 c 1
 			if (el === img || el.closest('.lb-btn, .lb-nav')) return;
 			dlg.close();
 		});
@@ -473,9 +519,10 @@
 			if (e.touches.length === 0) pan = null;
 			if (gestured || e.touches.length) return; // a pinch or a zoomed move is not a swipe
 			const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-			if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && items().length > 1) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); // V13, S152: the swipe's direction
+			if (!videoMode && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && items().length > 1) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); // V13, S152: the swipe's direction
 		}, { passive: true });
 		dlg.addEventListener('keydown', (e) => {
+			if (videoMode) return; // V25 ajout 4: no previous / next while the video shows
 			if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1, -1); } // V13 ajout 2, S165.4
 			if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1, 1); }
 		});
@@ -534,6 +581,14 @@
 		padding: 56px 24px 104px; /* V15, S180 c: 24 + 56 + 24 */
 		box-sizing: border-box;
 	}
+	.lb-vid {
+		display: block;
+		margin: auto;
+		height: auto;
+		max-width: 100%;
+		cursor: pointer;
+	}
+	.lb-vid[hidden] { display: none; }
 	.lb-img {
 		display: block;
 		margin: auto;
