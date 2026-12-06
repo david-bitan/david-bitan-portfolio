@@ -16,6 +16,9 @@ import { caseLines, nextOf, WORK_ORDER } from '../../data/caseLines';
 import CaseLines from '../../components/CaseLines.astro';
 import IconsAnimations from '../../components/IconsAnimations.astro'; // V23, S262
 import LogoOptions from '../../components/LogoOptions.astro'; // V23, S269
+import FloatingIslandsVideo from '../../components/FloatingIslandsVideo.astro'; // V25, S284
+import FloatingIslandsExtras from '../../components/FloatingIslandsExtras.astro'; // V25, S283 d + S285
+import { fiScreenAlt } from '../../data/floatingIslands'; // V25, S283 c 4
 
 export function getStaticPaths() {
 	return allProjects.map((project) => ({
@@ -127,6 +130,9 @@ import LiveSiteButton from '../../components/LiveSiteButton.astro';
 import { topLayouts } from '../../data/topVisuals';
 import Chevron from '../../components/Chevron.astro';
 const visual = topLayouts[project.slug];
+// V25, S283 b + S284: Floating Islands has a video in a phone as its top visual (same place and rules as the
+// compositions of the other pages; ProjectTopVisual only brings its script there: --glyph and --f).
+const hasVideo = project.slug === 'floating-islands';
 ---
 
 <Layout
@@ -144,7 +150,7 @@ const visual = topLayouts[project.slug];
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">{project.category}</p>
 		{/* Étape 14, ajout 1: the text on the left, the composition over the
 		    right part (desktop); phones: the composition under the text. */}
-		<div class="ptv-hero mt-4" data-ptv-hero={visual ? '' : undefined}>
+		<div class="ptv-hero mt-4" data-ptv-hero={visual || hasVideo ? '' : undefined}>
 		<div class="ptv-text">
 		<h1 class="max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
 		{introMore ? (
@@ -169,12 +175,13 @@ const visual = topLayouts[project.slug];
 		{/* V23 (David, 02/12 16:06, point 4): no empty line when the project has no tags. */}
 		{project.tags.length > 0 && <p class="mt-4 text-sm text-muted">{project.tags.join(' · ')}</p>}
 		{/* V15, S179: "See the screens" next to "Visit live site" (alone when there is no live site) */}
-		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual ? 'text' : 'always'} screens={hasScreens} />}
+		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual || hasVideo ? 'text' : 'always'} screens={hasScreens} />}
 		</div>
 
-		{visual && <ProjectTopVisual slug={project.slug} />}
+		{(visual || hasVideo) && <ProjectTopVisual slug={project.slug} />}
+		{hasVideo && <FloatingIslandsVideo />}
 		{/* V15, S179 (answer A to question 3): below 1024 px, "See the screens" is shown here too when there is no live site (alone, full width) */}
-		{visual && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
+		{(visual || hasVideo) && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
 		</div>
 
 		{/* Étape 14, ajout 1 (S33): Challenge · What I did · Result · Role, full width */}
@@ -635,7 +642,7 @@ const visual = topLayouts[project.slug];
 							// (components/MasonryGallery.astro). Dark mockups have no frame.
 							<div class="mt-title">
 								{/* Sonary Mailer keeps its email layout (David, étape 5): masonry. */}
-								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} />
+								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} alts={project.slug === 'floating-islands' ? zone.images.map((i) => fiScreenAlt(i.url)) : undefined} carousel={project.slug === 'floating-islands'} />
 							</div>
 						) : zone.label === 'Other' ? (
 							// Fallback for unclassified images. No bg wrapper
@@ -880,6 +887,8 @@ const visual = topLayouts[project.slug];
 		{/* V23, S262 to S269: the 2 new pages have no gallery of screens; their own content */}
 		{project.slug === 'icons-animations' && <IconsAnimations />}
 		{project.slug === 'logo-options' && <LogoOptions />}
+		{/* V25, S283 d + S285: Floating Islands, after its gallery: the 2 large images and the credits */}
+		{project.slug === 'floating-islands' && <FloatingIslandsExtras />}
 		</div>
 	</div>
 

@@ -1,0 +1,49 @@
+// V25 (S283 to S285): texts and files of the Floating Islands page that are not fields of FullProject
+// (allProjects.ts): the video in a phone at the top, the alt texts of the 14 screens, the 2 large
+// images after the gallery and the credits. Read by components/FloatingIslandsVideo.astro and
+// components/FloatingIslandsExtras.astro, and by work/[slug].astro (alt texts of the screens).
+const D = '/floating-islands';
+
+// S284: the video (file of David, not re-encoded), its first image (poster) and the phone frame.
+export const FI_VIDEO = {
+	src: `${D}/floating-islands-video-30s-v11-web.mp4`,
+	poster: `${D}/floating-islands-video-poster.webp`,
+	frame: `${D}/floating-islands-phone-frame.webp`,
+	label: 'Floating Islands gameplay video, 30 seconds, with sound',
+	play: 'Play video with sound',
+	sound: 'Sound on: turn on your speakers or put on headphones.',
+};
+
+// S290 (V25 ajout 1; replaces the empty composition layer and FI_COMPOSITION_BACKGROUND of the V25): David's
+// composition around the phone, 3 transparent images made for the zone x 2 (left and right 400 x 880, over 24 x 880),
+// lossless WebP. Shown from 640 px only (S289 c). Places: components/FloatingIslandsVideo.astro.
+export const FI_COMPOSITION = {
+	left: `${D}/floating-islands-composition-left.webp`,
+	right: `${D}/floating-islands-composition-right.webp`,
+	over: `${D}/floating-islands-composition-over-phone.webp`,
+};
+
+// S283 c 4: alt text of each screen, from its file name ("02-lucky-wheel" -> "Floating Islands – Lucky wheel screen").
+export function fiScreenAlt(url: string): string {
+	const name = url.split('/').pop()!.replace(/^floating-islands-screen-\d+-/, '').replace(/\.\w+$/, '').replace(/-/g, ' ');
+	return `Floating Islands – ${name.charAt(0).toUpperCase()}${name.slice(1)} screen`;
+}
+
+// S283 d: the 2 large images after the gallery (files 2 400 px wide, also in 1 200 and 1 800 px).
+export const FI_IMAGES = [
+	{ title: 'Game assets', alt: 'Floating Islands – Game assets', file: `${D}/floating-islands-game-assets`, w: 2400, h: 7160 },
+	{ title: 'Design System Foundation', alt: 'Floating Islands – Design System Foundation', file: `${D}/floating-islands-design-system-foundation`, w: 2400, h: 5373 },
+];
+
+// S285: credits of the sound and the music, word for word ("Market on the Sea" in curly quotes, S285 c);
+// the 4 links open in a new tab with the ↗ of the site (2 px after the text).
+export const FI_CREDITS: (string | { text: string; href: string })[] = [
+	'Credits: Sound effects by ',
+	{ text: 'Kenney (kenney.nl)', href: 'https://kenney.nl' },
+	', CC0 · Coin sounds by ',
+	{ text: 'StarNinjas (OpenGameArt)', href: 'https://opengameart.org/users/starninjas' },
+	', CC0 · Music: “Market on the Sea” by ',
+	{ text: 'Jonathan Shaw (jshaw.co.uk)', href: 'https://jshaw.co.uk' },
+	', ',
+	{ text: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' },
+];

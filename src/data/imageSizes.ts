@@ -114,4 +114,19 @@ export const imageSizes: Record<string, [number, number]> = {
 	'/lab-assets/otium/m-plan.webp': [780, 9206],
 	'/lab-assets/otium/m-seats.webp': [780, 3196],
 	'/lab-assets/otium/m-summary.webp': [780, 7788], // V19, S223 f3
+	// V25, S283 c: the 14 Floating Islands screens (original files, 1170 x 2532)
+	'/floating-islands/floating-islands-screen-00-splash.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-01-village.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-02-lucky-wheel.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-03-big-win.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-04-attack-pick-island.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-05-raid-result.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-06-building-upgrade.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-07-chest-opened.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-08-card-album.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-09-shop.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-10-limited-offer.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-11-sky-race.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-12-team.webp': [1170, 2532],
+	'/floating-islands/floating-islands-screen-13-village-map.webp': [1170, 2532],
 };
