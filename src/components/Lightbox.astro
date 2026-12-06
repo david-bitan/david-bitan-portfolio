@@ -12,7 +12,7 @@
 
 <dialog class="lb" aria-label="Image viewer">
 	<div class="lb-scroll" tabindex="-1">
-		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /><video class="lb-vid" width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback hidden></video></div>
+		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /><div class="lb-phone" hidden><span class="lb-plate" aria-hidden="true"></span><video class="lb-vid" width="888" height="1922" preload="none" playsinline disablepictureinpicture disableremoteplayback></video><img class="lb-frame" alt="" aria-hidden="true" decoding="async" /></div></div>
 	</div>
 	<button class="lb-btn lb-close" type="button" aria-label="Close">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -178,19 +178,17 @@
 			img.style.width = w + 'px';
 			place();
 		}
-		// V25 ajout 4, S298 c 1 (Floating Islands, from 1 024 px: "Watch full screen", event "lb:video"): the same viewer
-		// shows the gameplay video instead of an image: whole (as large as the window allows, never cut, never taller than
-		// the screen), at most its real size 888 x 1 920; between the close button and the bottom (8 px, no pill), 24 px
-		// on the sides. From the start, with its sound; a click on it pauses / plays; closing stops it.
+		// V25 ajout 4, S298 c 1 (Floating Islands, "Watch bigger", event "lb:video"): the same viewer shows the gameplay
+		// video instead of an image. From the start, with its sound; a click on it pauses / plays; closing stops it.
+		// V25 ajout 6, S303: on every screen, IN ITS PHONE (the frame of the top of the page, same file, same plate, same
+		// places in %): the VIDEO is 67 % of the visible height (svh), the phone 67 / 0.9776 = 68.54 % (CSS, .lb-phone);
+		// a narrow window: the phone takes its width minus 24 px on each side. Centred in the viewer, no padding, no pill.
 		const vid = dlg.querySelector<HTMLVideoElement>('.lb-vid')!;
+		const phone = dlg.querySelector<HTMLElement>('.lb-phone')!;
+		const frame = dlg.querySelector<HTMLImageElement>('.lb-frame')!;
 		let videoMode = false;
 		function sizeVideo() {
-			const fw = 888, fh = 1920, side = 24;
-			const cr = closeBtn.getBoundingClientRect();
-			const top = (cr.height ? cr.bottom : 64) + GAP;
-			stage.style.padding = `${top}px ${side}px ${GAP}px`;
-			let w = Math.min(fw, document.documentElement.clientWidth - 2 * side, ((window.innerHeight - top - GAP) * fw) / fh);
-			vid.style.width = Math.floor(w) + 'px';
+			stage.style.padding = '0px';
 			nav.hidden = true;
 		}
 		document.addEventListener('lb:video', (e) => {
@@ -200,18 +198,29 @@
 			opener = null;
 			img.style.visibility = 'hidden';
 			img.style.display = 'none';
-			vid.hidden = false;
+			frame.src = t.dataset.lbVideoFrame || '';
+			phone.hidden = false;
 			vid.poster = t.dataset.lbVideoPoster || '';
 			vid.src = t.dataset.lbVideoSrc || '';
 			vid.setAttribute('aria-label', t.dataset.lbVideoLabel || '');
 			document.documentElement.style.overflow = 'hidden';
 			dlg.showModal();
 			sizeVideo();
+			placeClose(); // V25 ajout 6, S305
 			vid.muted = false;
 			vid.play().catch(() => {});
 			scroll.focus({ preventScroll: true });
 			if (!reduce.matches) dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
 		});
+		// V25 ajout 6, S305: the close button is always 24 px at least from the scrollbar next to it: the viewer's own bar
+		// when there is one, else the band kept for the page's bar (S299). No bar at all (phones, bars that float over the
+		// page): 16 px as before. Its top does not change. Run again when the viewer's content changes size.
+		function placeClose() {
+			const own = scroll.offsetWidth - scroll.clientWidth;
+			const page = window.innerWidth - scroll.offsetWidth; // the viewer stops at the band (html's clientWidth does not, page locked)
+			closeBtn.style.right = own || page ? `${24 + own}px` : '';
+		}
+		new ResizeObserver(() => dlg.open && placeClose()).observe(stage);
 		function size() {
 			if (videoMode) return sizeVideo(); // V25 ajout 4, S298 c 1
 			const t = opener;
@@ -390,6 +399,7 @@
 			show(items().indexOf(t));
 			document.documentElement.style.overflow = 'hidden';
 			dlg!.showModal();
+			placeClose(); // V25 ajout 6, S305
 			scroll.focus({ preventScroll: true });
 			if (!reduce.matches) dlg!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
 		}
@@ -404,7 +414,7 @@
 			t.dataset.lbOrig = n && file < n - 2 ? String(Math.round(file)) : img.srcset ? '1e5' : String(img.naturalWidth);
 		}
 		img.addEventListener('load', () => { learn(); size(); });
-		window.addEventListener('resize', () => dlg.open && size());
+		window.addEventListener('resize', () => { if (dlg.open) { size(); placeClose(); } });
 		dlg.addEventListener('close', () => {
 			// empty the viewer, so the next opening never starts on this picture
 			shown++;
@@ -421,7 +431,8 @@
 				vid.removeAttribute('src');
 				vid.removeAttribute('poster');
 				vid.load();
-				vid.hidden = true;
+				phone.hidden = true;
+				stage.style.padding = '';
 				img.style.display = '';
 			}
 			document.documentElement.style.overflow = '';
@@ -431,6 +442,7 @@
 		dlg.addEventListener('click', (e) => {
 			const el = e.target as HTMLElement;
 			if (el === vid) { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); return; } // V25 ajout 4, S298 c 1
+			if (el.closest('.lb-phone')) return; // V25 ajout 6, S303: the frame of the phone neither closes nor pauses
 			if (el === img || el.closest('.lb-btn, .lb-nav')) return;
 			dlg.close();
 		});
@@ -570,6 +582,8 @@
 		outline: none;
 		/* étape 13, 24: the browser’s pinch-zoom is off here; the script zooms the image */
 		touch-action: pan-x pan-y;
+		/* V25 ajout 6, S304: its own scrollbar (a tall image) is dark like the veil: transparent rail, grey thumb */
+		scrollbar-color: #8a8a8f transparent;
 	}
 	.lb-scroll.is-zoomed {
 		overflow: hidden;
@@ -581,14 +595,18 @@
 		padding: 56px 24px 104px; /* V15, S180 c: 24 + 56 + 24 */
 		box-sizing: border-box;
 	}
-	.lb-vid {
-		display: block;
+	/* V25 ajout 6, S303: the phone of the top of the Floating Islands page (FloatingIslandsVideo.astro), same values */
+	.lb-phone {
+		position: relative;
+		flex: none;
 		margin: auto;
-		height: auto;
-		max-width: 100%;
-		cursor: pointer;
+		width: min(calc(67svh / 0.9776 * 932 / 1964), calc(100% - 48px));
+		aspect-ratio: 932 / 1964;
 	}
-	.lb-vid[hidden] { display: none; }
+	.lb-phone[hidden] { display: none; }
+	.lb-plate { position: absolute; left: 1.7167%; top: 0.8147%; width: 96.5665%; height: 98.3707%; border-radius: 4.721% / 2.24%; background: #1a1d24; }
+	.lb-vid { position: absolute; left: 2.3605%; top: 1.1202%; width: 95.279%; height: 97.76%; display: block; object-fit: cover; cursor: pointer; }
+	.lb-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 	.lb-img {
 		display: block;
 		margin: auto;

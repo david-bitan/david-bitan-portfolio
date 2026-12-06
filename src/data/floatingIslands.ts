@@ -12,7 +12,7 @@ export const FI_VIDEO = {
 	label: 'Floating Islands gameplay video, 30 seconds, with sound',
 	play: 'Play video with sound',
 	sound: 'Sound on: turn on your speakers or put on headphones.',
-	watch: 'Watch full screen', // V25 ajout 4, S298 a
+	watch: 'Watch bigger', // V25 ajout 4, S298 a; V25 ajout 6, S306 (was "Watch full screen")
 };
 
 // S290 (V25 ajout 1; replaces the empty composition layer and FI_COMPOSITION_BACKGROUND of the V25): David's

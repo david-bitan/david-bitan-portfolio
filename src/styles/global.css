@@ -113,6 +113,8 @@ html {
 /* V25 ajout 5, S301: while the viewer is open, the band kept for the scrollbar (S299) takes the colour of the veil
    (Lightbox.astro, rgb(0 0 0 / 0.8) over the page: 20 % of the background + 80 % of black). Closed: no change. */
 html:has(dialog.lb[open]) { background-color: color-mix(in srgb, var(--color-bg) 20%, #000); }
+/* V25 ajout 6, S302: that colour comes at once, without the 0.3 s fade of the global "* { transition }" rule. */
+html:has(dialog.lb) { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html {
