@@ -141,8 +141,47 @@
 			img.style.width = w + 'px';
 			place();
 		}
+		// V25 ajout 2, S294 c 1 (Floating Islands only: the 14 game screens, data-lb-fit="contain"): the whole screen
+		// always fits in the visible width AND height, between the close button and the "3 / 12" pill (8 px from
+		// each, as S144.15), never cut and never scrolled; 390 px wide at most (data-lb-maxw, its size before);
+		// sides: 0 under 640 px, 24 px from 640 px (as S144.14). The file comes from the srcset.
+		function sizeContain(t: HTMLElement) {
+			place();
+			const fw = +(t.dataset.lbW || 0), fh = +(t.dataset.lbH || 0);
+			const vh = window.innerHeight;
+			const side = window.innerWidth < 640 ? 0 : 24;
+			const cr = closeBtn.getBoundingClientRect();
+			const nr = nav.getBoundingClientRect();
+			const top = (cr.height ? cr.bottom : 64) + GAP;
+			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 80) + GAP;
+			stage.style.padding = `${top}px ${side}px ${bottom}px`;
+			let w = Math.min(+(t.dataset.lbMaxw || 0) || Infinity, document.documentElement.clientWidth - 2 * side);
+			if (fw && fh) w = Math.min(w, ((vh - top - bottom) * fw) / fh);
+			w = Math.floor(w);
+			img.sizes = w + 'px';
+			img.style.width = w + 'px';
+		}
+		// V25 ajout 2, S294 c 2 (Floating Islands only: "Game assets" and "Design System Foundation", which have a
+		// mobile version, data-lb-src-m): under 1 024 px the viewer opens the MOBILE version (chosen in show()),
+		// the width of the screen minus the viewer's margins (24 px on each side under 640 px, 20 px from 640 px as
+		// S190), 600 px at most, centred, just under the close button; a tall image scrolls from its top.
+		// From 1 024 px: unchanged (S190).
+		const useMobile = (t: HTMLElement | null) => !!t?.dataset.lbSrcM && window.innerWidth < 1024;
+		function sizeMobile() {
+			stage.style.padding = '';
+			stage.style.paddingLeft = stage.style.paddingRight = '0px';
+			const cr = closeBtn.getBoundingClientRect();
+			stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+			const side = window.innerWidth < 640 ? 24 : 20;
+			const w = Math.floor(Math.min(document.documentElement.clientWidth - 2 * side, 600));
+			img.sizes = w + 'px';
+			img.style.width = w + 'px';
+			place();
+		}
 		function size() {
 			const t = opener;
+			if (t?.dataset.lbFit === 'contain') return sizeContain(t); // V25 ajout 2, S294 c 1
+			if (useMobile(t)) return sizeMobile(); // V25 ajout 2, S294 c 2
 			if (t?.dataset.lbGrow) return sizeGrow(t); // V23 ajout 6, S269.25
 			if (t && (thumb125(t) || (t.dataset.lbRealW && window.innerWidth >= 640))) {
 				stage.style.padding = '';
@@ -248,8 +287,14 @@
 			img.dataset.kind = t.dataset.lbKind || 'desktop';
 			img.alt = t.alt;
 			// S144.12: in real-size mode the viewer always loads the largest file (no srcset choice)
-			if (t.dataset.lbSrcset && t.dataset.lbFit !== 'real') img.srcset = t.dataset.lbSrcset; else img.removeAttribute('srcset');
-			img.src = t.dataset.lbSrc || t.currentSrc || t.src;
+			if (useMobile(t)) {
+				// V25 ajout 2, S294 c 2: the mobile version (the one the page shows under 1 024 px)
+				img.srcset = t.dataset.lbSrcsetM || '';
+				img.src = t.dataset.lbSrcM!;
+			} else {
+				if (t.dataset.lbSrcset && t.dataset.lbFit !== 'real') img.srcset = t.dataset.lbSrcset; else img.removeAttribute('srcset');
+				img.src = t.dataset.lbSrc || t.currentSrc || t.src;
+			}
 			count.textContent = `${index + 1} / ${list.length}`;
 			scroll.scrollTop = 0;
 			size();

@@ -17,7 +17,9 @@
 // No autoplay; the file loads only on Play (preload="none"); the first image (poster) shows at rest.
 // The Play button: the drawing of the DIA video's button (Icons & animations, V23 S267), at the centre of the
 // screen. It covers the screen: a click or a tap on the video pauses it, a new one plays it again; Enter /
-// Space work the same (aria-pressed = playing). The video loops, with its sound. No other control.
+// Space work the same (aria-pressed = playing). With its sound. No other control.
+// V25 ajout 3, S295: no more loop. At the end, back to the first image (time 0), paused: Play and the "Sound on"
+// line come back as in pause; a new Play starts again from the beginning.
 // The "Sound on" line (S284 d, proposed place: under the phone, centred; David validates on the test version):
 // shown before Play and in pause, hidden while the video plays (its place is kept, nothing moves).
 import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
@@ -29,7 +31,7 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 		<span class="fi-comp fi-comp-back" aria-hidden="true" style={`--fi-l: url(${FI_COMPOSITION.left}); --fi-r: url(${FI_COMPOSITION.right})`}></span>
 		<div class="fi-phone">
 			<span class="fi-plate" aria-hidden="true"></span>
-			<video class="fi-vid" src={FI_VIDEO.src} poster={FI_VIDEO.poster} width="888" height="1920" preload="none" loop playsinline disablepictureinpicture disableremoteplayback aria-label={FI_VIDEO.label}></video>
+			<video class="fi-vid" src={FI_VIDEO.src} poster={FI_VIDEO.poster} width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label={FI_VIDEO.label}></video>
 			<img class="fi-frame" src={FI_VIDEO.frame} width="932" height="1964" alt="" aria-hidden="true" decoding="async" />
 			<button type="button" class="fi-toggle" aria-label={FI_VIDEO.play} aria-pressed="false">
 				<span class="fi-playbtn" aria-hidden="true">
@@ -47,6 +49,10 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 	/* S289: phones (< 640 px): the phone alone, the width of the content */
 	.fi-zone { position: relative; width: 100%; }
 	.fi-phone { position: relative; width: 100%; aspect-ratio: 932 / 1964; }
+	/* V25 ajout 2, S294 a: its height never goes over the visible height of the screen minus 120 px (svh: the
+	   height with the browser bar shown); then it gets narrower (same 932:1964) and stays centred. 390 x 844:
+	   unchanged (342 x 720.7). Browsers without svh keep the line above. */
+	.fi-phone { width: min(100%, calc((100svh - 120px) * 932 / 1964)); margin-inline: auto; }
 	.fi-comp { display: none; }
 	/* S290: from 640 px, the 600 x 440 zone with David's composition, values in % of the zone (S290 c). The girl
 	   (left 0, 33.3333 %) and the chest (left 66.6667 %, 33.3333 %) are the 2 backgrounds of ONE layer the size of
@@ -54,7 +60,7 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 	   of 200 at 1 440 px, which blurred them slightly at x 2. */
 	@media (min-width: 640px) {
 		.fi-zone { aspect-ratio: 600 / 440; }
-		.fi-phone { position: absolute; left: 33.1667%; top: 1.8182%; width: 33.5%; }
+		.fi-phone { position: absolute; left: 33.1667%; top: 1.8182%; width: 33.5%; margin-inline: 0; }
 		.fi-comp { display: block; position: absolute; top: 0; height: 100%; background: var(--fi-bg) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 		.fi-comp-back { left: 0; width: 100%; background: var(--fi-l) 0 0 / calc(100% * 400 / 1200) 100% no-repeat, var(--fi-r) 100% 0 / calc(100% * 400 / 1200) 100% no-repeat; }
 		.fi-comp-over { left: 33.1667%; width: 2%; }
@@ -110,5 +116,7 @@ import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 		});
 		video.addEventListener('play', () => set(true));
 		video.addEventListener('pause', () => set(false));
+		// S295: the end (no loop): back to the first image, paused (the 'pause' event above shows Play again)
+		video.addEventListener('ended', () => { video.pause(); video.currentTime = 0; set(false); });
 	});
 </script>

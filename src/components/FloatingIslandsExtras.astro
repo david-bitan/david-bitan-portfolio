@@ -5,8 +5,14 @@
 // the same spacing as between the zones). Images: the full width of the content (1 200 px at most on desktop),
 // never larger than their real size (2 400 px files); a click, a tap, Enter or Space opens the viewer
 // (Lightbox.astro), like the other images of the page. Texts and files: data/floatingIslands.ts.
+// V25 ajout 2, S292 + S293: under 1 024 px (phones AND tablets) the page shows the MOBILE version of each image
+// instead (the width of the content, 600 px at most, centred); from 1 024 px nothing changes. A <picture>: the
+// browser downloads only the version it shows. The viewer opens the same version as the page (S294 c 2:
+// data-lb-src-m / data-lb-srcset-m, read by Lightbox.astro under 1 024 px).
 import { FI_IMAGES, FI_CREDITS } from '../data/floatingIslands';
 const srcset = (f: string) => [1200, 1800, 2400].map((w) => `${f}-${w}.webp ${w}w`).join(', ');
+const srcsetM = (f: string) => [684, 1026, 1368].map((w) => `${f}-${w}.webp ${w}w`).join(', ');
+const MOBILE = '(max-width: 1023.98px)';
 ---
 
 {FI_IMAGES.map((im, i) => (
@@ -14,7 +20,9 @@ const srcset = (f: string) => [1200, 1800, 2400].map((w) => `${f}-${w}.webp ${w}
 		<header class="grid grid-cols-12 gap-y-3 sm:gap-8">
 			<h2 id={`fi-h-${i}`} class="col-span-12 text-3xl font-extrabold tracking-tight text-ink sm:col-span-4 sm:text-4xl">{im.title}</h2>
 		</header>
-		<div class="mt-title img-skeleton" style={`aspect-ratio: ${im.w} / ${im.h}`}>
+		<div class="fi-big mt-title img-skeleton" style={`--fi-ar: ${im.w} / ${im.h}; --fi-ar-m: ${im.mobile.w} / ${im.mobile.h}`}>
+			<picture style="display:contents">
+			<source media={MOBILE} srcset={srcsetM(im.mobile.file)} sizes="min(calc(100vw - 48px), 600px)" width={im.mobile.w} height={im.mobile.h} />
 			<img
 				src={`${im.file}-1200.webp`}
 				srcset={srcset(im.file)}
@@ -30,12 +38,16 @@ const srcset = (f: string) => [1200, 1800, 2400].map((w) => `${f}-${w}.webp ${w}
 				data-lb-src={`${im.file}-2400.webp`}
 				data-lb-srcset={srcset(im.file)}
 				data-lb-w={im.w}
+				data-lb-src-m={`${im.mobile.file}-1368.webp`}
+				data-lb-srcset-m={srcsetM(im.mobile.file)}
+				data-lb-w-m={im.mobile.w}
 				tabindex="0"
 				role="button"
 				aria-label={`${im.title}: open image full size`}
-				onload="this.parentElement.classList.add('is-loaded')"
-				onerror="this.parentElement.classList.add('is-loaded')"
+				onload="this.parentElement.parentElement.classList.add('is-loaded')"
+				onerror="this.parentElement.parentElement.classList.add('is-loaded')"
 			/>
+			</picture>
 		</div>
 		{/* S285: the credits at the end of the page, under the 2 large images */}
 		{i === FI_IMAGES.length - 1 && (
@@ -49,3 +61,11 @@ const srcset = (f: string) => [1200, 1800, 2400].map((w) => `${f}-${w}.webp ${w}
 		)}
 	</section>
 ))}
+
+<style>
+	/* S283 d: desktop shape; S292 c 3 + S293 c: under 1 024 px, the mobile version's shape, 600 px wide at most, centred */
+	.fi-big { aspect-ratio: var(--fi-ar); }
+	@media (max-width: 1023.98px) {
+		.fi-big { aspect-ratio: var(--fi-ar-m); max-width: 600px; margin-inline: auto; }
+	}
+</style>

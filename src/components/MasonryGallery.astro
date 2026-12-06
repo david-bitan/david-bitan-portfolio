@@ -27,8 +27,10 @@ interface Props {
 	alts?: string[];
 	/** V25, S283 c 3: phones (< 640 px), the phone cases become a horizontal carousel (Floating Islands). */
 	carousel?: boolean;
+	/** V25 ajout 2, S294 c 1: in the viewer, the whole screen always fits in the visible width AND height, 390 px wide at most (Floating Islands). */
+	fitScreen?: boolean;
 }
-const { urls, alt, framed = true, priority = false, layout = 'phone', kind = 'mobile', alts, carousel = false } = Astro.props;
+const { urls, alt, framed = true, priority = false, layout = 'phone', kind = 'mobile', alts, carousel = false, fitScreen = false } = Astro.props;
 const items = urls.map((url) => ({ url, size: sizeOf(url, imageSizes) }));
 // V15, S177: a phone capture enlarged with EDSR (src/data/upscaled.ts) is served from public/shots/:
 // in the case, only its top (what the case shows), in 3 widths; in the viewer, the whole capture.
@@ -67,6 +69,9 @@ const wideSrcset = (url: string, w: number) =>
 						decoding="async"
 						data-lb
 						data-lb-kind={kind}
+						data-lb-fit={fitScreen ? 'contain' : undefined}
+						data-lb-h={fitScreen && up(url) ? up(url).h : undefined}
+						data-lb-maxw={fitScreen ? 390 : undefined}
 						data-lb-src={up(url) ? up(url).full[up(url).full.length - 1][1] : lbSrc(url, kind)}
 						data-lb-srcset={up(url) ? srcset(up(url).full) : fullSrcset(url, size?.[0])}
 						data-lb-w={up(url) ? up(url).w : size?.[0]}

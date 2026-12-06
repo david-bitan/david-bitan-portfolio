@@ -642,7 +642,7 @@ const hasVideo = project.slug === 'floating-islands';
 							// (components/MasonryGallery.astro). Dark mockups have no frame.
 							<div class="mt-title">
 								{/* Sonary Mailer keeps its email layout (David, étape 5): masonry. */}
-								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} alts={project.slug === 'floating-islands' ? zone.images.map((i) => fiScreenAlt(i.url)) : undefined} carousel={project.slug === 'floating-islands'} />
+								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} alts={project.slug === 'floating-islands' ? zone.images.map((i) => fiScreenAlt(i.url)) : undefined} carousel={project.slug === 'floating-islands'} fitScreen={project.slug === 'floating-islands'} />
 							</div>
 						) : zone.label === 'Other' ? (
 							// Fallback for unclassified images. No bg wrapper

@@ -30,9 +30,11 @@ export function fiScreenAlt(url: string): string {
 }
 
 // S283 d: the 2 large images after the gallery (files 2 400 px wide, also in 1 200 and 1 800 px).
+// V25 ajout 2, S292 + S293: each one also has a MOBILE version (one column for Design System, 2 columns for the
+// bento; files 1 368 px wide = 342 x 4, also in 684 and 1 026 px), shown under 1 024 px, 600 px wide at most.
 export const FI_IMAGES = [
-	{ title: 'Game assets', alt: 'Floating Islands – Game assets', file: `${D}/floating-islands-game-assets`, w: 2400, h: 7160 },
-	{ title: 'Design System Foundation', alt: 'Floating Islands – Design System Foundation', file: `${D}/floating-islands-design-system-foundation`, w: 2400, h: 5373 },
+	{ title: 'Game assets', alt: 'Floating Islands – Game assets', file: `${D}/floating-islands-game-assets`, w: 2400, h: 7160, mobile: { file: `${D}/floating-islands-assets-bento-mobile`, w: 1368, h: 16168 } },
+	{ title: 'Design System Foundation', alt: 'Floating Islands – Design System Foundation', file: `${D}/floating-islands-design-system-foundation`, w: 2400, h: 5373, mobile: { file: `${D}/floating-islands-design-system-foundation-mobile`, w: 1368, h: 15430 } },
 ];
 
 // S285: credits of the sound and the music, word for word ("Market on the Sea" in curly quotes, S285 c);
