@@ -10,7 +10,8 @@ export const FI_VIDEO = {
 	poster: `${D}/floating-islands-video-poster.webp`,
 	frame: `${D}/floating-islands-phone-frame.webp`,
 	label: 'Floating Islands gameplay video, 30 seconds, with sound',
-	play: 'Play video with sound',
+	play: 'Play video', // V26 ajout 6, S323 f: the label follows the state (was 'Play video with sound')
+	pause: 'Pause video',
 	sound: 'Turn on your speakers or headphones.', // V26, S314 (was "Sound on: turn on your speakers or put on headphones.")
 	watch: 'Watch bigger', // V25 ajout 4, S298 a; V25 ajout 6, S306 (was "Watch full screen")
 };

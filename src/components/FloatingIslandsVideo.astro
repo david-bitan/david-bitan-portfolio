@@ -27,6 +27,7 @@
 // V26, S314: new text, and it stays shown while the video plays.
 import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 import Chevron from './Chevron.astro';
+import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 6, S323: the round of the video in the viewer (S322)
 ---
 
 <div class="fi-top" data-fi-video>
@@ -37,10 +38,8 @@ import Chevron from './Chevron.astro';
 			<span class="fi-plate" aria-hidden="true"></span>
 			<video class="fi-vid" src={FI_VIDEO.src} poster={FI_VIDEO.poster} width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label={FI_VIDEO.label}></video>
 			<img class="fi-frame" src={FI_VIDEO.frame} width="932" height="1964" alt="" aria-hidden="true" decoding="async" />
-			<button type="button" class="fi-toggle" aria-label={FI_VIDEO.play} aria-pressed="false">
-				<span class="fi-playbtn" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>
-				</span>
+			<button type="button" class="fi-toggle" aria-label={FI_VIDEO.play} aria-pressed="false" data-label-play={FI_VIDEO.play} data-label-pause={FI_VIDEO.pause}>
+				<PlayPauseRound />
 			</button>
 		</div>
 		{/* S290 c 4: her fingers and shoe tip, OVER the phone's left edge */}
@@ -84,10 +83,13 @@ import Chevron from './Chevron.astro';
 	/* the Play button of the DIA video (IconsAnimations.astro, .ia-playbtn), same drawing and size;
 	   V25 ajout 1, S288: here the circle is BLACK #000000 (the orange one was lost on the red and orange balloon
 	   of the first image); white triangle; the DIA button stays orange */
-	.fi-playbtn { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 999px; background: #000000; color: #FFFFFF; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); transition: opacity 0.2s ease, transform 0.2s ease; }
-	.fi-playbtn svg { margin-left: 3px; } /* the triangle sits in the optical middle of the circle */
-	@media (hover: hover) { .fi-toggle:hover .fi-playbtn { transform: scale(1.06); } }
-	.fi-top.playing .fi-playbtn { opacity: 0; }
+	/* V26 ajout 6, S323: the round is now PlayPauseRound.astro (the same as in the viewer, S322: the same black
+	   round, shadow and triangle as before, plus the pause bars). Mouse: over the video the round shows, the pause
+	   bars while it plays, the triangle in pause; the mouse out while it plays: no round (0.2 s fade). Touch: the
+	   triangle in pause or stopped, no round while it plays. */
+	@media (hover: hover) { .fi-toggle:hover :global(.pp-round) { transform: scale(1.06); } }
+	.fi-top.playing :global(.pp-round) { opacity: 0; }
+	@media (hover: hover) { .fi-top.playing .fi-toggle:hover :global(.pp-round) { opacity: 1; } }
 	/* V26, S314: the sound line stays shown before, during and after the video (no more hiding while it plays) */
 	.fi-sound { margin-top: 16px; text-align: center; text-wrap: balance; }
 	/* V25 ajout 4, S298 b: centred under "Sound on", 8 px apart; never hidden */
@@ -96,7 +98,8 @@ import Chevron from './Chevron.astro';
 	/* V26, S311 c 2: phones (< 640 px): no "Watch bigger", no space left for it */
 	@media (max-width: 639.98px) { .fi-watch-row { display: none; } }
 	@media (prefers-reduced-motion: reduce) {
-		.fi-playbtn { transition: none; }
+		.fi-toggle :global(.pp-round) { transition: none; }
+		.fi-toggle:hover :global(.pp-round) { transform: none; }
 	}
 	/* phones and tablets: under the intro, never larger than on desktop */
 	@media (max-width: 1023.98px) {
@@ -117,7 +120,9 @@ import Chevron from './Chevron.astro';
 		const btn = root.querySelector<HTMLButtonElement>('.fi-toggle')!;
 		const set = (on: boolean) => {
 			root.classList.toggle('playing', on);
+			root.classList.toggle('is-playing', on); // V26 ajout 6, S323: the pause bars of PlayPauseRound
 			btn.setAttribute('aria-pressed', String(on));
+			btn.setAttribute('aria-label', (on ? btn.dataset.labelPause : btn.dataset.labelPlay) || ''); // S323 f
 		};
 		btn.addEventListener('click', () => {
 			if (video.paused) {
@@ -127,6 +132,9 @@ import Chevron from './Chevron.astro';
 		});
 		video.addEventListener('play', () => set(true));
 		video.addEventListener('pause', () => set(false));
+		// V26 ajout 5, S321 c 3: a video that cannot play (network or file error) never stays stuck with nothing on it:
+		// the Play button comes back, a new click tries again.
+		video.addEventListener('error', () => set(false));
 		// S295: the end (no loop): back to the first image, paused (the 'pause' event above shows Play again)
 		video.addEventListener('ended', () => { video.pause(); video.currentTime = 0; set(false); });
 		// V25 ajout 4, S298 c: the button. The small video stops and goes back to its start (c 3, c 4); then the site's

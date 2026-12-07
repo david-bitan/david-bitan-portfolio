@@ -23,9 +23,11 @@ const { target, class: cls } = Astro.props;
 	:global([data-theme='dark']) .btn-outline-ink {
 		color: #ffffff;
 	}
+	/* V26 ajout 5, S320: on hover (and on a tap on phones) the fill is ORANGE, the fill of "Visit live site"
+	   (bg-accent), and the text and the chevron take the text colour of "Visit live site" (text-accent-ink) */
 	.btn-outline-ink:hover {
-		background-color: var(--color-ink);
-		color: var(--color-bg);
+		background-color: var(--color-accent);
+		color: var(--color-accent-ink);
 	}
 </style>
 

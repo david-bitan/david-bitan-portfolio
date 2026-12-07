@@ -1,0 +1,21 @@
+---
+// V26 ajout 5, S322 (and ajout 6, S323): the round Play / Pause of the Floating Islands videos, ONE drawing for
+// the site. The round and the triangle are those of the small video's Play button (V25 ajout 1, S288: black
+// #000000, 64 px, the same shadow, white drawing, the triangle 3 px to the right for the optical middle); the
+// pause: Lucide "pause" (ISC), 2 bars filled, 28 x 28 like the triangle, centred. An ancestor with the class
+// "is-playing" shows the pause instead of the triangle; the parent decides when the round shows (opacity).
+---
+<span class="pp-round" aria-hidden="true">
+	<svg class="pp-play" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>
+	<svg class="pp-pause" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+</span>
+
+<style>
+	.pp-round { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 999px; background: #000000; color: #FFFFFF; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); transition: opacity 0.2s ease, transform 0.2s ease; }
+	.pp-round svg { grid-area: 1 / 1; }
+	.pp-play { margin-left: 3px; }
+	.pp-pause { display: none; }
+	:global(.is-playing) .pp-play { display: none; }
+	:global(.is-playing) .pp-pause { display: block; }
+	@media (prefers-reduced-motion: reduce) { .pp-round { transition: none; } }
+</style>

@@ -8,11 +8,12 @@
 // Esc, the cross or a click on the veil. Previous / next: one pill fixed at
 // the bottom centre of the screen ("← 3 / 12 →"), the arrow keys, or a swipe
 // on a phone. A native <dialog>: the page behind is inert.
+import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 ---
 
 <dialog class="lb" aria-label="Image viewer">
 	<div class="lb-scroll" tabindex="-1">
-		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /><div class="lb-phone" hidden><span class="lb-plate" aria-hidden="true"></span><video class="lb-vid" width="888" height="1922" preload="none" playsinline disablepictureinpicture disableremoteplayback></video><img class="lb-frame" alt="" aria-hidden="true" decoding="async" /></div></div>
+		<div class="lb-stage"><img class="lb-img" alt="" decoding="async" /><div class="lb-phone" hidden><span class="lb-plate" aria-hidden="true"></span><video class="lb-vid" width="888" height="1922" preload="none" playsinline disablepictureinpicture disableremoteplayback></video><img class="lb-frame" alt="" aria-hidden="true" decoding="async" /><button type="button" class="lb-toggle" aria-label="Play video" aria-pressed="false"><PlayPauseRound /></button></div></div>
 	</div>
 	<button class="lb-btn lb-close" type="button" aria-label="Close">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -187,6 +188,19 @@
 		const phone = dlg.querySelector<HTMLElement>('.lb-phone')!;
 		const frame = dlg.querySelector<HTMLImageElement>('.lb-frame')!;
 		let videoMode = false;
+		// V26 ajout 5, S322: the round Play / Pause over the video (PlayPauseRound.astro). A click on the video (the
+		// button covers it) or on the round: play <-> pause. Shown: the triangle while the video is paused or could
+		// not start; the pause bars while the mouse is over the playing video; nothing while it plays otherwise.
+		const toggle = dlg.querySelector<HTMLButtonElement>('.lb-toggle')!;
+		const setPlaying = (on: boolean) => {
+			phone.classList.toggle('is-playing', on);
+			toggle.setAttribute('aria-pressed', String(on));
+			toggle.setAttribute('aria-label', on ? 'Pause video' : 'Play video');
+		};
+		const flip = () => { if (vid.paused) vid.play().catch(() => setPlaying(false)); else vid.pause(); };
+		toggle.addEventListener('click', flip);
+		vid.addEventListener('play', () => setPlaying(true));
+		for (const ev of ['pause', 'ended', 'emptied', 'error']) vid.addEventListener(ev, () => setPlaying(false));
 		function sizeVideo() {
 			stage.style.padding = '0px';
 			nav.hidden = true;
@@ -534,6 +548,8 @@
 			if (!videoMode && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && items().length > 1) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); // V13, S152: the swipe's direction
 		}, { passive: true });
 		dlg.addEventListener('keydown', (e) => {
+			// V26 ajout 5, S322 e: Space plays / pauses (on the round itself, the button does it)
+			if (videoMode && e.key === ' ' && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); flip(); }
 			if (videoMode) return; // V25 ajout 4: no previous / next while the video shows
 			if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1, -1); } // V13 ajout 2, S165.4
 			if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1, 1); }
@@ -607,6 +623,18 @@
 	.lb-plate { position: absolute; left: 1.7167%; top: 0.8147%; width: 96.5665%; height: 98.3707%; border-radius: 4.721% / 2.24%; background: #1a1d24; }
 	.lb-vid { position: absolute; left: 2.3605%; top: 1.1202%; width: 95.279%; height: 97.76%; display: block; object-fit: cover; cursor: pointer; }
 	.lb-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+	/* V26 ajout 5, S322: the button covers the video (same place), the round at its centre; the phone's frame
+	   around it still does nothing (S303) */
+	.lb-toggle { position: absolute; left: 2.3605%; top: 1.1202%; width: 95.279%; height: 97.76%; display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+	.lb-phone.is-playing :global(.pp-round) { opacity: 0; }
+	@media (hover: hover) {
+		.lb-toggle:hover :global(.pp-round) { transform: scale(1.06); }
+		.lb-phone.is-playing .lb-toggle:hover :global(.pp-round) { opacity: 1; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lb-toggle :global(.pp-round) { transition: none; }
+		.lb-toggle:hover :global(.pp-round) { transform: none; }
+	}
 	.lb-img {
 		display: block;
 		margin: auto;
