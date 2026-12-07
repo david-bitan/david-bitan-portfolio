@@ -797,30 +797,32 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		shortDesc: `A casual spin-and-build mobile game I invented to show my game UI: 14 screens, 51 assets, a design system foundation and a 30-second gameplay video.`,
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
 		scope: [
+			// V26 ajout 9, S327: new order, the points of the same height side by side on desktop (2 lines, then 3)
 			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`30-second gameplay video with sound`, // V25 ajout 7, S308 (no more "looping": the video plays once, S295)
 			`51 game assets: icons, islands, characters, collectible cards`,
 			`Design System Foundation: buttons, type, colors, components`,
-			`30-second gameplay video with sound`, // V25 ajout 7, S308 (no more "looping": the video plays once, S295)
 			// V25 ajout 7, S307: "Pixel-perfect review of every screen" removed (4 points, one row on desktop)
 		],
+		// V26 ajout 9, S326: new text of the 7 blocks (validated by David, 07/12 09:55); headings unchanged
 		sections: [
 			{
 				heading: 'Context',
-				body: `I wanted my portfolio to show I can design for mobile games, a field with its own codes: big tactile buttons, rich materials, rewards that feel good. There was no client brief, so I wrote my own: a casual game in the spirit of the top spin-and-build titles, readable on a phone, with a full loop from spin to reward to building.`,
+				body: `Games have always been my passion, and I've designed for them before: promotional games for brand campaigns at Arc Interactive and Qdigital, then casino and sports betting platforms at GamingTech. It's the field where I've grown the most. Floating Islands is a self-initiated project with a brief I wrote myself: a casual spin-and-build game, readable on a phone, with a complete loop from spin to reward to building, and the genre's conventions: large touch-friendly buttons, rich materials, rewarding feedback.`,
 			},
 			{
 				heading: 'Role',
-				body: `Game concept, art direction and UI design: I defined the game loop, the screen list and every design rule, and reviewed every element. AI tools handled part of the production (see below).`,
+				body: `Game concept, UX, UI design and art direction. I defined the core loop, the screen flow and the design rules, and reviewed every element. Claude executed my instructions; I made the fine adjustments myself in Figma, where a hand edit is faster than a prompt.`,
 			},
 			{
 				heading: 'Approach',
-				body: `I started by studying how the best casual games build their screens: button construction, bar sizes, how rewards are staged. I turned what I measured into rules: one button recipe (frame, highlights, glossy face, Titan One label), white text everywhere for legibility, squircle corners, and one shadow method for every 3D object.
+				body: `I started with a comparative study of the best casual mobile games, then set my own design rules: one button recipe (frame, highlights, glossy face, Titan One label), white text for legibility, squircle corners, and one shadow method for all 3D objects.
 
-Then I built the screens in Figma on top of those rules, with one component library shared by all 14 screens, so a fix in one place updates every screen.`,
+I built the 14 screens in Figma on one shared component library, so a fix in one place updates every screen.`,
 			},
 			{
 				heading: 'Key challenge',
-				body: `Keeping AI-generated art consistent. Every object had to share the same camera angle, lighting and finish, with clean edges at 4× zoom. When an image didn’t match, I regenerated it instead of patching it. I checked every screen pixel by pixel: equal margins, nothing touching, optical centering.`,
+				body: `Art consistency across AI-generated assets: the same camera angle, lighting and finish on every object, with clean edges at 4× zoom. When an image missed, I tried a few targeted fixes. If they failed, I started over in a new direction, since each AI fix tends to break something else. A single off image in an otherwise finished series was the exception: I fixed it until it matched. I checked every screen pixel by pixel: equal margins, no collisions, optical centering.`,
 			},
 			{
 				heading: 'What I shipped',
@@ -830,11 +832,11 @@ Then I built the screens in Figma on top of those rules, with one component libr
 			},
 			{
 				heading: 'How I used AI',
-				body: `Illustrations were generated with AI image tools inside Figma, then cleaned up, color-corrected and assembled. Claude helped me build the layouts and the video. Every decision, rule and validation was mine.`,
+				body: `I can illustrate this kind of art by hand, but AI image generation renders fine detail (textures, materials, reflections) much faster, so I kept my time for the design decisions. I generated the illustrations inside Figma, then cleaned up, color-corrected and assembled every image. Claude helped me build the layouts and the video, following my rules. Every decision and final approval was mine.`,
 			},
 			{
 				heading: 'What I took from it',
-				body: `AI speeds up production, but taste still decides. The work moved fastest once the rules were written down and every output was checked against them.`,
+				body: `Setting the rules up front made everything faster: I validated each new screen and asset against them instead of judging case by case.`,
 			},
 		],
 		// S283 c 1: phone screens without the word "mobile" in their names -> the Mobile zone

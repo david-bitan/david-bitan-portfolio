@@ -1,0 +1,132 @@
+---
+// V26 ajout 8, S325: the "Case study" block of the project pages (title, "Read more", the sections), MOVED here
+// unchanged from pages/work/[slug].astro (markup and styles), so that a game page can show it in its header,
+// under the Scope box, and the other pages where it was. The script that opens and closes it stays in
+// [slug].astro (it finds the block by its ids). `class`: the margin above (default: mt-btn, as before).
+import type { FullProject } from '../data/allProjects';
+interface Props { project: FullProject; class?: string }
+const { project, class: cls } = Astro.props;
+---
+
+<div class:list={['max-w-3xl', cls ?? 'mt-btn']}>
+	{/* V12, S140: a small "Case study" title above the button (the same style as the
+	    other small uppercase section titles, e.g. "States designed"), 8 px above it. */}
+	<p class="mb-2 text-sm font-semibold uppercase tracking-widest text-muted">Case study</p>
+	{/* Étape 11, 6: once open, a "Show less" sits where "Read the full
+	    case study" was; the one under the text stays as it was. */}
+	{/* V12, S140: the buttons read "Read more" / "Read less" (the top one "Read less").
+	    The label keeps the width of "Read more" (an invisible copy under it), so the
+	    chevron, 7 px after it, never moves when the text changes. */}
+	<button
+		type="button"
+		id="case-study-toggle-top"
+		aria-controls="case-study-body"
+		aria-expanded="true"
+		hidden
+		class="mb-6 inline-flex min-h-11 items-center gap-[7px] text-sm font-semibold text-accent-text sm:mb-8"
+	>
+		<span class="cs-lab"><span class="cs-lab-size" aria-hidden="true">Read more</span><span data-cs-label>Read less</span></span>
+		<svg
+			aria-hidden="true"
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.4"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			class="cs-chev h-4 w-4"
+			style="transform: rotate(180deg)"
+		>
+			<path d="M6 9l6 6 6-6" />
+		</svg>
+	</button>
+	<div
+		id="case-study-body"
+		class="case-study-body"
+		aria-hidden="true"
+		inert
+	>
+		{project.sections.map((section) => (
+			<section class="mt-10 first:mt-0">
+				<h2 class="text-xl font-extrabold tracking-tight sm:text-2xl">{section.heading}</h2>
+				<div class="mt-4 space-y-4 leading-relaxed proj-long">
+					{section.body
+						.split(/\n\s*\n/)
+						.map((para) => (
+							<p>{para.trim()}</p>
+						))}
+				</div>
+			</section>
+		))}
+		{project.liveUrl && project.liveUrlNote && (
+			<div class="mt-10">
+				<p class="text-sm text-muted">{project.liveUrlNote}</p>
+			</div>
+		)}
+	</div>
+
+	<button
+		type="button"
+		id="case-study-toggle"
+		aria-controls="case-study-body"
+		aria-expanded="false"
+		class="mt-0 inline-flex min-h-11 items-center gap-[7px] text-sm font-semibold text-accent-text aria-expanded:mt-6 sm:aria-expanded:mt-8"
+	>
+		<span class="cs-lab"><span class="cs-lab-size" aria-hidden="true">Read more</span><span data-toggle-label>Read more</span></span>
+		<svg
+			aria-hidden="true"
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.4"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			class="cs-chev h-4 w-4"
+			data-toggle-chevron
+		>
+			<path d="M6 9l6 6 6-6" />
+		</svg>
+	</button>
+</div>
+
+<style>
+	/* Accordion body: animate expand/collapse using measured scrollHeight
+	   set inline by the toggle script. Fallback to auto so the layout
+	   still works without JS. Étape 12, 8 (David’s law): it opens AND
+	   closes smoothly, height + fade, same duration and curve both ways. */
+	.case-study-body {
+		overflow: hidden;
+		max-height: 0;
+		opacity: 0;
+		/* closing: a touch quicker than opening */
+		/* Étape 18, S114: slower and softer both ways (was 450 / 350 ms, ease-out):
+		   650 ms to close, 750 ms to open, ease-in-out (starts and ends gently). */
+		/* V12, S140 (replaces S114's 650 / 750 ms): opening and closing are the same,
+		   0.75 s on cubic-bezier(0.65, 0, 0.35, 1); the block goes to its real height
+		   (measured, steady speed) and its content fades in and out at the same time. */
+		transition:
+			max-height 750ms cubic-bezier(0.65, 0, 0.35, 1),
+			opacity 750ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+	.case-study-body[aria-hidden='false'] {
+		opacity: 1;
+	}
+	/* V12, S140: label with the reserved width of "Read more" (both lines in the
+	   same grid cell, the size copy invisible); the label fades out then in
+	   (0.18 s + 0.18 s, script); the chevron turns on itself for the whole 0.75 s. */
+	.cs-lab { display: inline-grid; justify-items: start; }
+	.cs-lab > * { grid-area: 1 / 1; }
+	.cs-lab-size { visibility: hidden; }
+	[data-cs-label], [data-toggle-label] { transition: opacity 180ms ease; }
+	.cs-chev { transition: transform 750ms cubic-bezier(0.65, 0, 0.35, 1); }
+	@media (prefers-reduced-motion: reduce) {
+		.case-study-body,
+		.case-study-body[aria-hidden='false'],
+		[data-cs-label], [data-toggle-label],
+		.cs-chev {
+			transition: none;
+		}
+	}
+</style>

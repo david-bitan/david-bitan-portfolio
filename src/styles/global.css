@@ -258,6 +258,25 @@ select:not(:disabled) {
   }
 }
 
+/* V26 ajout 8, S325: game pages (/games/…, class "game-hero" set in work/[slug].astro). Under "See the screens":
+   the 4 points of the Scope in a box, then the Case study. Phones and tablets: 1 point per line, 24 px above the box
+   and above the Case study. Desktop: in the left column (2 rows: the text, then this block; the visual spans both,
+   so it no longer pushes the block down), 2 points per line, 28 px above the box and above the Case study. */
+.game-more { margin-top: 24px; }
+.game-box { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 20px 22px; border-radius: 16px; background: #dfe3ea; }
+[data-theme='dark'] .game-box { background: #1a2033; }
+.game-box li { font-size: 14px; line-height: 1.45; }
+.game-cs { margin-top: 24px; }
+@media (min-width: 1024px) {
+  .ptv-hero[data-ptv-hero].game-hero { grid-template-areas: none; grid-template-rows: auto 1fr; }
+  .ptv-hero[data-ptv-hero].game-hero > * { grid-area: 1 / 1 / 3 / 2; }
+  .ptv-hero[data-ptv-hero].game-hero > .ptv-text { grid-area: 1 / 1; padding-bottom: 0; }
+  .ptv-hero[data-ptv-hero].game-hero > .game-more { grid-area: 2 / 1; align-self: start; margin-top: 28px; padding-bottom: 32px; max-width: calc(600px * var(--f, 1)); position: relative; z-index: 1; }
+  .ptv-hero[data-ptv-hero].game-hero.fi-hero > .game-more { max-width: calc(450px * var(--f, 1)); }
+  .game-box { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; row-gap: 14px; }
+  .game-cs { margin-top: 28px; }
+}
+
 /* Same box radius for boxes styled in page CSS (galleries, swatches). */
 .radius-box {
   border-radius: var(--radius-box);

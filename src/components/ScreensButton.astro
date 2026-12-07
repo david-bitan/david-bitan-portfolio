@@ -15,19 +15,20 @@ const { target, class: cls } = Astro.props;
 </a>
 
 <style>
-	/* V25 ajout 7, S310: the OUTLINE is orange #F25C24 in both themes; the text and the chevron do not change */
+	/* V26 ajout 7, S324 (cancels S310 and S320): the same colours as the "AI Lab Work" button of the home
+	   page (Hero.astro, .btn-outline-ink): dark outline and text on light, white on dark; on hover the fill
+	   is the ink colour and the text the page colour */
 	.btn-outline-ink {
-		border: 1.5px solid #f25c24;
+		border: 1.5px solid #0d101a;
 		color: #0d101a;
 	}
 	:global([data-theme='dark']) .btn-outline-ink {
+		border-color: #ffffff;
 		color: #ffffff;
 	}
-	/* V26 ajout 5, S320: on hover (and on a tap on phones) the fill is ORANGE, the fill of "Visit live site"
-	   (bg-accent), and the text and the chevron take the text colour of "Visit live site" (text-accent-ink) */
 	.btn-outline-ink:hover {
-		background-color: var(--color-accent);
-		color: var(--color-accent-ink);
+		background-color: var(--color-ink);
+		color: var(--color-bg);
 	}
 </style>
 
