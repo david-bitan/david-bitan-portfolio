@@ -154,7 +154,8 @@ const hasVideo = project.slug === 'floating-islands';
 	<Nav />
 	<main id="main" tabindex="-1">
 
-	<article class="mx-auto max-w-[1200px] px-6 pt-4 sm:pt-5 min-[1248px]:px-0" data-reveal>
+	{/* V26 ajout 10, S329: "cs-article" = the page has a Case study (the space under it, global.css) */}
+	<article class:list={['mx-auto max-w-[1200px] px-6 pt-4 sm:pt-5 min-[1248px]:px-0', { 'cs-article': !!project.sections }]} data-reveal>
 		<a href={back.href} data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />{back.label}</a>
 
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">{project.category}</p>
