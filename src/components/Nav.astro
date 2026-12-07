@@ -9,6 +9,7 @@
  */
 const links = [
 	{ href: '/#work', label: 'Work', spy: 'work' },
+	{ href: '/#games', label: 'Game UI', spy: 'games' }, // V26 ajout 4, S300
 	{ href: '/#ai-lab', label: 'AI Lab Work', spy: 'ai-lab' }, // étape 13, 14
 	// V12, S136.2: "Testimonials" is no longer in the menus.
 	{ href: '/about', label: 'About', spy: 'about', mobileHref: '/about' }, // étape 16, S86: phone menu opens /about; V18, S214: the top menu opens /about too
@@ -25,6 +26,7 @@ const current =
 	path === '/about' || path === '/colophon' ? 'about' :
 	path === '/craft' ? 'craft' :
 	path.startsWith('/work/') ? 'work' :
+	path.startsWith('/games/') ? 'games' : // V26 ajout 4, S300
 	path.startsWith('/lab/') ? 'ai-lab' : null;
 ---
 
@@ -145,6 +147,15 @@ const current =
 	   Stage 2: they turn from their centre (rotate) while the middle bar goes.
 	   Closing plays the same two stages backwards. */
 	.nav-burger-box { position: relative; display: block; width: 24px; height: 18px; }
+	/* V26 ajout 3, S317: phones (< 640 px). The button is the size of its drawing (24 x 18),
+	   so the end of the bars sits at the page margin (24 px, like the name). 13 px above and
+	   below keep the bar 60 px high; 10 px on the left keep the space to the moon / sun
+	   (12 + 10 = 22 px, as before). The tap area stays 44 x 44: an invisible layer centred on
+	   the drawing; it pushes nothing. From 640 px: unchanged. */
+	@media (max-width: 639.98px) {
+		.nav-burger { width: 24px; height: 18px; margin: 13px 0 13px 10px; }
+		.nav-burger::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+	}
 	.nav-bar {
 		position: absolute;
 		left: 0;
@@ -351,7 +362,7 @@ const current =
 	(function initScrollSpy() {
 		const path = window.location.pathname.replace(/\/$/, '') || '/';
 		if (path !== '/') return;
-		const ids = ['work', 'ai-lab', 'testimonials', 'about', 'craft'];
+		const ids = ['work', 'games', 'ai-lab', 'testimonials', 'about', 'craft']; // V26 ajout 4: + games
 		const sections = ids.map((id) => ({ id, el: document.getElementById(id) })).filter((x) => x.el);
 		if (!sections.length) return;
 		const linksFor = (id: string) => document.querySelectorAll<HTMLElement>(`[data-spy="${id}"], [data-spy-mobile="${id}"], [data-spy-btn="${id}"]`);

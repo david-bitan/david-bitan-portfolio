@@ -1,0 +1,150 @@
+---
+// V25, S284 (choice B of David, 06/12): top of the Floating Islands page, the gameplay video IN A PHONE.
+// Zone 600 x 440 (desktop: right of the 600 px text column, its top on the top of the tallest letter of the
+// title, the same rule as the other top visuals: --glyph and --f set by ProjectTopVisual's script; from 1024
+// to 1439 px it shrinks with the container like them). Tablets (640 to 1023 px): the same zone, desktop size,
+// centred, never larger (étape 15, S60).
+// V25 ajout 1, S290: from 640 px, David's composition around the phone (3 transparent images, made for the zone
+// x 2 = 1 200 x 880), placed in % of the zone, bottom to top: the girl (left 0, 33.3333 % wide), the chest
+// (left 66.6667 %, 33.3333 % wide), the PHONE (left 33.1667 %, top 1.8182 %, 33.5 % wide, 932:1964: 200.9 x 423.6
+// at 600 x 440, the size of David's demo), then her fingers and shoe tip OVER the phone's left edge (left
+// 33.1667 %, 2 % wide; they let clicks through). No shadow, no background, no outline around the zone.
+// V25 ajout 1, S289: phones (< 640 px): no composition (its 3 images are CSS backgrounds set only from 640 px,
+// so a phone never downloads them); the phone takes the width of the content (342 x 720.7 at 390 px).
+// Inside the phone, bottom to top: the plate, the video (888 x 1920, placed in the hole of the frame:
+// 2.3605 % / 1.1202 % / 95.279 % / 97.760 %), the phone frame (David's file, unchanged; it hides the corners of
+// the video itself, no mask; it lets clicks through), then the button.
+// No autoplay; the file loads only on Play (preload="none"); the first image (poster) shows at rest.
+// The Play button: the drawing of the DIA video's button (Icons & animations, V23 S267), at the centre of the
+// screen. It covers the screen: a click or a tap on the video pauses it, a new one plays it again; Enter /
+// Space work the same (aria-pressed = playing). With its sound. No other control.
+// V25 ajout 3, S295: no more loop. At the end, back to the first image (time 0), paused: Play and the "Sound on"
+// line come back as in pause; a new Play starts again from the beginning.
+// V25 ajout 4, S297: from 640 px the whole zone is 25 % larger (750 x 550 on desktop, 750 px at most on tablets);
+// phones unchanged. S298: "Watch full screen" under the "Sound on" line (V25 ajout 6, S306: "Watch bigger").
+// The "Sound on" line (S284 d, proposed place: under the phone, centred; David validates on the test version):
+// shown before Play and in pause, hidden while the video plays (its place is kept, nothing moves).
+// V26, S314: new text, and it stays shown while the video plays.
+import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
+import Chevron from './Chevron.astro';
+import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 6, S323: the round of the video in the viewer (S322)
+---
+
+<div class="fi-top" data-fi-video>
+	<div class="fi-zone">
+		{/* S290: David's composition behind the phone (girl, chest); background images from 640 px only (S289 c) */}
+		<span class="fi-comp fi-comp-back" aria-hidden="true" style={`--fi-l: url(${FI_COMPOSITION.left}); --fi-r: url(${FI_COMPOSITION.right})`}></span>
+		<div class="fi-phone">
+			<span class="fi-plate" aria-hidden="true"></span>
+			<video class="fi-vid" src={FI_VIDEO.src} poster={FI_VIDEO.poster} width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label={FI_VIDEO.label}></video>
+			<img class="fi-frame" src={FI_VIDEO.frame} width="932" height="1964" alt="" aria-hidden="true" decoding="async" />
+			<button type="button" class="fi-toggle" aria-label={FI_VIDEO.play} aria-pressed="false" data-label-play={FI_VIDEO.play} data-label-pause={FI_VIDEO.pause}>
+				<PlayPauseRound />
+			</button>
+		</div>
+		{/* S290 c 4: her fingers and shoe tip, OVER the phone's left edge */}
+		<span class="fi-comp fi-comp-over" aria-hidden="true" style={`--fi-bg: url(${FI_COMPOSITION.over})`}></span>
+	</div>
+	<p class="fi-sound text-sm text-muted">{FI_VIDEO.sound}</p>
+	{/* V25 ajout 4, S298: under "Sound on", centred, visible while the video plays. V25 ajout 6, S303: on every screen,
+	    the video in its phone in the site's viewer (Lightbox.astro), the same frame file as here. */}
+	<p class="fi-watch-row"><button type="button" class="fi-watch inline-flex items-center text-sm font-semibold text-accent-text" data-lb-video-src={FI_VIDEO.src} data-lb-video-poster={FI_VIDEO.poster} data-lb-video-label={FI_VIDEO.label} data-lb-video-frame={FI_VIDEO.frame}>{FI_VIDEO.watch}<Chevron /></button></p>
+</div>
+
+<style>
+	/* S289: phones (< 640 px): the phone alone, the width of the content */
+	.fi-zone { position: relative; width: 100%; }
+	.fi-phone { position: relative; width: 100%; aspect-ratio: 932 / 1964; }
+	/* V25 ajout 2, S294 a (a height limit of 100svh - 120 px) is REMOVED by V26, S311: under 640 px the phone takes
+	   the full width of the content column, as wide as "See the screens" under it; the page scrolls. */
+	.fi-comp { display: none; }
+	/* S290: from 640 px, the 600 x 440 zone with David's composition, values in % of the zone (S290 c). The girl
+	   (left 0, 33.3333 %) and the chest (left 66.6667 %, 33.3333 %) are the 2 backgrounds of ONE layer the size of
+	   the zone, each one third wide (400/1200): as 2 boxes 33.3333 % wide, the browser made them 199.98 px instead
+	   of 200 at 1 440 px, which blurred them slightly at x 2. */
+	@media (min-width: 640px) {
+		.fi-zone { aspect-ratio: 600 / 440; }
+		.fi-phone { position: absolute; left: 33.1667%; top: 1.8182%; width: 33.5%; margin-inline: 0; }
+		.fi-comp { display: block; position: absolute; top: 0; height: 100%; background: var(--fi-bg) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+		.fi-comp-back { left: 0; width: 100%; background: var(--fi-l) 0 0 / calc(100% * 400 / 1200) 100% no-repeat, var(--fi-r) 100% 0 / calc(100% * 400 / 1200) 100% no-repeat; }
+		.fi-comp-over { left: 33.1667%; width: 2%; }
+	}
+	.fi-vid,
+	.fi-toggle { position: absolute; left: 2.3605%; top: 1.1202%; width: 95.279%; height: 97.76%; }
+	.fi-vid { display: block; object-fit: cover; }
+	/* S284 b bis 4: where the frame's inner edge and the video's edge meet, the browser draws them on whole screen
+	   pixels and let a thread of the page background through (measured at x4 on a magenta test background: one
+	   column of pixels on the left at 1 440 px). A plate in the frame's own grey (#1A1D24, read in phone-frame.png),
+	   UNDER the video and the frame, 6 frame px larger than the hole on each side (corners rounded like the hole,
+	   38 + 6 px), fills that thread. It is entirely hidden by the frame and the video: never visible itself. */
+	.fi-plate { position: absolute; left: 1.7167%; top: 0.8147%; width: 96.5665%; height: 98.3707%; border-radius: 4.721% / 2.24%; background: #1A1D24; }
+	.fi-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+	.fi-toggle { display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+	/* the Play button of the DIA video (IconsAnimations.astro, .ia-playbtn), same drawing and size;
+	   V25 ajout 1, S288: here the circle is BLACK #000000 (the orange one was lost on the red and orange balloon
+	   of the first image); white triangle; the DIA button stays orange */
+	/* V26 ajout 6, S323: the round is now PlayPauseRound.astro (the same as in the viewer, S322: the same black
+	   round, shadow and triangle as before, plus the pause bars). Mouse: over the video the round shows, the pause
+	   bars while it plays, the triangle in pause; the mouse out while it plays: no round (0.2 s fade). Touch: the
+	   triangle in pause or stopped, no round while it plays. */
+	@media (hover: hover) { .fi-toggle:hover :global(.pp-round) { transform: scale(1.06); } }
+	.fi-top.playing :global(.pp-round) { opacity: 0; }
+	@media (hover: hover) { .fi-top.playing .fi-toggle:hover :global(.pp-round) { opacity: 1; } }
+	/* V26, S314: the sound line stays shown before, during and after the video (no more hiding while it plays) */
+	.fi-sound { margin-top: 16px; text-align: center; text-wrap: balance; }
+	/* V25 ajout 4, S298 b: centred under "Sound on", 8 px apart; never hidden */
+	.fi-watch-row { margin-top: 8px; text-align: center; }
+	.fi-watch { cursor: pointer; }
+	/* V26, S311 c 2: phones (< 640 px): no "Watch bigger", no space left for it */
+	@media (max-width: 639.98px) { .fi-watch-row { display: none; } }
+	@media (prefers-reduced-motion: reduce) {
+		.fi-toggle :global(.pp-round) { transition: none; }
+		.fi-toggle:hover :global(.pp-round) { transform: none; }
+	}
+	/* phones and tablets: under the intro, never larger than on desktop */
+	@media (max-width: 1023.98px) {
+		.fi-top { margin-top: var(--sp-title); }
+		.fi-zone { max-width: 750px; margin-inline: auto; } /* V25 ajout 4, S297 b 3: 750 px at most (was 600) */
+	}
+	/* desktop: the right half of the header, its top on the top of the tallest letter of the title */
+	@media (min-width: 1024px) {
+		/* V25 ajout 4, S297 b: the zone is 25 % larger, 750 x 550 at 1 440 px (was 600 x 440): it starts at 450 px */
+		.fi-top { position: relative; padding-top: var(--glyph, 8px); padding-left: calc(450px * var(--f, 1)); pointer-events: none; }
+		.fi-zone, .fi-sound, .fi-watch-row { pointer-events: auto; }
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-fi-video]').forEach((root) => {
+		const video = root.querySelector('video')!;
+		const btn = root.querySelector<HTMLButtonElement>('.fi-toggle')!;
+		const set = (on: boolean) => {
+			root.classList.toggle('playing', on);
+			root.classList.toggle('is-playing', on); // V26 ajout 6, S323: the pause bars of PlayPauseRound
+			btn.setAttribute('aria-pressed', String(on));
+			btn.setAttribute('aria-label', (on ? btn.dataset.labelPause : btn.dataset.labelPlay) || ''); // S323 f
+		};
+		btn.addEventListener('click', () => {
+			if (video.paused) {
+				video.muted = false;
+				video.play().catch(() => set(false));
+			} else video.pause();
+		});
+		video.addEventListener('play', () => set(true));
+		video.addEventListener('pause', () => set(false));
+		// V26 ajout 5, S321 c 3: a video that cannot play (network or file error) never stays stuck with nothing on it:
+		// the Play button comes back, a new click tries again.
+		video.addEventListener('error', () => set(false));
+		// S295: the end (no loop): back to the first image, paused (the 'pause' event above shows Play again)
+		video.addEventListener('ended', () => { video.pause(); video.currentTime = 0; set(false); });
+		// V25 ajout 4, S298 c: the button. The small video stops and goes back to its start (c 3, c 4); then the site's
+		// viewer plays the video in its phone (Lightbox.astro, event "lb:video").
+		// V25 ajout 6, S303 b 6: on EVERY screen (the device's full screen under 1 024 px is gone).
+		const watch = root.querySelector<HTMLButtonElement>('.fi-watch')!;
+		const reset = () => { video.pause(); if (video.currentTime) video.currentTime = 0; set(false); };
+		watch.addEventListener('click', () => {
+			reset();
+			document.dispatchEvent(new CustomEvent('lb:video', { detail: { opener: watch } }));
+		});
+	});
+</script>

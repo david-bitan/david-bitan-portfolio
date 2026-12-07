@@ -55,6 +55,14 @@ const { href, label, history = true } = Astro.props;
 		/* the orange button goes 16 px above this one: 24 + 40 + 16 = 80 px */
 		body:has(#back-fab) #back-to-top { bottom: 80px; }
 	}
+	/* V26 ajout 3, S318: phones (< 640 px), the column of round buttons 16 px from the right
+	   edge and the bottom: black round bottom 16 px, still centred under the orange one
+	   (16 + 4 = 20 px from the right); the orange one 16 px above it: 16 + 40 + 16 = 72 px.
+	   From 640 px: unchanged. */
+	@media (max-width: 639.98px) {
+		.back-fab { bottom: 16px; right: 20px; }
+		body:has(#back-fab) #back-to-top { bottom: 72px; }
+	}
 	/* V13, S151: on mobile (< 640 px) the round grows in and out (script below) instead
 	   of the opacity fades (200 ms, and the 320 ms .zf-leave fade with the phone menu). */
 	@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {

@@ -23,8 +23,14 @@ interface Props {
 	layout?: 'phone' | 'masonry';
 	/** Kind given to the viewer: phone captures show at phone width. */
 	kind?: 'mobile' | 'desktop';
+	/** V25, S283 c 4: one alt text per image (same order as urls); else `alt` for all. */
+	alts?: string[];
+	/** V25, S283 c 3: phones (< 640 px), the phone cases become a horizontal carousel (Floating Islands). */
+	carousel?: boolean;
+	/** V25 ajout 2, S294 c 1: in the viewer, the whole screen always fits in the visible width AND height, 390 px wide at most (Floating Islands). */
+	fitScreen?: boolean;
 }
-const { urls, alt, framed = true, priority = false, layout = 'phone', kind = 'mobile' } = Astro.props;
+const { urls, alt, framed = true, priority = false, layout = 'phone', kind = 'mobile', alts, carousel = false, fitScreen = false } = Astro.props;
 const items = urls.map((url) => ({ url, size: sizeOf(url, imageSizes) }));
 // V15, S177: a phone capture enlarged with EDSR (src/data/upscaled.ts) is served from public/shots/:
 // in the case, only its top (what the case shows), in 3 widths; in the viewer, the whole capture.
@@ -49,27 +55,30 @@ const wideSrcset = (url: string, w: number) =>
 
 {
 	layout === 'phone' && tall.length > 0 && (
-		<div class="pg" style={`--pg-max: ${caseMax}px`}>
+		<div class:list={['pg', { 'pg-carousel': carousel }]} style={`--pg-max: ${caseMax}px`}>
 			{tall.map(({ url, size }, i) => (
 				<figure class:list={['pg-card', { 'mg-framed': framed }]}>
 					<img
 						src={up(url) ? up(url).card[2][1] : shotSrc(url, size)}
 						srcset={up(url) ? srcset(up(url).card) : shotSrcset(url, size)}
-						sizes="(min-width: 1024px) 282px, (min-width: 640px) 348px, 100vw"
+						sizes={`(min-width: 1024px) 282px, (min-width: 640px) 348px, ${carousel ? 'calc(85vw - 41px)' : '100vw'}`}
 						width={up(url) ? up(url).card[2][0] : size?.[0]}
 						height={up(url) ? up(url).card[2][2] : size?.[1]}
-						alt={alt}
+						alt={alts?.[urls.indexOf(url)] ?? alt}
 						loading={priority && i < 2 ? 'eager' : 'lazy'}
 						decoding="async"
 						data-lb
 						data-lb-kind={kind}
+						data-lb-fit={fitScreen ? 'contain' : undefined}
+						data-lb-h={fitScreen && up(url) ? up(url).h : undefined}
+						data-lb-maxw={fitScreen ? 390 : undefined}
 						data-lb-src={up(url) ? up(url).full[up(url).full.length - 1][1] : lbSrc(url, kind)}
 						data-lb-srcset={up(url) ? srcset(up(url).full) : fullSrcset(url, size?.[0])}
 						data-lb-w={up(url) ? up(url).w : size?.[0]}
 						data-lb-v14w={size?.[0]}
 						tabindex="0"
 						role="button"
-						aria-label={`${alt}: open capture ${i + 1} full size`}
+						aria-label={`${alts?.[urls.indexOf(url)] ?? alt}: open capture ${i + 1} full size`}
 					/>
 				</figure>
 			))}
@@ -228,6 +237,32 @@ const wideSrcset = (url: string, w: number) =>
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+	/* V25, S283 c 3: phones (< 640 px), Floating Islands: a horizontal carousel, one screen at a time
+	   (snap), the next one shows a little at the right edge (85 % of the content width per screen, 16 px
+	   apart, the gap between cards on phones). It runs to the edge of the screen; the first screen keeps
+	   the page margin. Each case has the shape of the whole screen (1170 x 2532), nothing cut. A tap opens
+	   the viewer, a swipe only scrolls. No arrow drawn (rule 3.5). */
+	@media (max-width: 639.98px) {
+		.pg-carousel {
+			grid-template-columns: none;
+			grid-auto-flow: column;
+			grid-auto-columns: 85%;
+			gap: var(--sp-cards);
+			margin-inline: -24px;
+			padding-inline: 24px;
+			scroll-padding-inline: 24px;
+			padding-block: 8px; /* room for the soft shadow of the cases (a scroller clips it); */
+			margin-block: -8px; /* the same taken back: nothing moves */
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			overscroll-behavior-x: contain;
+		}
+		.pg-carousel > .pg-card {
+			aspect-ratio: 1170 / 2532;
+			scroll-snap-align: start;
+			scroll-snap-stop: always;
+		}
 	}
 	.mg.is-laid {
 		display: block;

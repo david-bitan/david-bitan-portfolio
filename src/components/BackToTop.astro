@@ -21,6 +21,11 @@
 	@media (max-width: 639px) {
 		#back-to-top { transition: none; }
 	}
+	/* V26 ajout 3, S318: phones (< 640 px), 16 px from the right edge and the bottom
+	   (24 px from 640 px, unchanged). With the black back button, see BackFab.astro. */
+	@media (max-width: 639.98px) {
+		#back-to-top { right: 16px; bottom: 16px; }
+	}
 </style>
 
 <script>

@@ -2,7 +2,7 @@
 import ProjectCard from './ProjectCard.astro';
 import HomeFilters from './HomeFilters.astro';
 import { allProjects } from '../data/allProjects';
-import { WORK_RECENT, WORK_EARLIER } from '../data/caseLines';
+import { WORK_RECENT, WORK_EARLIER, GAMES } from '../data/caseLines';
 
 // Categories built dynamically from data — adding a new project category
 // (or renaming one) in allProjects.ts automatically updates the pill row.
@@ -15,11 +15,11 @@ const EARLIER = WORK_EARLIER;
 const RECENT = WORK_RECENT;
 const recent = [
 	...RECENT.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean),
-	...allProjects.filter((p) => !EARLIER.includes(p.slug) && !RECENT.includes(p.slug)),
+	...allProjects.filter((p) => !EARLIER.includes(p.slug) && !RECENT.includes(p.slug) && !GAMES.includes(p.slug)), // V26 ajout 4, S300: the games have their own section
 ];
 const earlier = EARLIER.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean);
 const workCategories = Array.from(
-	new Set(allProjects.flatMap((p) => p.categories ?? [p.category])),
+	new Set(allProjects.filter((p) => !GAMES.includes(p.slug)).flatMap((p) => p.categories ?? [p.category])), // V26 ajout 4, S300 d: no "Game UI" pill
 );
 ---
 
@@ -60,6 +60,7 @@ const workCategories = Array.from(
 		B2B: ['top5'],
 		Branding: ['ryze-brand', 'branding-old', 'logo-options'],
 		iGaming: ['gamingtech', 'playright', 'tradologic'],
+		// V26 ajout 4, S300 d: the "Game UI" filter is gone (Floating Islands is in the "Game UI" section).
 	};
 	const grid = document.getElementById('work-grid')!;
 	const earlierGrid = document.getElementById('earlier-grid')!;

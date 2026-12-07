@@ -1,6 +1,7 @@
 ---
 import { cld, cldFile, LANDSCAPE } from '../lib/cloudinary';
 import type { FullProject } from '../data/allProjects';
+import { projectHref } from '../data/caseLines';
 
 interface Props {
 	project: FullProject;
@@ -16,14 +17,14 @@ const cardCategories = (project.categories ?? [project.category]).join('|');
 ---
 
 <a
-	href={`/work/${project.slug}`}
+	href={projectHref(project.slug)}
 	data-categories={cardCategories}
 	class="group block overflow-hidden rounded-md bg-card"
 >
 	<div class="aspect-[4/3] overflow-hidden">
 		<img
 			src={project.cardThumb ? cldFile(project.cardThumb) : cld(project.thumbnail, LANDSCAPE)}
-			alt={project.title}
+			alt={project.thumbAlt ?? project.title}
 			width="1200"
 			height="900"
 			loading="lazy"

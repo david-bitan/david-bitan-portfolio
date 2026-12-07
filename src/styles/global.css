@@ -105,7 +105,16 @@ html {
      document-level horizontal scroll below the lg breakpoint. */
   overflow-x: hidden;
   scroll-behavior: smooth;
+  /* V25 ajout 4, S299: the place of the scrollbar is always kept, so the site never moves sideways when the
+     viewer (Lightbox.astro) or the phone menu (Nav.astro) stop the page from scrolling (Windows: 17 px). */
+  scrollbar-gutter: stable;
 }
+
+/* V25 ajout 5, S301: while the viewer is open, the band kept for the scrollbar (S299) takes the colour of the veil
+   (Lightbox.astro, rgb(0 0 0 / 0.8) over the page: 20 % of the background + 80 % of black). Closed: no change. */
+html:has(dialog.lb[open]) { background-color: color-mix(in srgb, var(--color-bg) 20%, #000); }
+/* V25 ajout 6, S302: that colour comes at once, without the 0.3 s fade of the global "* { transition }" rule. */
+html:has(dialog.lb) { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -242,7 +251,53 @@ select:not(:disabled) {
     position: relative;
     z-index: 1;
   }
+  /* V25 ajout 4, S297 c: Floating Islands only (class set in work/[slug].astro): its visual is 25 % larger
+     (750 x 550 at 1 440 px), so its text column is 1 200 - 750 = 450 px; it shrinks with --f like the others. */
+  .ptv-hero[data-ptv-hero].fi-hero > .ptv-text {
+    max-width: calc(450px * var(--f, 1));
+  }
 }
+
+/* V26 ajout 8, S325: game pages (/games/…, class "game-hero" set in work/[slug].astro). Under "See the screens":
+   the 4 points of the Scope in a box, then the Case study. Phones and tablets: 1 point per line, 24 px above the box
+   and above the Case study. Desktop: in the left column (2 rows: the text, then this block; the visual spans both,
+   so it no longer pushes the block down), 2 points per line, 28 px above the box and above the Case study. */
+.game-more { margin-top: 24px; }
+.game-box { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 20px 22px; border-radius: 16px; background: #dfe3ea; }
+[data-theme='dark'] .game-box { background: #1a2033; }
+.game-box li { font-size: 14px; line-height: 1.45; }
+.game-cs { margin-top: 24px; }
+@media (min-width: 1024px) {
+  /* V26 ajout 10, S328 c 8 (replaces the 2 rows of S325): the box and the pieces of the Case study are laid
+     directly on the header grid (.game-more and the Case study block "display: contents"):
+     1 text · 2 box · 3 "Case study" · 4 "Read less" (top, open only) · 5 "Read more" (closed) · 6 the rest of
+     the visual (the visual covers rows 1 to 6) · 7 the open text, FULL width, under the visual · 8 "Read less"
+     (bottom, open). Closed, everything is where it was (S325). */
+  .ptv-hero[data-ptv-hero].game-hero { grid-template-areas: none; grid-template-rows: auto auto auto auto auto 1fr auto auto; }
+  .ptv-hero[data-ptv-hero].game-hero > * { grid-area: 1 / 1 / 7 / 2; }
+  .ptv-hero[data-ptv-hero].game-hero > .ptv-text { grid-area: 1 / 1; padding-bottom: 0; }
+  .ptv-hero[data-ptv-hero].game-hero > .game-more, .game-hero .game-cs { display: contents; }
+  .game-hero .game-box, .game-hero .game-cs > p, .game-hero #case-study-toggle-top, .game-hero #case-study-toggle { grid-column: 1; position: relative; z-index: 1; max-width: calc(600px * var(--f, 1)); }
+  .game-hero.fi-hero .game-box, .game-hero.fi-hero .game-cs > p { max-width: calc(450px * var(--f, 1)); }
+  .game-hero .game-box { grid-row: 2; margin-top: 28px; }
+  .game-hero .game-cs > p { grid-row: 3; margin-top: 28px; }
+  .game-hero #case-study-toggle-top { grid-row: 4; justify-self: start; margin-bottom: 0; }
+  .game-hero #case-study-toggle { grid-row: 5; justify-self: start; }
+  .game-hero #case-study-toggle[aria-expanded='true'] { grid-row: 8; }
+  .game-hero #case-study-body { grid-row: 7; grid-column: 1; margin-top: 0; transition: max-height 750ms cubic-bezier(0.65, 0, 0.35, 1), opacity 750ms cubic-bezier(0.65, 0, 0.35, 1), margin-top 750ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .game-hero #case-study-body[aria-hidden='false'] { margin-top: 32px; } /* 32 px under "Read less" or under the visual */
+  .game-box { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; row-gap: 14px; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .game-hero #case-study-body { transition: none; }
+}
+/* V26 ajout 10, S329 (David, 07/12: 72 / 56 / 48 px, multiples of 8): under the Case study, the space from the
+   bottom of the letters of "Read more" / "Read less" to the grey rule is 72 px (computer), 56 px (tablet),
+   48 px (phone). The article of a page with a Case study ends a little higher (the margin below it collapses
+   with the --sp-sec above the rule). Game pages: the same 72 / 56 / 48 under the rule, to the capitals of the
+   next title. */
+.cs-article { margin-bottom: -9px; }
+main:has(.game-hero) .zf-bare:not([data-zf-pre]) ~ div > .zone-sec.zone-first { padding-top: calc(var(--sp-sec) + 1px); }
 
 /* Same box radius for boxes styled in page CSS (galleries, swatches). */
 .radius-box {
