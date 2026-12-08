@@ -25,30 +25,47 @@
 // The "Sound on" line (S284 d, proposed place: under the phone, centred; David validates on the test version):
 // shown before Play and in pause, hidden while the video plays (its place is kept, nothing moves).
 // V26, S314: new text, and it stays shown while the video plays.
+// V29, S334: the same component for Pirate Stash Isles (props `video` and `composition`; Floating Islands passes
+// nothing and keeps its own data, so its page does not change). Pirate Stash Isles: ONE decor image under the
+// phone (composition.back, the whole zone, from 640 px only), nothing over the phone. While its video path is
+// empty (S334 d), the phone shows only the poster (an image in the screen's hole): no Play, no sound line,
+// no "Watch bigger", and no script attribute (data-fi-video).
 import { FI_VIDEO, FI_COMPOSITION } from '../data/floatingIslands';
 import Chevron from './Chevron.astro';
 import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 6, S323: the round of the video in the viewer (S322)
+interface Props {
+	video?: typeof FI_VIDEO;
+	composition?: { left?: string; right?: string; over?: string; back?: string };
+}
+const { video: V = FI_VIDEO, composition: C = FI_COMPOSITION } = Astro.props;
+const hasSrc = !!V.src;
 ---
 
-<div class="fi-top" data-fi-video>
+<div class="fi-top" data-fi-video={hasSrc ? '' : undefined}>
 	<div class="fi-zone">
 		{/* S290: David's composition behind the phone (girl, chest); background images from 640 px only (S289 c) */}
-		<span class="fi-comp fi-comp-back" aria-hidden="true" style={`--fi-l: url(${FI_COMPOSITION.left}); --fi-r: url(${FI_COMPOSITION.right})`}></span>
+		{C.back
+			? <span class="fi-comp fi-comp-one" aria-hidden="true" style={`--fi-bg: url(${C.back})`}></span>
+			: <span class="fi-comp fi-comp-back" aria-hidden="true" style={`--fi-l: url(${C.left}); --fi-r: url(${C.right})`}></span>}
 		<div class="fi-phone">
 			<span class="fi-plate" aria-hidden="true"></span>
-			<video class="fi-vid" src={FI_VIDEO.src} poster={FI_VIDEO.poster} width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label={FI_VIDEO.label}></video>
-			<img class="fi-frame" src={FI_VIDEO.frame} width="932" height="1964" alt="" aria-hidden="true" decoding="async" />
-			<button type="button" class="fi-toggle" aria-label={FI_VIDEO.play} aria-pressed="false" data-label-play={FI_VIDEO.play} data-label-pause={FI_VIDEO.pause}>
-				<PlayPauseRound />
-			</button>
+			{hasSrc
+				? <video class="fi-vid" src={V.src} poster={V.poster} width="888" height="1920" preload="none" playsinline disablepictureinpicture disableremoteplayback aria-label={V.label}></video>
+				: <img class="fi-vid" src={V.poster} width="888" height="1920" alt="" decoding="async" />}
+			<img class="fi-frame" src={V.frame} width="932" height="1964" alt="" aria-hidden="true" decoding="async" />
+			{hasSrc && (
+				<button type="button" class="fi-toggle" aria-label={V.play} aria-pressed="false" data-label-play={V.play} data-label-pause={V.pause}>
+					<PlayPauseRound />
+				</button>
+			)}
 		</div>
 		{/* S290 c 4: her fingers and shoe tip, OVER the phone's left edge */}
-		<span class="fi-comp fi-comp-over" aria-hidden="true" style={`--fi-bg: url(${FI_COMPOSITION.over})`}></span>
+		{C.over && <span class="fi-comp fi-comp-over" aria-hidden="true" style={`--fi-bg: url(${C.over})`}></span>}
 	</div>
-	<p class="fi-sound text-sm text-muted">{FI_VIDEO.sound}</p>
+	{hasSrc && <p class="fi-sound text-sm text-muted">{V.sound}</p>}
 	{/* V25 ajout 4, S298: under "Sound on", centred, visible while the video plays. V25 ajout 6, S303: on every screen,
 	    the video in its phone in the site's viewer (Lightbox.astro), the same frame file as here. */}
-	<p class="fi-watch-row"><button type="button" class="fi-watch inline-flex items-center text-sm font-semibold text-accent-text" data-lb-video-src={FI_VIDEO.src} data-lb-video-poster={FI_VIDEO.poster} data-lb-video-label={FI_VIDEO.label} data-lb-video-frame={FI_VIDEO.frame}>{FI_VIDEO.watch}<Chevron /></button></p>
+	{hasSrc && <p class="fi-watch-row"><button type="button" class="fi-watch inline-flex items-center text-sm font-semibold text-accent-text" data-lb-video-src={V.src} data-lb-video-poster={V.poster} data-lb-video-label={V.label} data-lb-video-frame={V.frame}>{V.watch}<Chevron /></button></p>}
 </div>
 
 <style>
@@ -68,6 +85,8 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 6, S323: the r
 		.fi-comp { display: block; position: absolute; top: 0; height: 100%; background: var(--fi-bg) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 		.fi-comp-back { left: 0; width: 100%; background: var(--fi-l) 0 0 / calc(100% * 400 / 1200) 100% no-repeat, var(--fi-r) 100% 0 / calc(100% * 400 / 1200) 100% no-repeat; }
 		.fi-comp-over { left: 33.1667%; width: 2%; }
+		/* V29, S334 b: Pirate Stash Isles, one image for the whole zone (left 0, top 0, 100 % x 100 %) */
+		.fi-comp-one { left: 0; width: 100%; }
 	}
 	.fi-vid,
 	.fi-toggle { position: absolute; left: 2.3605%; top: 1.1202%; width: 95.279%; height: 97.76%; }

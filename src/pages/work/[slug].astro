@@ -20,6 +20,7 @@ import LogoOptions from '../../components/LogoOptions.astro'; // V23, S269
 import FloatingIslandsVideo from '../../components/FloatingIslandsVideo.astro'; // V25, S284
 import FloatingIslandsExtras from '../../components/FloatingIslandsExtras.astro'; // V25, S283 d + S285
 import { fiScreenAlt } from '../../data/floatingIslands'; // V25, S283 c 4
+import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336
 
 export function getStaticPaths() {
 	// V26 ajout 4, S300: the games are served at /games/<slug> (pages/games/[slug].astro renders this same page)
@@ -142,7 +143,12 @@ import Chevron from '../../components/Chevron.astro';
 const visual = topLayouts[project.slug];
 // V25, S283 b + S284: Floating Islands has a video in a phone as its top visual (same place and rules as the
 // compositions of the other pages; ProjectTopVisual only brings its script there: --glyph and --f).
-const hasVideo = project.slug === 'floating-islands';
+// V29, S334: Pirate Stash Isles has the same top visual (its phone, its decor; the video comes with v29-ajout-1).
+const isPsi = project.slug === 'pirate-stash-isles';
+const hasVideo = project.slug === 'floating-islands' || isPsi;
+// V29, S335: the 2 game galleries (phone screens): carousel on phones, whole screen in the viewer, alt texts from the names
+const gameScreens = project.slug === 'floating-islands' || isPsi;
+const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 ---
 
 <Layout
@@ -191,7 +197,7 @@ const hasVideo = project.slug === 'floating-islands';
 		</div>
 
 		{(visual || hasVideo) && <ProjectTopVisual slug={project.slug} />}
-		{hasVideo && <FloatingIslandsVideo />}
+		{hasVideo && (isPsi ? <FloatingIslandsVideo video={PSI_VIDEO} composition={PSI_COMPOSITION} /> : <FloatingIslandsVideo />)}
 		{/* V15, S179 (answer A to question 3): below 1024 px, "See the screens" is shown here too when there is no live site (alone, full width) */}
 		{(visual || hasVideo) && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
 		{/* V26 ajout 8, S325: game pages, the 4 points of the Scope in a box (no "Scope" title), then the Case study.
@@ -552,7 +558,7 @@ const hasVideo = project.slug === 'floating-islands';
 							// (components/MasonryGallery.astro). Dark mockups have no frame.
 							<div class="mt-title">
 								{/* Sonary Mailer keeps its email layout (David, étape 5): masonry. */}
-								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} alts={project.slug === 'floating-islands' ? zone.images.map((i) => fiScreenAlt(i.url)) : undefined} carousel={project.slug === 'floating-islands'} fitScreen={project.slug === 'floating-islands'} />
+								<MasonryGallery urls={zone.images.map((i) => i.url)} alt={project.title} framed={!isDarkZone} priority={zoneIdx === 0} layout={project.slug === 'sonary-mailer' ? 'masonry' : 'phone'} alts={gameScreens ? zone.images.map((i) => screenAlt(i.url)) : undefined} carousel={gameScreens} fitScreen={gameScreens} />
 							</div>
 						) : zone.label === 'Other' ? (
 							// Fallback for unclassified images. No bg wrapper
@@ -799,6 +805,8 @@ const hasVideo = project.slug === 'floating-islands';
 		{project.slug === 'logo-options' && <LogoOptions />}
 		{/* V25, S283 d + S285: Floating Islands, after its gallery: the 2 large images and the credits */}
 		{project.slug === 'floating-islands' && <FloatingIslandsExtras />}
+		{/* V29, S336: Pirate Stash Isles, the same 2 large images (mobile version in 2 parts), no credits yet */}
+		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={[]} idPrefix="psi-h" />}
 		</div>
 	</div>
 
