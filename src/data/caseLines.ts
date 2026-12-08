@@ -11,7 +11,7 @@ export const WORK_EARLIER = ['logo-options', 'ui-ux-vintage', 'branding-old', 'g
 export const WORK_ORDER = [...WORK_RECENT, ...WORK_EARLIER];
 // V26 ajout 4, S300: the home section "Game UI" (#games) and its pages, served at /games/<slug> (not /work/).
 // Floating Islands left WORK_RECENT (it was its 1st card since V25, S282 b).
-export const GAMES = ['floating-islands'];
+export const GAMES = ['floating-islands', 'pirate-stash-isles']; // V28, S331: Pirate Stash Isles, right of Floating Islands
 export const projectHref = (slug: string) => `/${GAMES.includes(slug) ? 'games' : 'work'}/${slug}`;
 export const LAB_ORDER = ['apex-athletic-club', 'brenneko', 'margin', 'otium', 'vitranzoni']; // étape 12, 22
 

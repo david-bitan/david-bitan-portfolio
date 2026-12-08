@@ -868,4 +868,24 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		featured: true,
 		orientation: 'portrait',
 	},
+	// V28, S331: new game "Pirate Stash Isles", card in the Game UI section only (GAMES, caseLines.ts), right of
+	// Floating Islands; categories "Game UI" only (in no filter, not in Selected work). Its page (/games/pirate-stash-isles)
+	// shows only the back button, the title and "Coming soon" (no gallery, no pageIntro, no scope yet).
+	// Card image: David's 1600 x 1200 file (4:3); the JPEG is the share image, the WebP is reduced to 1200 x 900, no crop.
+	{
+		slug: 'pirate-stash-isles',
+		title: `Pirate Stash Isles`,
+		client: `Personal project`,
+		year: '2026',
+		category: 'Game UI',
+		categories: ['Game UI'],
+		shortDesc: `A pirate merge game. I led its UI, UX and AI build.`, // V28 ajout 1, S332 (David, 08/12 10:10)
+		thumbnail: '/pirate-stash-isles/pirate-stash-isles-card.jpg',
+		cardThumb: '/pirate-stash-isles/pirate-stash-isles-card.webp',
+		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
+		gallery: [],
+		tags: [],
+		featured: false,
+		orientation: 'landscape',
+	},
 ];

@@ -2,9 +2,18 @@
 // V26 ajout 4, S300: the game pages (today Floating Islands) are served at /games/<slug>.
 // Same page as before (the /work/[slug] template, unchanged), only the address and the way
 // back ("Back to Game UI", /#games) change. /work/floating-islands redirects here (public/_redirects).
+// V28, S331: a game with no gallery and no case study yet (Pirate Stash Isles) gets a "Coming soon"
+// page: the usual back (the "Back to Game UI" link at the top, and the black round button under
+// 1024 px, as on the short Contact page), the title, then "Coming soon". Nothing else.
 import ProjectPage from '../work/[slug].astro';
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ZoneFilters from '../../components/ZoneFilters.astro';
+import Chevron from '../../components/Chevron.astro';
 import { allProjects } from '../../data/allProjects';
 import { GAMES } from '../../data/caseLines';
+import { cldOg, LANDSCAPE } from '../../lib/cloudinary';
 
 export function getStaticPaths() {
 	return allProjects.filter((project) => GAMES.includes(project.slug)).map((project) => ({
@@ -14,6 +23,26 @@ export function getStaticPaths() {
 }
 
 const { project } = Astro.props;
+const comingSoon = project.gallery.length === 0 && !project.sections;
 ---
 
-<ProjectPage project={project} />
+{comingSoon ? (
+	<Layout title={`${project.title} · David Bitan`} description={project.shortDesc} ogImage={cldOg(project.thumbnail, LANDSCAPE)}>
+		<Nav />
+		{/* V28, demande de David n°1: the page fills the screen (the main area is at least the height of the
+		    screen minus the header; dvh on phones, for the browser bar): grey space under "Coming soon",
+		    the dark footer only starts below the bottom of the screen. */}
+		<main id="main" tabindex="-1" style="min-height: calc(100vh - var(--header-h)); min-height: calc(100dvh - var(--header-h));">
+			<ZoneFilters backHref="/#games" backLabel="Back to Game UI" noBar />
+			<article class="mx-auto max-w-[1200px] px-6 pt-4 sm:pt-5 min-[1248px]:px-0" data-reveal>
+				<a href="/#games" data-top-back class="inline-flex items-center text-sm font-semibold text-accent-text"><Chevron dir="left" />Back to Game UI</a>
+				<h1 class="mt-8 max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
+				<p class="mt-4 max-w-2xl proj-intro">Coming soon</p>
+			</article>
+			<div class="sec-gap"></div>{/* S46: the one space before the footer, as on the other inner pages */}
+		</main>
+		<Footer />
+	</Layout>
+) : (
+	<ProjectPage project={project} />
+)}
