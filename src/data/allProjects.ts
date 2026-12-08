@@ -887,9 +887,9 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		cardThumb: '/pirate-stash-isles/pirate-stash-isles-card.webp',
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
 		// V29, S333: the full game page, built like Floating Islands (texts of the consigne v29.md, word for word)
-		pageIntro: `Pirate Stash Isles is a pirate merge game I invented to show my game UI/UX work, in a new genre and a new art style after Floating Islands. Players merge loot on the board, fill customer orders, haggle over prices in a dagger-throwing mini-game, win back their gold from a pirate raid and unlock new islands. I defined 41 mobile screens, 57 game assets and the design system foundation behind them, and directed a gameplay video with sound.`,
+		pageIntro: `Pirate Stash Isles is a pirate merge game I invented to show my game UI/UX work, in a new genre and a new art style after Floating Islands. Players merge loot on the board, fill customer orders, haggle over prices in a dagger-throwing mini-game, win back their gold from a pirate raid and unlock new islands. I defined 40 mobile screens, 57 game assets and the design system foundation behind them, and directed a gameplay video with sound.`,
 		scope: [
-			`41 mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`40 mobile screens at 1170 × 2532 (iPhone, @3x)`, // V29 ajout 1, S340 b (was 41)
 			`Gameplay video with sound and music`,
 			`57 game assets: characters, islands, loot, avatar frames`,
 			`Design System Foundation: buttons, type, colors, components`,
@@ -915,7 +915,7 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			},
 			{
 				heading: 'What I shipped',
-				body: `41 screens covering the main loop and its side flows: splash, merge board, item chain, world map, building upgrades, collection, shop, daily tasks, treasure hunt, card album and trading, player card, inventory, order reward, pirate raid, tutorial, level up, haggling, out of energy, promo pack, island unlock, settings and help.
+				body: `40 screens covering the main loop and its side flows: splash, merge board, item chain, world map, building upgrades, collection, shop, daily tasks, treasure hunt, card album and trading, player card, inventory, order reward, pirate raid, tutorial, level up, haggling, out of energy, promo pack, island unlock, settings and help.
 
 57 game assets exported in high resolution, a Design System Foundation page for desktop and mobile, and a gameplay video built in HTML and GSAP, with sound effects and music.`,
 			},
@@ -925,10 +925,12 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			},
 			{
 				heading: 'What I took from it',
-				body: `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into seven screens.`,
+				body: `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`,
 			},
 		],
-		// V29, S335: the 41 phone screens -> the Mobile zone, in the order of the consigne (08a before 08)
+		// V29, S335: the phone screens -> the Mobile zone, in the order of the consigne (08a before 08).
+		// V29 ajout 1, S340: 40 screens, 22f-contact-topics removed (its files are in hors-ligne\old-v29\).
+		// S340 a, c, d: "41" -> "40" in pageIntro and What I shipped, "seven" -> "six" in What I took from it.
 		imageDeviceOverrides: { 'pirate-stash-isles-screen-': 'mobile' },
 		gallery: [
 			'/pirate-stash-isles/pirate-stash-isles-screen-00-splash.webp',
@@ -967,7 +969,6 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			'/pirate-stash-isles/pirate-stash-isles-screen-22c-help.webp',
 			'/pirate-stash-isles/pirate-stash-isles-screen-22d-faq.webp',
 			'/pirate-stash-isles/pirate-stash-isles-screen-22e-contact-us.webp',
-			'/pirate-stash-isles/pirate-stash-isles-screen-22f-contact-topics.webp',
 			'/pirate-stash-isles/pirate-stash-isles-screen-22g-message-sent.webp',
 			'/pirate-stash-isles/pirate-stash-isles-screen-23-album-life-at-sea.webp',
 			'/pirate-stash-isles/pirate-stash-isles-screen-24-player-card-frames.webp',

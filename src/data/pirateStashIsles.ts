@@ -1,12 +1,12 @@
 // V29 (S334 to S336): texts and files of the Pirate Stash Isles page that are not fields of FullProject
-// (allProjects.ts), built on the model of data/floatingIslands.ts: the phone at the top, the alt texts of the 41
+// (allProjects.ts), built on the model of data/floatingIslands.ts: the phone at the top, the alt texts of the 40
 // screens and the 2 large images after the gallery. Read by components/FloatingIslandsVideo.astro and
 // components/FloatingIslandsExtras.astro (shared by the 2 games, props), and by work/[slug].astro (alt texts).
 import { FI_VIDEO } from './floatingIslands';
 const D = '/pirate-stash-isles';
 
 // S334: the top visual. The phone frame is the one of Floating Islands (same file, S334 a 4).
-// S334 d: THE VIDEO ARRIVES WITH v29-ajout-1. To show it, put its path in `src` (one line), e.g.
+// S334 d: THE VIDEO ARRIVES WITH A LATER CONSIGNE (v29-ajout-2 or later; V29 ajout 1). To show it, put its path in `src` (one line), e.g.
 //   src: `${D}/pirate-stash-isles-video-web.mp4`,
 // While `src` is empty, the phone shows only the poster: no Play, no sound line, no "Watch bigger".
 export const PSI_VIDEO = {
@@ -33,6 +33,7 @@ export function psiScreenAlt(url: string): string {
 	return `Pirate Stash Isles – ${name.charAt(0).toUpperCase()}${name.slice(1)} screen`;
 }
 
+// V29 ajout 1, S341: the Design System files have transparent corners now (WebP with transparency).
 // S336: the 2 large images after the gallery (desktop files 2 400 px wide, also 1 200 and 1 800 px). Their MOBILE
 // version is in 2 parts (taller than the WebP limit as one file), shown one under the other with no space
 // (files 1 368 px wide, also 684 and 1 026 px). No credits on this page yet (S336 d).

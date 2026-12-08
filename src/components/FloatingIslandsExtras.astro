@@ -16,6 +16,9 @@
 // Its viewer opens the DESKTOP version on every screen (S336 c: one image; no 2-part view in Lightbox.astro);
 // under 1 024 px it is placed like the mobile version of Floating Islands (data-lb-src-m = the desktop file).
 // No credits on this page (S336 d: credits = []).
+// V29 ajout 1, S342 (David, 08/12 22:22, on the 2 games): the 2 large images do NOT open any more. No data-lb (so
+// no viewer, no zoom-in cursor), no tabindex / role / aria-label (Tab does not stop on them); their alt texts do not
+// change. The viewer code that served only them (data-lb-src-m: useMobile / sizeMobile in Lightbox.astro) is kept.
 import { FI_IMAGES, FI_CREDITS } from '../data/floatingIslands';
 type Part = { file: string; w: number; h: number };
 type Big = { title: string; alt: string; file: string; w: number; h: number; mobile?: Part; mobileParts?: Part[] };
@@ -45,24 +48,13 @@ const MOBILE = '(max-width: 1023.98px)';
 				loading="lazy"
 				decoding="async"
 				class="block h-auto w-full"
-				data-lb
-				data-lb-kind="desktop"
-				data-lb-src={`${im.file}-2400.webp`}
-				data-lb-srcset={srcset(im.file)}
-				data-lb-w={im.w}
-				data-lb-src-m={im.mobile ? `${im.mobile.file}-1368.webp` : `${im.file}-2400.webp`}
-				data-lb-srcset-m={im.mobile ? srcsetM(im.mobile.file) : srcset(im.file)}
-				data-lb-w-m={im.mobile ? im.mobile.w : im.w}
-				tabindex="0"
-				role="button"
-				aria-label={`${im.title}: open image full size`}
 				onload="this.parentElement.parentElement.classList.add('is-loaded')"
 				onerror="this.parentElement.parentElement.classList.add('is-loaded')"
 			/>
 			</picture>
 			{/* V29, S336: the next parts of the mobile version, right under part 1 (under 1 024 px only) */}
 			{im.mobileParts?.slice(1).map((p) => (
-				<img class="fi-part block h-auto w-full" src={`${p.file}-684.webp`} srcset={srcsetM(p.file)} sizes="min(calc(100vw - 48px), 600px)" width={p.w} height={p.h} alt="" aria-hidden="true" loading="lazy" decoding="async" onclick="this.parentElement.querySelector('[data-lb]').click()" />
+				<img class="fi-part block h-auto w-full" src={`${p.file}-684.webp`} srcset={srcsetM(p.file)} sizes="min(calc(100vw - 48px), 600px)" width={p.w} height={p.h} alt="" aria-hidden="true" loading="lazy" decoding="async" />
 			))}
 		</div>
 		); })()}
@@ -91,7 +83,5 @@ const MOBILE = '(max-width: 1023.98px)';
 		.fi-big { aspect-ratio: var(--fi-ar-m); max-width: 600px; margin-inline: auto; }
 	}
 	/* V29, S336: the 2nd part of a mobile version exists only under 1 024 px (never downloaded on desktop) */
-	/* a click on it opens the viewer like part 1 (the same image for the visitor) */
-	.fi-part { cursor: zoom-in; }
 	@media (min-width: 1024px) { .fi-part { display: none; } }
 </style>

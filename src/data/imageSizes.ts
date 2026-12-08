@@ -129,7 +129,7 @@ export const imageSizes: Record<string, [number, number]> = {
 	'/floating-islands/floating-islands-screen-11-sky-race.webp': [1170, 2532],
 	'/floating-islands/floating-islands-screen-12-team.webp': [1170, 2532],
 	'/floating-islands/floating-islands-screen-13-village-map.webp': [1170, 2532],
-	// V29, S335: the 41 Pirate Stash Isles screens (original files, 1170 x 2532)
+	// V29, S335: the Pirate Stash Isles screens (original files, 1170 x 2532); V29 ajout 1, S340: 40 (22f removed)
 	'/pirate-stash-isles/pirate-stash-isles-screen-00-splash.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-01-merge-board.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-02-item-chain.webp': [1170, 2532],
@@ -166,7 +166,6 @@ export const imageSizes: Record<string, [number, number]> = {
 	'/pirate-stash-isles/pirate-stash-isles-screen-22c-help.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-22d-faq.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-22e-contact-us.webp': [1170, 2532],
-	'/pirate-stash-isles/pirate-stash-isles-screen-22f-contact-topics.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-22g-message-sent.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-23-album-life-at-sea.webp': [1170, 2532],
 	'/pirate-stash-isles/pirate-stash-isles-screen-24-player-card-frames.webp': [1170, 2532],
