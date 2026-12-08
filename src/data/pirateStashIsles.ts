@@ -39,5 +39,5 @@ export function psiScreenAlt(url: string): string {
 // (files 1 368 px wide, also 684 and 1 026 px). No credits on this page yet (S336 d).
 export const PSI_IMAGES = [
 	{ title: 'Game assets', alt: 'Pirate Stash Isles – Game assets', file: `${D}/pirate-stash-isles-game-assets`, w: 2400, h: 8066, mobileParts: [{ file: `${D}/pirate-stash-isles-assets-bento-mobile-1`, w: 1368, h: 10102 }, { file: `${D}/pirate-stash-isles-assets-bento-mobile-2`, w: 1368, h: 12457 }] },
-	{ title: 'Design System Foundation', alt: 'Pirate Stash Isles – Design System Foundation', file: `${D}/pirate-stash-isles-design-system-foundation`, w: 2400, h: 7352, mobileParts: [{ file: `${D}/pirate-stash-isles-design-system-foundation-mobile-1`, w: 1368, h: 7648 }, { file: `${D}/pirate-stash-isles-design-system-foundation-mobile-2`, w: 1368, h: 14348 }] },
+	{ title: 'Design System Foundation', alt: 'Pirate Stash Isles – Design System Foundation', file: `${D}/pirate-stash-isles-design-system-foundation`, w: 2400, h: 7318, mobileParts: [{ file: `${D}/pirate-stash-isles-design-system-foundation-mobile-1`, w: 1368, h: 10935 }, { file: `${D}/pirate-stash-isles-design-system-foundation-mobile-2`, w: 1368, h: 11161 }] }, // V29 ajout 4, S347: new files (7352 -> 7318; parts 7648 + 14348 -> 10935 + 11161)
 ];

@@ -794,7 +794,7 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI', 'UI/UX'],
-		shortDesc: `A casual spin-and-build mobile game I invented to show my game UI/UX: 14 screens, 51 assets, a design system foundation and a 30-second gameplay video.`, // V29, S338 a: "game UI:" -> "game UI/UX:"
+		shortDesc: `A spin-and-build game. I led its UI, UX and AI build.`, // V29 ajout 4, S345: short text validated by David on 08/12
 		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
 		scope: [
