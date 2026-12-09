@@ -62,6 +62,8 @@ const hasSrc = !!V.src;
 		{/* S290 c 4: her fingers and shoe tip, OVER the phone's left edge */}
 		{C.over && <span class="fi-comp fi-comp-over" aria-hidden="true" style={`--fi-bg: url(${C.over})`}></span>}
 	</div>
+	{/* V29 ajout 7, S355: phones (< 640 px), the site's thin rule (.sec-rule) above the sound line; hidden from 640 px */}
+	{hasSrc && <hr class="sec-rule fi-rule" aria-hidden="true" />}
 	{hasSrc && <p class="fi-sound text-sm text-muted">{V.sound}</p>}
 	{/* V25 ajout 4, S298: under "Sound on", centred, visible while the video plays. V25 ajout 6, S303: on every screen,
 	    the video in its phone in the site's viewer (Lightbox.astro), the same frame file as here. */}
@@ -114,8 +116,17 @@ const hasSrc = !!V.src;
 	/* V25 ajout 4, S298 b: centred under "Sound on", 8 px apart; never hidden */
 	.fi-watch-row { margin-top: 8px; text-align: center; }
 	.fi-watch { cursor: pointer; }
-	/* V26, S311 c 2: phones (< 640 px): no "Watch bigger", no space left for it */
-	@media (max-width: 639.98px) { .fi-watch-row { display: none; } }
+	/* V26, S311 c 2 (no "Watch bigger" on phones) is CANCELLED by V29 ajout 7, S354 a.
+	   V29 ajout 7, S355: phones (< 640 px), pages with a video: intro text, 24 px, the rule, 24 px, the sound line,
+	   8 px, "Watch bigger", 16 px, the phone. Nothing under the phone any more. From 640 px nothing changes. */
+	.fi-rule { display: none; }
+	@media (max-width: 639.98px) {
+		.fi-top[data-fi-video] { display: flex; flex-direction: column; }
+		.fi-top[data-fi-video] .fi-rule { display: block; order: 1; margin: 0; }
+		.fi-top[data-fi-video] .fi-sound { order: 2; margin-top: 24px; }
+		.fi-top[data-fi-video] .fi-watch-row { order: 3; }
+		.fi-top[data-fi-video] .fi-zone { order: 4; margin-top: 16px; }
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.fi-toggle :global(.pp-round) { transition: none; }
 		.fi-toggle:hover :global(.pp-round) { transform: none; }

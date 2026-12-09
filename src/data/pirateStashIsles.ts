@@ -6,7 +6,7 @@ import { FI_VIDEO } from './floatingIslands';
 const D = '/pirate-stash-isles';
 
 // S334: the top visual. The phone frame is the one of Floating Islands (same file, S334 a 4).
-// V29 ajout 5, S349: the video of game B (79 s), validated by David on 09/12; new poster (its 1st image, loading 0 %).
+// V29 ajout 5, S349: the video of game B (73 s), validated by David on 09/12; new poster (its 1st image, loading 0 %). V29 ajout 8, S358.1 : new video (faster version, BT.709 colours), first customer whole, then a finger swipe
 export const PSI_VIDEO = {
 	src: `${D}/pirate-stash-isles-video-web.mp4`,
 	poster: `${D}/pirate-stash-isles-video-poster.webp`,

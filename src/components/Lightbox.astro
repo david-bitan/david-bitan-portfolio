@@ -217,6 +217,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			vid.poster = t.dataset.lbVideoPoster || '';
 			vid.src = t.dataset.lbVideoSrc || '';
 			vid.setAttribute('aria-label', t.dataset.lbVideoLabel || '');
+			dlg.classList.add('is-video'); // V29 ajout 7, S354: phones (< 640 px) show the video alone, full screen (CSS)
 			document.documentElement.style.overflow = 'hidden';
 			dlg.showModal();
 			sizeVideo();
@@ -441,6 +442,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			if (videoMode) {
 				// V25 ajout 4, S298 c 1: the video stops and is emptied; the image viewer is back as before
 				videoMode = false;
+				dlg.classList.remove('is-video'); // V29 ajout 7, S354
 				vid.pause();
 				vid.removeAttribute('src');
 				vid.removeAttribute('poster');
@@ -711,6 +713,24 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 	}
 	@media (max-width: 639px) {
 		.lb-stage { padding: 0 0 88px; } /* V15, S180 c: pill 56 px (was 48) */
+	}
+	/* V29 ajout 7, S354: phones (< 640 px), "Watch bigger": the video ALONE (no phone frame, no plate), as large as
+	   the visible screen allows (browser bars left out: dvh, svh if dvh is unknown), its 888 x 1920 ratio kept,
+	   centred; the veil shows in the bands. The floating buttons (back to top, back) are hidden while it is open.
+	   From 640 px nothing changes (the phone, 67 % of the height, S303). */
+	@media (max-width: 639.98px) {
+		.lb.is-video .lb-phone {
+			width: min(100vw, 100svh * 888 / 1920);
+			width: min(100vw, 100dvh * 888 / 1920);
+			aspect-ratio: 888 / 1920;
+		}
+		.lb.is-video .lb-plate,
+		.lb.is-video .lb-frame { display: none; }
+		.lb.is-video .lb-vid,
+		.lb.is-video .lb-toggle { left: 0; top: 0; width: 100%; height: 100%; }
+		.lb.is-video .lb-vid { object-fit: contain; }
+		:global(html:has(dialog.lb.is-video[open]) #back-to-top),
+		:global(html:has(dialog.lb.is-video[open]) #back-fab) { visibility: hidden; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lb-btn, .lb-arrow { transition: none; }
