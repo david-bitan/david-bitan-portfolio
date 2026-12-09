@@ -20,7 +20,7 @@ import LogoOptions from '../../components/LogoOptions.astro'; // V23, S269
 import FloatingIslandsVideo from '../../components/FloatingIslandsVideo.astro'; // V25, S284
 import FloatingIslandsExtras from '../../components/FloatingIslandsExtras.astro'; // V25, S283 d + S285
 import { fiScreenAlt } from '../../data/floatingIslands'; // V25, S283 c 4
-import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336
+import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, PSI_CREDITS, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336; ajout 5, S350
 
 export function getStaticPaths() {
 	// V26 ajout 4, S300: the games are served at /games/<slug> (pages/games/[slug].astro renders this same page)
@@ -806,7 +806,7 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		{/* V25, S283 d + S285: Floating Islands, after its gallery: the 2 large images and the credits */}
 		{project.slug === 'floating-islands' && <FloatingIslandsExtras />}
 		{/* V29, S336: Pirate Stash Isles, the same 2 large images (mobile version in 2 parts), no credits yet */}
-		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={[]} idPrefix="psi-h" />}
+		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={PSI_CREDITS} idPrefix="psi-h" />}
 		</div>
 	</div>
 
