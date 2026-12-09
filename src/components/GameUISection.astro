@@ -8,6 +8,14 @@ import ProjectCard from './ProjectCard.astro';
 import { allProjects } from '../data/allProjects';
 import { GAMES } from '../data/caseLines';
 const games = GAMES.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean);
+// V29 ajout 9, S357: the 3rd game, "Coming soon". Not a project (no page, no link, no filter, no sitemap):
+// only this card, the same look as ProjectCard but a plain block, not clickable, no hover zoom.
+const soon = {
+	title: 'Path of Secrets',
+	desc: 'Legacy of the Elemental Seal',
+	img: '/path-of-secrets/path-of-secrets-card.webp',
+	alt: 'An explorer holding a map and a compass beside a griffin, with a small fennec in goggles on his shoulder',
+};
 ---
 
 <section
@@ -25,5 +33,48 @@ const games = GAMES.map((slug) => allProjects.find((p) => p.slug === slug)!).fil
 
 	<div class="gap-cards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
 		{games.map((project) => <ProjectCard project={project} />)}
+		{/* V29 ajout 9, S357: same structure and classes as ProjectCard, without the link and the hover zoom */}
+		<div class="block overflow-hidden rounded-md bg-card">
+			<div class="relative aspect-[4/3] overflow-hidden">
+				<img src={soon.img} alt={soon.alt} width="1200" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover object-top" />
+				{/* the tag is code over the picture, not in the file: removed the day the game comes out */}
+				<span class="soon-tag">Coming soon</span>
+			</div>
+			<div class="p-4">
+				<h3 class="text-base font-bold tracking-tight">{soon.title}</h3>
+				<p class="mt-1.5 line-clamp-2 text-sm text-muted">{soon.desc}</p>
+			</div>
+		</div>
 	</div>
 </section>
+
+<style>
+	/* V29 ajout 9, S357: the "Coming soon" tag, top right of the picture, 12 px from both edges; 24 px high,
+	   10 px each side, radius 8 px as a squircle (the site's corner-shape, global.css); #E83E8C in both themes;
+	   white Manrope 12 px / 600; no outline, no shadow, does not move. */
+	.soon-tag {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		display: flex;
+		align-items: center;
+		height: 24px;
+		padding: 0 10px;
+		border-radius: 8px;
+		background: #e83e8c;
+		color: #fff;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+	@supports (corner-shape: superellipse(3)) {
+		.soon-tag { corner-shape: superellipse(3); }
+	}
+	/* V29 ajout 9, answer B of David (10/12): under 375 px the tag covered the tip of the fennec's ear; smaller
+	   there only: 20 px high, 8 px from the top and the right, 11 px text, 8 px each side. From 375 px: unchanged. */
+	@media (max-width: 374.98px) {
+		.soon-tag { top: 8px; right: 8px; height: 20px; padding: 0 8px; font-size: 11px; }
+	}
+</style>

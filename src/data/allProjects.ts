@@ -794,8 +794,9 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI', 'UI/UX'],
-		shortDesc: `A casual spin-and-build mobile game I invented to show my game UI: 14 screens, 51 assets, a design system foundation and a 30-second gameplay video.`,
-		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
+		shortDesc: `A spin-and-build game. I led its UI, UX and AI build.`, // V29 ajout 4, S345: short text validated by David on 08/12
+		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
+		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
 		scope: [
 			// V26 ajout 9, S327: new order, the points of the same height side by side on desktop (2 lines, then 3)
 			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
@@ -816,7 +817,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 			},
 			{
 				heading: 'Approach',
-				body: `I started with a comparative study of the best casual mobile games, then set my own design rules: one button recipe (frame, highlights, glossy face, Titan One label), white text for legibility, squircle corners, and one shadow method for all 3D objects.
+				// V29, S338 c: new first sentence of the 1st paragraph (the 2nd paragraph does not change)
+				body: `As on any real product, I started with a competitive analysis of the leading casual mobile games: what works, what frustrates players and what I could do better. Then I set my own design rules: one button recipe (frame, highlights, glossy face, Titan One label), white text for legibility, squircle corners, and one shadow method for all 3D objects.
 
 I built the 14 screens in Figma on one shared component library, so a fix in one place updates every screen.`,
 			},
@@ -871,6 +873,7 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 	// V28, S331: new game "Pirate Stash Isles", card in the Game UI section only (GAMES, caseLines.ts), right of
 	// Floating Islands; categories "Game UI" only (in no filter, not in Selected work). Its page (/games/pirate-stash-isles)
 	// shows only the back button, the title and "Coming soon" (no gallery, no pageIntro, no scope yet).
+	// V29, S333 to S336: its page is now a full game page like Floating Islands (no more "Coming soon").
 	// Card image: David's 1600 x 1200 file (4:3); the JPEG is the share image, the WebP is reduced to 1200 x 900, no crop.
 	{
 		slug: 'pirate-stash-isles',
@@ -883,8 +886,95 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		thumbnail: '/pirate-stash-isles/pirate-stash-isles-card.jpg',
 		cardThumb: '/pirate-stash-isles/pirate-stash-isles-card.webp',
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
-		gallery: [],
-		tags: [],
+		// V29, S333: the full game page, built like Floating Islands (texts of the consigne v29.md, word for word)
+		pageIntro: `Pirate Stash Isles is a pirate merge game I invented to show my game UI/UX work, in a new genre and a new art style after Floating Islands. Players merge loot on the board, fill customer orders, haggle over prices in a dagger-throwing mini-game, win back their gold from a pirate raid and unlock new islands. I defined 40 mobile screens, 57 game assets and the design system foundation behind them, and directed a gameplay video with sound.`,
+		scope: [
+			`40 mobile screens at 1170 × 2532 (iPhone, @3x)`, // V29 ajout 1, S340 b (was 41)
+			`Gameplay video with sound and music`,
+			`57 game assets: characters, islands, loot, avatar frames`,
+			`Design System Foundation: buttons, type, colors, components`,
+		],
+		sections: [
+			{
+				heading: 'Context',
+				body: `After Floating Islands, I wanted a second game in a different genre, with its own art direction and its own UX problems. I chose a merge game and wrote the brief myself: a pirate world, a merge board fed by customer orders, an economy that mixes risk and reward, and events that give players a reason to come back.`,
+			},
+			{
+				heading: 'Role',
+				body: `Game concept, UX, UI design and art direction. I defined the mechanics, the screen flows and the design rules, and reviewed every screen. Claude laid out the screens in Figma following my instructions; I made the fine adjustments myself, including new character poses edited with Figma's AI.`,
+			},
+			{
+				heading: 'Approach',
+				body: `As on any real product, I started with a competitive analysis of the leading merge games: what works, what frustrates players and what I could do better. Then I set my own rules. Each action has one color: yellow for the main action, green to confirm, turquoise for info, blue for social, red to discard. Labels are white Fredoka, centered on the letters themselves. Popups in the same flow keep the same size and position, so nothing jumps from one screen to the next.
+
+Dialogue bubbles got their own colors so they never blend into the brown interface: turquoise for the captain, rough black with a gold edge for the villain.`,
+			},
+			{
+				heading: 'Key challenge',
+				body: `Making the haggle mini-game readable in a second. An early target had too many small zones, so I cut it to 8 sectors and 2 rings in three colors: red loses, ivory wins, gold gives a bonus. The aim moves at random and three throws settle the deal: two hits double the price, three hits triple it, two misses take 20% off.`,
+			},
+			{
+				heading: 'What I shipped',
+				body: `40 screens covering the main loop and its side flows: splash, merge board, item chain, world map, building upgrades, collection, shop, daily tasks, treasure hunt, card album and trading, player card, inventory, order reward, pirate raid, tutorial, level up, haggling, out of energy, promo pack, island unlock, settings and help.
+
+57 game assets exported in high resolution, a Design System Foundation page for desktop and mobile, and a gameplay video I directed, with sound effects and music.`, // V29 ajout 9, correction : the video was not built in HTML and GSAP
+			},
+			{
+				heading: 'How I used AI',
+				body: `I generated the illustrations in Figma and set one finishing recipe for all of them: the same clarity correction, upscaling for any image that looked soft at full size, and a separate shadow under each 3D object. When a validated character needed a new pose, I edited the existing image with a prompt instead of generating a new one, to keep the same face and outfit. Claude laid out the screens and built the video following my rules. I made every decision and gave the final approval.`,
+			},
+			{
+				heading: 'What I took from it',
+				body: `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`,
+			},
+		],
+		// V29, S335: the phone screens -> the Mobile zone, in the order of the consigne (08a before 08).
+		// V29 ajout 1, S340: 40 screens, 22f-contact-topics removed (its files are in hors-ligne\old-v29\).
+		// S340 a, c, d: "41" -> "40" in pageIntro and What I shipped, "seven" -> "six" in What I took from it.
+		imageDeviceOverrides: { 'pirate-stash-isles-screen-': 'mobile' },
+		gallery: [
+			'/pirate-stash-isles/pirate-stash-isles-screen-00-splash.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-01-merge-board.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-02-item-chain.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-03-world-map.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-03b-world-map-fire-peak.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-04-building-upgrade.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-04b-building-upgrade-fire-hut.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-05-collection.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-06-shop.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-07-daily-tasks.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-08a-treasure-hunt-start.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-08-treasure-hunt.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-09-card-album.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-10-card-trade.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-11-player-card.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-11b-player-card-edit-name.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-12-inventory.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-13-order-complete.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-14-pirate-raid.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-15-tutorial.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-16-level-up.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-17-generator-selected.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-17b-haggle-sell-or-haggle.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-17c-haggle-dagger-throw.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-17d-haggle-success.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-17e-haggle-fail.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-18-out-of-energy.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-19-promo-pack.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-20-treasure-found.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-21-island-unlocked.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-21b-island-open.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22-settings.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22b-language.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22c-help.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22d-faq.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22e-contact-us.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-22g-message-sent.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-23-album-life-at-sea.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-24-player-card-frames.webp',
+			'/pirate-stash-isles/pirate-stash-isles-screen-25-collection-ropes.webp',
+		],
+		tags: ['Game UI', 'Mobile', 'Design System', 'AI'], // V29, S333 (as Floating Islands)
 		featured: false,
 		orientation: 'landscape',
 	},
