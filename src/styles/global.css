@@ -28,8 +28,9 @@
   --color-accent-ink: #ffffff;
   --color-accent-text: #f25c24;
   --color-accent-secondary: #f25c24;
-  /* Étape 18, S111: hover of an orange link, light mode: a slightly darker orange */
-  --color-accent-hover: #d55120;
+  /* Étape 18, S111: hover of an orange link, light mode: a slightly darker orange.
+     V31, S362: #d55120 -> #c24a1d */
+  --color-accent-hover: #c24a1d;
 
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
@@ -75,8 +76,9 @@
   --color-footer-muted: #8e94a2;
   --color-accent-text: #f25c24;
   --color-accent-secondary: #f25c24;
-  /* Étape 18, S111: hover of an orange link, dark mode: white (the site's white text) */
-  --color-accent-hover: #eef0f4;
+  /* Étape 18, S111: hover of an orange link, dark mode: white (the site's white text).
+     V31, S362: #eef0f4 -> #f79571 (a light orange) */
+  --color-accent-hover: #f79571;
 }
 
 /* The footer is always dark, so it keeps the bright orange in both themes. */
@@ -805,6 +807,24 @@ section[data-zone-label="Gallery"] .narrow-masonry > [data-desktop-item] {
   button.text-accent-text { transition: color 150ms ease; }
   a.text-accent-text:hover,
   button.text-accent-text:hover { color: var(--color-accent-hover); }
+}
+/* V31, S362: touch screens (phones, tablets: hover: none). The moment a finger touches an orange link, an orange
+   text button ("Read more", "Read less"…) or the CV link, it takes the hover colour at once (:active, no
+   transition), then goes back to its normal colour in 300 ms (ease-out) when the finger lifts. Nothing else (no
+   underline, no move); no grey flash of the browser on these elements only. iOS: :active needs a touchstart
+   listener on the page (Layout.astro). The CV link: DownloadCV.astro; the licence tags of the game credits:
+   GameCredits.astro. */
+@media (hover: none) {
+  a.text-accent-text,
+  button.text-accent-text {
+    -webkit-tap-highlight-color: transparent;
+    transition: color 300ms ease-out;
+  }
+  a.text-accent-text:active,
+  button.text-accent-text:active {
+    color: var(--color-accent-hover);
+    transition: none;
+  }
 }
 .proj-long { font-size: var(--fs-proj-long); color: var(--c-proj-text); }
 

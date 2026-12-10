@@ -20,7 +20,7 @@ import LogoOptions from '../../components/LogoOptions.astro'; // V23, S269
 import FloatingIslandsVideo from '../../components/FloatingIslandsVideo.astro'; // V25, S284
 import FloatingIslandsExtras from '../../components/FloatingIslandsExtras.astro'; // V25, S283 d + S285
 import { fiScreenAlt } from '../../data/floatingIslands'; // V25, S283 c 4
-import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, PSI_CREDITS, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336; ajout 5, S350
+import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, PSI_CREDITS, PSI_CREDITS_NOTE, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336; ajout 5, S350; V31, S353 (note)
 
 export function getStaticPaths() {
 	// V26 ajout 4, S300: the games are served at /games/<slug> (pages/games/[slug].astro renders this same page)
@@ -821,7 +821,7 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		{/* V25, S283 d + S285: Floating Islands, after its gallery: the 2 large images and the credits */}
 		{project.slug === 'floating-islands' && <FloatingIslandsExtras />}
 		{/* V29, S336: Pirate Stash Isles, the same 2 large images (mobile version in 2 parts), no credits yet */}
-		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={PSI_CREDITS} idPrefix="psi-h" />}
+		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={PSI_CREDITS} creditsNote={PSI_CREDITS_NOTE} idPrefix="psi-h" />}
 		</div>
 	</div>
 
@@ -899,7 +899,7 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 				right: 0;
 				height: 28px;
 				line-height: 28px;
-				padding-left: 0.25em;
+				padding-left: 0; /* V31, S361: the "…" right after the last word (was 0.25em) */
 				font-size: var(--fs-proj-intro);
 				white-space: nowrap;
 				background: var(--color-bg);
@@ -1298,7 +1298,12 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 						if (str[i] === ' ' || str[i] === '\u00a0' || i === str.length - 1) {
 							var end = (str[i] === ' ' || str[i] === '\u00a0') ? i : i + 1;
 							if (end === 0) continue;
-							r.setStart(nodes[n], end - 1); r.setEnd(nodes[n], end);
+							// V31, S361: a word that ends with . , ; : ! or ? : "… Read more" goes just BEFORE the sign (the sign is
+							// hidden under the box), so the line reads "work… Read more" (never "work.…"): measure the character
+							// before the sign.
+							var cut = end;
+							if (end >= 2 && '.,;:!?'.indexOf(str[end - 1]) !== -1) cut = end - 1;
+							r.setStart(nodes[n], cut - 1); r.setEnd(nodes[n], cut);
 							var rc = r.getBoundingClientRect();
 							if (rc.top < lineTop - 2) continue;
 							if (rc.top > lineTop + lh - 2) break outer;

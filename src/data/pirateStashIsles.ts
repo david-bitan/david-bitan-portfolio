@@ -3,6 +3,7 @@
 // screens and the 2 large images after the gallery. Read by components/FloatingIslandsVideo.astro and
 // components/FloatingIslandsExtras.astro (shared by the 2 games, props), and by work/[slug].astro (alt texts).
 import { FI_VIDEO } from './floatingIslands';
+import type { GameCredit } from './floatingIslands'; // V31, S353
 const D = '/pirate-stash-isles';
 
 // S334: the top visual. The phone frame is the one of Floating Islands (same file, S334 a 4).
@@ -42,13 +43,16 @@ export const PSI_IMAGES = [
 
 // V29 ajout 5, S350: credits of the sounds and the music, one line per credit, like FI_CREDITS (same type); the links
 // open in a new tab with the ↗ of the site (components/FloatingIslandsExtras.astro).
-export const PSI_CREDITS: (string | { text: string; href: string })[][] = [
-	['Credits:'],
-	['Sound effects: ', { text: 'JC Sounds, Pirate Pack Vol 1 (OpenGameArt)', href: 'https://opengameart.org/node/180582' }, ', ', { text: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' }],
-	['Sound effects by ', { text: 'wobbleboxx (OpenGameArt)', href: 'https://opengameart.org/content/level-up-power-up-coin-get-13-sounds' }, ', CC0'],
-	['UI sounds by ', { text: 'Robin Lamb (OpenGameArt)', href: 'https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications' }, ', CC0'],
-	['Pop sound by ', { text: 'farfadet46 (OpenGameArt)', href: 'https://opengameart.org/content/bubbles-pop' }, ', CC0'],
-	['Music: “A Sailor’s Chant” by ', { text: 'Thimras (OpenGameArt)', href: 'https://opengameart.org/content/a-sailors-chant' }, ', CC0'],
-	['Voices: “Amazing!” by GFX Sounds and “Oh yeah!” by SmartSound FX, via ', { text: 'Uppbeat', href: 'https://uppbeat.io' }],
-	['Pirate laugh by Apple Hill Studios, via ', { text: 'Pixabay', href: 'https://pixabay.com' }],
-];
+// V31, S353: one entry per credit (type GameCredit, data/floatingIslands.ts), shown by components/GameCredits.astro;
+// texts word for word (v31.md version 2, 1.6), CC BY first, then CC0 (music first), then the other licences.
+export const PSI_CREDITS: GameCredit[] = [
+	{ title: 'Sound effects', tag: { text: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' }, text: 'Pirate Pack Vol 1 (edited)', link: { text: 'JC Sounds', href: 'https://opengameart.org/node/180582' } },
+	{ title: 'Music', tag: { text: 'CC0' }, text: '“A Sailor’s Chant”', link: { text: 'Thimras', href: 'https://opengameart.org/content/a-sailors-chant' } },
+	{ title: 'Sound effects', tag: { text: 'CC0' }, link: { text: 'wobbleboxx', href: 'https://opengameart.org/content/level-up-power-up-coin-get-13-sounds' } },
+	{ title: 'UI sounds', tag: { text: 'CC0' }, link: { text: 'Robin Lamb', href: 'https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications' } },
+	{ title: 'Pop sound', tag: { text: 'CC0' }, link: { text: 'farfadet46', href: 'https://opengameart.org/content/bubbles-pop' } },
+	{ title: 'Pirate laugh', tag: { text: 'Pixabay licence', short: 'Pixabay' }, text: 'Apple Hill Studios', link: { text: 'Pixabay', href: 'https://pixabay.com' } },
+	{ title: 'Voices', tag: { text: 'Uppbeat licence', short: 'Uppbeat' }, text: 'GFX Sounds & SmartSound FX', link: { text: 'Uppbeat', href: 'https://uppbeat.io' } },
+]; // V31 ajout 1: cards, texts and order of v31-ajout-1.md, 5
+// V31, S353: the note under the list (this page only)
+export const PSI_CREDITS_NOTE = 'From OpenGameArt unless noted.';
