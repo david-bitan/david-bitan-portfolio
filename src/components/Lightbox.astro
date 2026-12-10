@@ -55,6 +55,9 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 		const stage = dlg.querySelector<HTMLElement>('.lb-stage')!;
 		const closeBtn = dlg.querySelector<HTMLElement>('.lb-close')!;
 		const GAP = 8;
+		// V30, S360 point 2: under 640 px the close button is 40 px (was 48); the open images keep their place,
+		// measured as under the 48 px button (16 + 48 = 64 px from the top), so nothing else moves.
+		const closeBottom = (cr: DOMRect) => (cr.height ? Math.max(cr.bottom, 64) : 64);
 		function sizeReal(t: HTMLElement) {
 			place();
 			const dpr = window.devicePixelRatio || 1;
@@ -68,7 +71,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			// before the dialog is open the buttons have no box yet: their CSS places (close
 			// 16 + 48 px from the top, pill 24 px from the bottom, 48 px high); the real boxes
 			// are used again once the image has loaded (size() runs on load and on resize)
-			const top = (cr.height ? cr.bottom : 64) + GAP;
+			const top = closeBottom(cr) + GAP;
 			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 80) + GAP; // V15, S180 c: pill 56 px (24 + 56)
 			stage.style.padding = `${top}px ${side}px ${bottom}px`;
 			const maxW = document.documentElement.clientWidth - 2 * side;
@@ -94,7 +97,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			// V16 ajout 1 (answer to "À valider" 1): the open image starts just under the close button,
 			// without touching it (8 px, like S144.15), as before the V16. Nothing else changes.
 			const cr = closeBtn.getBoundingClientRect();
-			stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+			stage.style.paddingTop = (closeBottom(cr) + GAP) + 'px';
 			const w = Math.min(window.innerWidth - 40, 1500);
 			img.sizes = w + 'px';
 			img.style.width = w + 'px';
@@ -153,7 +156,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			const side = window.innerWidth < 640 ? 0 : 24;
 			const cr = closeBtn.getBoundingClientRect();
 			const nr = nav.getBoundingClientRect();
-			const top = (cr.height ? cr.bottom : 64) + GAP;
+			const top = closeBottom(cr) + GAP;
 			const bottom = nav.hidden ? GAP : vh - (nr.height ? nr.top : vh - 80) + GAP;
 			stage.style.padding = `${top}px ${side}px ${bottom}px`;
 			let w = Math.min(+(t.dataset.lbMaxw || 0) || Infinity, document.documentElement.clientWidth - 2 * side);
@@ -172,7 +175,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 			stage.style.padding = '';
 			stage.style.paddingLeft = stage.style.paddingRight = '0px';
 			const cr = closeBtn.getBoundingClientRect();
-			stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+			stage.style.paddingTop = (closeBottom(cr) + GAP) + 'px';
 			const side = window.innerWidth < 640 ? 24 : 20;
 			const w = Math.floor(Math.min(document.documentElement.clientWidth - 2 * side, 600));
 			img.sizes = w + 'px';
@@ -248,7 +251,7 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 					// GamingTech: the stage of the S190 viewer (no side padding, image just under the close button)
 					stage.style.paddingLeft = stage.style.paddingRight = '0px';
 					const cr = closeBtn.getBoundingClientRect();
-					stage.style.paddingTop = ((cr.height ? cr.bottom : 64) + GAP) + 'px';
+					stage.style.paddingTop = (closeBottom(cr) + GAP) + 'px';
 				}
 				const w = thumb125(t) ? width125(t) : widthReal125(t);
 				img.sizes = w + 'px';
@@ -663,6 +666,14 @@ import PlayPauseRound from './PlayPauseRound.astro'; // V26 ajout 5, S322
 		position: fixed;
 		top: 16px;
 		right: 16px;
+	}
+	/* V30, S360 point 2: phones (< 640 px), the close button 40 x 40 px (was 48), its cross 18 x 18 px (was 20;
+	   same drawing, same 2.2 stroke); tap area 44 px (an invisible ::before, inset -2px). Same place, colours and
+	   shadow. From 640 px: unchanged. */
+	@media (max-width: 639.98px) {
+		.lb-close { width: 40px; height: 40px; }
+		.lb-close svg { width: 18px; height: 18px; }
+		.lb-close::before { content: ''; position: absolute; inset: -2px; border-radius: 999px; }
 	}
 	/* One pill fixed to the screen, bottom centre, visible while a long image
 	   scrolls: dark, a little see-through and blurred, squircle corners, soft

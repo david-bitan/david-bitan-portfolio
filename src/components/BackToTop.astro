@@ -26,6 +26,17 @@
 	@media (max-width: 639.98px) {
 		#back-to-top { right: 16px; bottom: 16px; }
 	}
+	/* V30, S360: phones (< 640 px), the orange round the size of the black one (BackFab.astro): 40 x 40 px
+	   (was 48), arrow 18 x 18 px (was 20; same drawing, same 2.5 stroke); tap area 44 px (an invisible
+	   ::before, inset -2px, as on the black round). With the black round: right 20 px, exactly above it on the
+	   same axis, 16 px apart (bottom 72 px, unchanged). Without it: right 16 px, bottom 16 px (unchanged).
+	   From 640 px: unchanged. */
+	@media (max-width: 639.98px) {
+		#back-to-top { width: 40px; height: 40px; }
+		#back-to-top svg { width: 18px; height: 18px; }
+		#back-to-top::before { content: ''; position: absolute; inset: -2px; border-radius: 9999px; }
+		body:has(#back-fab) #back-to-top { right: 20px; }
+	}
 </style>
 
 <script>
