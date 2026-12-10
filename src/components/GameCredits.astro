@@ -2,7 +2,7 @@
 // V31, S353 (David, 10/12): the credits of a game page, as a folding block. It replaces the "Credits:" paragraph
 // of FloatingIslandsExtras.astro, at the same place (same space above: mt-title). RULE for every game page (mobile
 // or other): this block is THE model of the credits; it is shown only when the page has credits (credits.length > 0),
-// once per page, at this place. Data: FI_CREDITS (data/floatingIslands.ts), PSI_CREDITS + PSI_CREDITS_NOTE
+// once per page, at this place. Data: FI_CREDITS (data/floatingIslands.ts), PSI_CREDITS (+ PSI_CREDITS_NOTE until V32, S364)
 // (data/pirateStashIsles.ts). Order of the lines (rule for every game): CC BY licences first, then CC0 (music first),
 // then the others.
 // Closed (start): a real button the width of the block (ajout 1: the full width of the column, no 640 px limit),
@@ -58,7 +58,7 @@ const listId = `${id}-credits`;
 							)}
 						</span>
 						{c.text && <span class="gc-l2">{c.text}</span>}
-						<span class="gc-l3"><a href={c.link.href} target="_blank" rel="noopener" class="gc-link text-accent-text">{c.link.text}<span class="ext-arr" aria-hidden="true">↗</span></a></span>
+						<span class="gc-l3"><a href={c.link.href} target="_blank" rel="noopener" class="gc-link text-accent-text">{c.link.text.includes(' ') ? c.link.text.slice(0, c.link.text.lastIndexOf(' ') + 1) : ''}<span class="gc-nw">{c.link.text.slice(c.link.text.lastIndexOf(' ') + 1)}<span class="ext-arr" aria-hidden="true">↗</span></span></a></span>
 					</li>
 				))}
 			</ul>
@@ -156,6 +156,9 @@ const listId = `${id}-credits`;
 	.gc-l2 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-ink); }
 	.gc-l3 { display: block; font-size: 14px; line-height: 20px; }
 	.gc-link { position: relative; font-weight: 500; }
+	/* V32, S363: the last word of the author link and its ↗ always stay together (they wrap together); same size,
+	   2 px before the ↗, colour and hover unchanged */
+	.gc-nw { white-space: nowrap; }
 	/* V31 ajout 1, 3.5: from 768 px the 3 lines never wrap */
 	@media (min-width: 768px) { .gc-l1, .gc-l2, .gc-l3 { white-space: nowrap; } }
 	/* V31 ajout 1, 4.2: 390 to 767 px, the tag stays next to the title */

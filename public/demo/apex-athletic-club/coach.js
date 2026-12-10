@@ -1327,7 +1327,7 @@
 		log.innerHTML = "";
 		const d = document.createElement("div");
 		d.className = "cx-empty";
-		d.innerHTML = `<span class="cx-badge" style="margin:0">Live AI · Llama 3.3</span><h3>Hi ${firstName()}, what are we working on?</h3><p>Ask me anything about training, nutrition, body metrics, hydration, recovery or the club. I use your calculator numbers and tell you when I'm not sure.</p>`;
+		d.innerHTML = `<span class="cx-badge" style="margin:0">Live AI · Llama 3.3</span><h3>Hi ${esc(firstName())}, what are we working on?</h3><p>Ask me anything about training, nutrition, body metrics, hydration, recovery or the club. I use your calculator numbers and tell you when I'm not sure.</p>`;
 		d.appendChild(chipRow(starterChips()));
 		log.appendChild(d);
 	}

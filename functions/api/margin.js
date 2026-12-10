@@ -178,14 +178,28 @@ async function handle(body, env, meter) {
 }
 
 /* A link: read the page server-side (the browser can't read other sites), return its text as paragraphs.
- * Guards: http(s) only, standard ports, no local or private hosts, 2 MB max, 8 s max. PDFs are passed through. */
+ * Guards: http(s) only, standard ports, no local or private hosts (also after a redirect, V32), 2 MB max, 8 s max.
+ * PDFs are passed through. */
 const PRIVATE = /^(localhost|.*\.local|.*\.internal|.*\.localhost)$|^(0|10|127)\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^192\.168\.|^\[?(::1|f[cd][0-9a-f]{2}:|fe80:)/i;
+/* V32, S348 point 4: more hosts refused (a final dot, "localhost." ; the IPv6 forms "::" and "::ffff:…" that carry an
+ * IPv4 address ; 100.64.0.0/10, the shared address space), and every redirect is checked with the same rules (before,
+ * redirect: "follow" let a public page send the server on to a private address). */
+const PRIVATE2 = /^\[?(::|::ffff:.*)\]?$|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./i;
+const badHost = (u) => { const h = u.hostname.replace(/\.$/, ""); return PRIVATE.test(h) || PRIVATE2.test(h); };
+const badUrl = (u) => !/^https?:$/.test(u.protocol) || (u.port && !["80", "443"].includes(u.port)) || badHost(u) || u.username || u.password;
 async function fetchPage(raw) {
 	let u; try { u = new URL(String(raw || "")); } catch { return bad(400, "bad_url"); }
-	if (!/^https?:$/.test(u.protocol) || (u.port && !["80", "443"].includes(u.port)) || PRIVATE.test(u.hostname) || u.username || u.password) return bad(400, "bad_url");
+	if (badUrl(u)) return bad(400, "bad_url");
 	const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
 	try {
-		const r = await fetch(u.href, { redirect: "follow", signal: ctl.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; MarginDemo/1.0; portfolio demo)", accept: "text/html,application/pdf;q=0.9,text/plain;q=0.8" } });
+		let r;
+		for (let hop = 0; ; hop++) { // at most 5 redirects, each one checked like the first link
+			r = await fetch(u.href, { redirect: "manual", signal: ctl.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; MarginDemo/1.0; portfolio demo)", accept: "text/html,application/pdf;q=0.9,text/plain;q=0.8" } });
+			if (r.status < 300 || r.status > 399 || !r.headers.get("location")) break;
+			if (hop >= 5) return bad(502, "fetch_failed", "too_many_redirects");
+			try { u = new URL(r.headers.get("location"), u); } catch { return bad(400, "bad_url"); }
+			if (badUrl(u)) return bad(400, "bad_url");
+		}
 		if (!r.ok) return bad(502, "fetch_failed", String(r.status));
 		const type = r.headers.get("content-type") || "", len = +(r.headers.get("content-length") || 0);
 		if (len > 2_000_000 * 5) return bad(413, "too_large");

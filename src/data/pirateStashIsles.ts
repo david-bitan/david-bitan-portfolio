@@ -54,5 +54,5 @@ export const PSI_CREDITS: GameCredit[] = [
 	{ title: 'Pirate laugh', tag: { text: 'Pixabay licence', short: 'Pixabay' }, text: 'Apple Hill Studios', link: { text: 'Pixabay', href: 'https://pixabay.com' } },
 	{ title: 'Voices', tag: { text: 'Uppbeat licence', short: 'Uppbeat' }, text: 'GFX Sounds & SmartSound FX', link: { text: 'Uppbeat', href: 'https://uppbeat.io' } },
 ]; // V31 ajout 1: cards, texts and order of v31-ajout-1.md, 5
-// V31, S353: the note under the list (this page only)
-export const PSI_CREDITS_NOTE = 'From OpenGameArt unless noted.';
+// V31, S353: the note under the list (this page only) was "From OpenGameArt unless noted."; V32, S364 (David, 10/12):
+// removed (no more PSI_CREDITS_NOTE).

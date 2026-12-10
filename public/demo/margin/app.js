@@ -189,7 +189,9 @@
 	}
 	async function readDocx(buf) {
 		const res = await mammoth.convertToHtml({ arrayBuffer: buf });
-		const box = document.createElement("div"); box.innerHTML = res.value;
+		// V32, S348 point 3: the HTML made from the visitor's Word file is read in a separate, inert document (DOMParser):
+		// nothing in it can load or run in the page. Only its text is used, as before.
+		const box = new DOMParser().parseFromString(res.value, "text/html").body;
 		const paras = [...box.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, td")].filter((el) => el.textContent.trim() && !(el.tagName === "TD" && el.querySelector("p")) && !(el.tagName === "LI" && el.querySelector("p"))).map((el) => el.textContent.replace(/\s+/g, " ").trim());
 		const d = textDoc(paras, "docx"); return d;
 	}
