@@ -47,12 +47,13 @@ export const FI_IMAGES = [
 // V31, S353: the credits are a folding block (components/GameCredits.astro), one entry per credit: a title, a
 // licence tag (with a link only when the licence asks for it: CC BY), an optional text, the author link.
 // Order (rule for every game): CC BY first, then CC0 (music first), then the other licences. Texts word for word
-// (v31.md version 2, 1.6).
+// (v31.md version 2, 1.6). V32, S363 (question 2, answer B of David, 10/12 19:10): "StarNinjas" alone (was
+// "StarNinjas (OpenGameArt)", too wide with its ↗ in a 320 px card).
 // V31 ajout 1: no more "by" / "via" in the texts, "and" -> "&"; tag.short = the shorter tag text shown from 390 to
 // 767 px only ("Pixabay licence" -> "Pixabay").
 export type GameCredit = { title: string; tag: { text: string; href?: string; short?: string }; text?: string; link: { text: string; href: string } };
 export const FI_CREDITS: GameCredit[] = [
 	{ title: 'Music', tag: { text: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' }, text: '“Market on the Sea” (edited)', link: { text: 'Jonathan Shaw', href: 'https://jshaw.co.uk' } },
 	{ title: 'Sound effects', tag: { text: 'CC0' }, link: { text: 'Kenney', href: 'https://kenney.nl' } },
-	{ title: 'Coin sounds', tag: { text: 'CC0' }, link: { text: 'StarNinjas (OpenGameArt)', href: 'https://opengameart.org/users/starninjas' } },
+	{ title: 'Coin sounds', tag: { text: 'CC0' }, link: { text: 'StarNinjas', href: 'https://opengameart.org/users/starninjas' } },
 ];

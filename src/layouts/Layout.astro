@@ -65,6 +65,9 @@ const personJsonLd = {
 		     scale and can render the page zoomed out, most visibly on rotation.
 		     viewport-fit=cover lets the layout reach under the notch. -->
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		{/* V32 ajout 1 (Google Search Console): the line exactly as given, written as is in every page (set:html, so the
+		    built file keeps it to the character, " />" included; a plain tag would be rewritten by Astro without " /") */}
+		<Fragment set:html={'<meta name="google-site-verification" content="fGegK_oYOQZ9dGoWO5LYX-ez_qPJIv3pVBuoy5LIS3s" />'} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonicalUrl} />
 		{/* Étape 15, S59: favicon V6 (SVG as supplied; .ico 16/32/48 and the
