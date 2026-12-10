@@ -46,13 +46,13 @@ export const PSI_IMAGES = [
 // V31, S353: one entry per credit (type GameCredit, data/floatingIslands.ts), shown by components/GameCredits.astro;
 // texts word for word (v31.md version 2, 1.6), CC BY first, then CC0 (music first), then the other licences.
 export const PSI_CREDITS: GameCredit[] = [
-	{ title: 'Sound effects', tag: { text: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' }, text: 'Pirate Pack Vol 1 (edited) by', link: { text: 'JC Sounds', href: 'https://opengameart.org/node/180582' } },
-	{ title: 'Music', tag: { text: 'CC0' }, text: '“A Sailor’s Chant” by', link: { text: 'Thimras', href: 'https://opengameart.org/content/a-sailors-chant' } },
+	{ title: 'Sound effects', tag: { text: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' }, text: 'Pirate Pack Vol 1 (edited)', link: { text: 'JC Sounds', href: 'https://opengameart.org/node/180582' } },
+	{ title: 'Music', tag: { text: 'CC0' }, text: '“A Sailor’s Chant”', link: { text: 'Thimras', href: 'https://opengameart.org/content/a-sailors-chant' } },
 	{ title: 'Sound effects', tag: { text: 'CC0' }, link: { text: 'wobbleboxx', href: 'https://opengameart.org/content/level-up-power-up-coin-get-13-sounds' } },
 	{ title: 'UI sounds', tag: { text: 'CC0' }, link: { text: 'Robin Lamb', href: 'https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications' } },
 	{ title: 'Pop sound', tag: { text: 'CC0' }, link: { text: 'farfadet46', href: 'https://opengameart.org/content/bubbles-pop' } },
-	{ title: 'Voices', tag: { text: 'Uppbeat licence' }, text: 'GFX Sounds and SmartSound FX, via', link: { text: 'Uppbeat', href: 'https://uppbeat.io' } },
-	{ title: 'Pirate laugh', tag: { text: 'Pixabay licence' }, text: 'Apple Hill Studios, via', link: { text: 'Pixabay', href: 'https://pixabay.com' } },
-];
+	{ title: 'Pirate laugh', tag: { text: 'Pixabay licence', short: 'Pixabay' }, text: 'Apple Hill Studios', link: { text: 'Pixabay', href: 'https://pixabay.com' } },
+	{ title: 'Voices', tag: { text: 'Uppbeat licence', short: 'Uppbeat' }, text: 'GFX Sounds & SmartSound FX', link: { text: 'Uppbeat', href: 'https://uppbeat.io' } },
+]; // V31 ajout 1: cards, texts and order of v31-ajout-1.md, 5
 // V31, S353: the note under the list (this page only)
 export const PSI_CREDITS_NOTE = 'From OpenGameArt unless noted.';

@@ -5,7 +5,7 @@
 // once per page, at this place. Data: FI_CREDITS (data/floatingIslands.ts), PSI_CREDITS + PSI_CREDITS_NOTE
 // (data/pirateStashIsles.ts). Order of the lines (rule for every game): CC BY licences first, then CC0 (music first),
 // then the others.
-// Closed (start): a real button the width of the block (640 px at most, left-aligned; phones: the full width),
+// Closed (start): a real button the width of the block (ajout 1: the full width of the column, no 640 px limit),
 // "Music and sound credits" 14 px / 600 in the ink colour, the site's down chevron on the right (the drawing of
 // "See the other decisions": 14 px, stroke 2, "m6 9 6 6 6-6"), 48 px high at least, 12 px inside top and bottom,
 // a thin rule (1 px, ink at 10 %, the site's separation rules, not an outline) above and below.
@@ -22,6 +22,17 @@
 // touch screens: that look at once, back in 300 ms (S362); an invisible 44 px tap area (as .ig-more-btn).
 // The button has NO hover; keyboard focus = the site's focus ring. Closed: the list is hidden (not reachable).
 // Tags without a link (CC0, Uppbeat licence, Pixabay licence): a plain label, no ↗, no hover.
+// V31 AJOUT 1 (consigne v31-ajout-1.md, replaces 1.2 "640 px", 1.4 and 1.6 of v31.md version 2): the whole block (bar
+// AND list) takes the full width of the content column (1 200 px on large screens). The list is a GRID OF CARDS:
+// 12 px between cards, 16 px between the bar and the first row; 5 per row from 1 200 px (screen width), 4 from
+// 1 024, 3 from 768, 2 below; equal columns, a short last row stays on the left, same height in a row; no more rule
+// under each credit. A card: the background of the grey box of the game pages (.game-box, global.css: #dfe3ea light,
+// #1a2033 dark; there is no variable, same values), no outline, 16 px squircle corners, 14 px top and bottom, 12 px
+// left and right (10 px from 390 to 767 px), a column with 4 px between its lines. From 768 px the 3 lines never wrap
+// (nowrap); below 768 px they may wrap. Tag: 10 px everywhere, 18 px high, 5 px each side (390 to 767 px: 9 px, 16 px
+// high, 4 px each side, 6 px after the title, "Pixabay licence" / "Uppbeat licence" shortened to "Pixabay" /
+// "Uppbeat"); under 390 px the tag goes UNDER the title (4 px), 10 px, full text. Texts: no more "by" / "via",
+// "and" -> "&" (data files).
 import type { GameCredit } from '../data/floatingIslands';
 interface Props { credits: GameCredit[]; note?: string; id: string }
 const { credits, note, id } = Astro.props;
@@ -42,7 +53,7 @@ const listId = `${id}-credits`;
 							{c.tag.href ? (
 								<a href={c.tag.href} target="_blank" rel="noopener" class="gc-tag gc-tag-link">{c.tag.text}<span class="ext-arr" aria-hidden="true">↗</span></a>
 							) : (
-								<span class="gc-tag">{c.tag.text}</span>
+								<span class="gc-tag">{c.tag.short && c.tag.text.startsWith(c.tag.short) ? (<>{c.tag.short}<span class="gc-tag-more">{'\u00a0' + c.tag.text.slice(c.tag.short.length).trimStart()}</span></>) : c.tag.text}</span>
 							)}
 						</span>
 						{c.text && <span class="gc-l2">{c.text}</span>}
@@ -56,7 +67,8 @@ const listId = `${id}-credits`;
 )}
 
 <style>
-	.gc { max-width: 640px; }
+	/* V31 ajout 1, 1: the full width of the content column (the 640 px limit of v31.md 1.2 is removed) */
+	.gc { width: 100%; }
 	.gc-btn {
 		display: flex;
 		align-items: center;
@@ -79,23 +91,34 @@ const listId = `${id}-credits`;
 	@media (prefers-reduced-motion: reduce) { .gc-ic { transition: none; } }
 	.gc-panel { overflow: hidden; }
 	.gc-panel[hidden] { display: none; }
+	/* V31 ajout 1, 2: the grid of cards (columns by SCREEN width) */
+	.gc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+	@media (min-width: 768px) { .gc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@media (min-width: 1024px) { .gc-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+	@media (min-width: 1200px) { .gc-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+	/* V31 ajout 1, 3: one card */
 	.gc-item {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		padding: 10px 0;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+		min-width: 0;
+		padding: 14px 12px;
+		border-radius: 16px;
+		background-color: #dfe3ea;
 	}
+	:global([data-theme='dark']) .gc-item { background-color: #1a2033; }
+	@supports (corner-shape: superellipse(3)) { .gc-item { corner-shape: superellipse(3); } }
 	.gc-l1 { display: flex; align-items: center; gap: 8px; }
 	.gc-title { font-size: 12px; line-height: 18px; color: var(--color-muted); }
+	/* V31 ajout 1, 4.1: the licence tag */
 	.gc-tag {
 		display: inline-flex;
 		align-items: center;
 		height: 18px;
-		padding: 0 6px;
+		padding: 0 5px;
 		border-radius: 6px;
 		background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
-		font-size: 11px;
+		font-size: 10px;
 		line-height: 18px;
 		font-weight: 600;
 		color: var(--color-muted);
@@ -123,6 +146,21 @@ const listId = `${id}-credits`;
 	.gc-l2 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-ink); }
 	.gc-l3 { display: block; font-size: 14px; line-height: 20px; }
 	.gc-link { position: relative; font-weight: 500; }
+	/* V31 ajout 1, 3.5: from 768 px the 3 lines never wrap */
+	@media (min-width: 768px) { .gc-l1, .gc-l2, .gc-l3 { white-space: nowrap; } }
+	/* V31 ajout 1, 4.2: 390 to 767 px, the tag stays next to the title */
+	@media (min-width: 390px) and (max-width: 767.98px) {
+		.gc-item { padding: 14px 10px; }
+		.gc-l1 { gap: 6px; }
+		.gc-tag { height: 16px; padding: 0 4px; font-size: 9px; line-height: 16px; }
+		/* "Pixabay licence" -> "Pixabay"; the rest starts with a no-break space (a normal space at the start of an item of
+		   the flex tag would be dropped) */
+		.gc-tag-more { display: none; }
+	}
+	/* V31 ajout 1, 4.3: under 390 px the tag goes under the title, full text, 10 px */
+	@media (max-width: 389.98px) {
+		.gc-l1 { flex-direction: column; align-items: flex-start; gap: 4px; }
+	}
 	.gc-note { margin: 12px 0 4px; font-size: 12px; line-height: 16px; color: var(--color-muted); }
 </style>
 
