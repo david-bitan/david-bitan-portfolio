@@ -46,6 +46,16 @@ const intro = project.pageIntro ?? project.shortDesc;
 // with "… Read more" on these 7 pages only (the ones with a pageIntro).
 const INTRO_MORE = ['gamingtech','branding-old','ui-ux-vintage','playright','tradologic','top5','ryze-brand'];
 const introMore = INTRO_MORE.includes(project.slug);
+// V30, S360 point 3: the 2 game pages get their own "… Read more" (mobile < 640 px): 3 lines, "…" in the text
+// colour, "Read less" at the end of the opened text, eased height. The 7 Work pages above are unchanged.
+// The last words and "Read less" are glued (nowrap) so "Read less" stays on the line of the last words. The glued
+// part is the last two words, as the site's nowidow script glued them before (pair of 26 characters at most).
+const introGame = isGame;
+const igK = intro.lastIndexOf(' ');
+const igPrev = intro.lastIndexOf(' ', igK - 1);
+const igCut = intro.length - igK <= 18 && intro.length - igPrev <= 26 ? igPrev : igK;
+const igHead = intro.slice(0, igCut + 1);
+const igLast = intro.slice(igCut + 1);
 // Phase D — Behance-style layout: each project page is split into responsive
 // "zones" (Desktop·Light / Desktop·Dark / Mobile·Light / Mobile·Dark for
 // Sonary Dashboard; Desktop / Mobile for simpler projects; a single Gallery
@@ -171,7 +181,12 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		<div class:list={['ptv-hero mt-4', { 'fi-hero': hasVideo, 'game-hero': isGame }]} data-ptv-hero={visual || hasVideo ? '' : undefined}>
 		<div class="ptv-text">
 		<h1 class="max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
-		{introMore ? (
+		{introGame ? (
+			<div class="ig-wrap mt-4 max-w-2xl" data-intro-game>
+				<p id="proj-intro-text" class="proj-intro ig-text"><span class="ig-in">{igHead}</span><span class="ig-tail">{igLast} <button type="button" class="ig-less font-semibold text-accent-text" aria-expanded="true" aria-controls="proj-intro-text" hidden>Read less</button></span></p>
+				<span class="ig-more" hidden><span class="ig-dots">…</span> <button type="button" class="ig-more-btn font-semibold text-accent-text" aria-expanded="false" aria-controls="proj-intro-text">Read more</button></span>
+			</div>
+		) : introMore ? (
 			<div class="intro-more-wrap mt-4 max-w-2xl" data-intro-more>
 				<p id="proj-intro-text" class="proj-intro intro-more-text"><span class="intro-more-in">{intro}</span></p>
 				<button type="button" class="intro-more-btn font-semibold text-accent-text" aria-expanded="false" aria-controls="proj-intro-text" hidden>… Read more</button>
@@ -867,6 +882,41 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 				transform: translate(-50%, -50%);
 			}
 		}
+		/* V30, S360 point 3: the 2 game pages, mobile (< 640 px): 3 lines, then "… Read more" ON the 3rd line, after
+		   the last whole word that leaves room ("…" in the text colour, "Read more" orange). The whole text stays in
+		   the page; the box over the end of line 3 has the page colour (it hides the words under it). From 640 px:
+		   the plain text, as before. */
+		.ig-wrap { position: relative; }
+		.ig-more { display: none; }
+		.ig-tail { white-space: nowrap; }
+		.ig-less[hidden] { display: none; }
+		@media (max-width: 639.98px) {
+			.ig-wrap.is-clamped .ig-text { height: 84px; overflow: hidden; } /* 3 lines of 28 px */
+			.ig-wrap.is-clamped .ig-more {
+				display: block;
+				position: absolute;
+				top: 56px;
+				right: 0;
+				height: 28px;
+				line-height: 28px;
+				padding-left: 0.25em;
+				font-size: var(--fs-proj-intro);
+				white-space: nowrap;
+				background: var(--color-bg);
+			}
+			.ig-dots { color: var(--c-proj-text); }
+			.ig-more-btn, .ig-less { position: relative; font-size: var(--fs-proj-intro); line-height: 28px; }
+			/* 44 px tap areas without moving the text (as .intro-more-btn) */
+			.ig-more-btn::after, .ig-less::after {
+				content: '';
+				position: absolute;
+				inset: 50% auto auto 50%;
+				width: max(100%, 44px);
+				height: 44px;
+				transform: translate(-50%, -50%);
+			}
+		}
+		@media (min-width: 640px) { .ig-less { display: none; } }
 		/* V16, S195: Tradologic, the 2 Swedish banners side by side (40 px = the gap of the stack) */
 		.trado-pair { display: flex; gap: 40px; width: 100%; margin-inline: auto; }
 		.trado-pair-item { flex: 1 1 0; min-width: 0; }
@@ -1197,6 +1247,129 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 			});
 			// the focus moves to the text that just opened (the button is gone)
 			btn.addEventListener('click', function () { text.tabIndex = -1; text.focus({ preventScroll: true }); });
+			place();
+			if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+			var rt;
+			addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(place, 100); });
+		})();
+	</script>
+
+	<script is:inline>
+		// V30, S360 point 3: the 2 game pages, mobile (< 640 px). Closed: 3 lines, "… Read more" on the 3rd line.
+		// Open: "… Read more" goes, the block grows to its real height (750 ms, the Case study curve), the text itself
+		// never fades; then "Read less" fades in (300 ms) after the last words. Close: "Read less" fades out (200 ms),
+		// the block shrinks to 3 lines (750 ms), the few words still showing at the end of line 3 fade out (150 ms,
+		// the box in the page colour fades in over them), then "… Read more" fades in (300 ms).
+		// Reduced motion: no animation at all.
+		(function () {
+			var wrap = document.querySelector('[data-intro-game]');
+			if (!wrap) return;
+			var text = wrap.querySelector('.ig-text');
+			var inner = wrap.querySelector('.ig-in');
+			var more = wrap.querySelector('.ig-more');
+			var moreBtn = wrap.querySelector('.ig-more-btn');
+			var less = wrap.querySelector('.ig-less');
+			var mq = matchMedia('(max-width: 639.98px)');
+			var still = matchMedia('(prefers-reduced-motion: reduce)');
+			var EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+			var opened = false, busy = false;
+			var LINES = 3;
+			function place() {
+				if (opened || busy) return;
+				wrap.classList.remove('is-clamped');
+				more.hidden = true;
+				more.style.left = '';
+				if (!mq.matches) return;
+				var lh = parseFloat(getComputedStyle(text).lineHeight) || 28;
+				if (text.scrollHeight <= lh * LINES + 2) return; // 3 lines or fewer: nothing to cut
+				wrap.classList.add('is-clamped');
+				more.hidden = false;
+				var box = text.getBoundingClientRect();
+				var lineTop = box.top + lh * (LINES - 1);
+				var maxRight = box.width - more.offsetWidth;
+				var best = 0;
+				var r = document.createRange();
+				var nodes = [];
+				var tw = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+				while (tw.nextNode()) if (!tw.currentNode.parentNode.closest('button')) nodes.push(tw.currentNode);
+				outer: for (var n = 0; n < nodes.length; n++) {
+					var str = nodes[n].textContent;
+					for (var i = 0; i < str.length; i++) {
+						if (str[i] === ' ' || str[i] === '\u00a0' || i === str.length - 1) {
+							var end = (str[i] === ' ' || str[i] === '\u00a0') ? i : i + 1;
+							if (end === 0) continue;
+							r.setStart(nodes[n], end - 1); r.setEnd(nodes[n], end);
+							var rc = r.getBoundingClientRect();
+							if (rc.top < lineTop - 2) continue;
+							if (rc.top > lineTop + lh - 2) break outer;
+							var x = rc.right - box.left;
+							if (x <= maxRight) best = x;
+						}
+					}
+				}
+				more.style.left = (best || 0) + 'px';
+			}
+			function open() {
+				if (busy) return;
+				var h0 = text.offsetHeight;
+				opened = true;
+				wrap.classList.remove('is-clamped');
+				more.hidden = true;
+				less.hidden = false;
+				less.style.opacity = '0';
+				moreBtn.setAttribute('aria-expanded', 'true');
+				var h1 = text.offsetHeight;
+				text.tabIndex = -1; text.focus({ preventScroll: true });
+				if (still.matches) { less.style.opacity = ''; return; }
+				busy = true;
+				var a = text.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 750, easing: EASE });
+				a.onfinish = function () {
+					var f = less.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+					f.onfinish = function () { less.style.opacity = ''; busy = false; };
+				};
+			}
+			function close() {
+				if (busy) return;
+				var h1 = text.offsetHeight;
+				function shut() {
+					less.hidden = true;
+					less.style.opacity = '';
+					opened = false;
+					place();
+					moreBtn.setAttribute('aria-expanded', 'false');
+				}
+				if (still.matches) { shut(); moreBtn.focus({ preventScroll: true }); return; }
+				busy = true;
+				var a = less.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+				a.onfinish = function () {
+					// height while still showing the whole text, then the 3-line height (the clamp)
+					less.style.opacity = '0';
+					var lh = parseFloat(getComputedStyle(text).lineHeight) || 28;
+					var h0 = lh * LINES;
+					var b = text.animate([{ height: h1 + 'px', overflow: 'hidden' }, { height: h0 + 'px', overflow: 'hidden' }], { duration: 750, easing: EASE, fill: 'forwards' });
+					b.onfinish = function () {
+						busy = false;
+						shut();
+						b.cancel();
+						a.cancel();
+						// the words at the end of line 3 fade out: the page-colour box fades in over them (150 ms),
+						// with "… Read more" not shown yet; then "… Read more" fades in (300 ms)
+						var label = more.children; // the "…" and the "Read more" button (the space between is invisible)
+						var bg = getComputedStyle(more).backgroundColor;
+						for (var k = 0; k < label.length; k++) label[k].style.opacity = '0';
+						var c = more.animate([{ backgroundColor: 'transparent' }, { backgroundColor: bg }], { duration: 150, easing: 'linear' });
+						c.onfinish = function () {
+							for (var k = 0; k < label.length; k++) {
+								label[k].style.opacity = '';
+								label[k].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+							}
+						};
+						moreBtn.focus({ preventScroll: true });
+					};
+				};
+			}
+			moreBtn.addEventListener('click', open);
+			less.addEventListener('click', close);
 			place();
 			if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 			var rt;
