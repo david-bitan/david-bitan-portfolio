@@ -42,12 +42,15 @@ export const FI_IMAGES = [
 ];
 
 // S285: credits of the sound and the music, word for word ("Market on the Sea" in curly quotes, S285 c);
-// the 4 links open in a new tab with the ↗ of the site (2 px after the text).
+// the links open in a new tab with the ↗ of the site (2 px after the text).
 // V26, S312: one line per credit (5 lines, no more "·"); the links do not change.
-export const FI_CREDITS: (string | { text: string; href: string })[][] = [
-	['Credits:'],
-	['Sound effects by ', { text: 'Kenney (kenney.nl)', href: 'https://kenney.nl' }, ', CC0'],
-	['Coin sounds by ', { text: 'StarNinjas (OpenGameArt)', href: 'https://opengameart.org/users/starninjas' }, ', CC0'],
-	['Music: “Market on the Sea” by ', { text: 'Jonathan Shaw (jshaw.co.uk)', href: 'https://jshaw.co.uk' }],
-	[{ text: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' }],
+// V31, S353: the credits are a folding block (components/GameCredits.astro), one entry per credit: a title, a
+// licence tag (with a link only when the licence asks for it: CC BY), an optional text, the author link.
+// Order (rule for every game): CC BY first, then CC0 (music first), then the other licences. Texts word for word
+// (v31.md version 2, 1.6).
+export type GameCredit = { title: string; tag: { text: string; href?: string }; text?: string; link: { text: string; href: string } };
+export const FI_CREDITS: GameCredit[] = [
+	{ title: 'Music', tag: { text: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' }, text: '“Market on the Sea” (edited) by', link: { text: 'Jonathan Shaw', href: 'https://jshaw.co.uk' } },
+	{ title: 'Sound effects', tag: { text: 'CC0' }, link: { text: 'Kenney', href: 'https://kenney.nl' } },
+	{ title: 'Coin sounds', tag: { text: 'CC0' }, link: { text: 'StarNinjas (OpenGameArt)', href: 'https://opengameart.org/users/starninjas' } },
 ];

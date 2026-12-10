@@ -1,0 +1,158 @@
+---
+// V31, S353 (David, 10/12): the credits of a game page, as a folding block. It replaces the "Credits:" paragraph
+// of FloatingIslandsExtras.astro, at the same place (same space above: mt-title). RULE for every game page (mobile
+// or other): this block is THE model of the credits; it is shown only when the page has credits (credits.length > 0),
+// once per page, at this place. Data: FI_CREDITS (data/floatingIslands.ts), PSI_CREDITS + PSI_CREDITS_NOTE
+// (data/pirateStashIsles.ts). Order of the lines (rule for every game): CC BY licences first, then CC0 (music first),
+// then the others.
+// Closed (start): a real button the width of the block (640 px at most, left-aligned; phones: the full width),
+// "Music and sound credits" 14 px / 600 in the ink colour, the site's down chevron on the right (the drawing of
+// "See the other decisions": 14 px, stroke 2, "m6 9 6 6 6-6"), 48 px high at least, 12 px inside top and bottom,
+// a thin rule (1 px, ink at 10 %, the site's separation rules, not an outline) above and below.
+// Open / close: the HEIGHT only, 750 ms, cubic-bezier(0.65, 0, 0.35, 1) (the "Read more" curve); the text never
+// fades; the chevron turns 180° in the same time. Closed again before the end: it goes back from where it is.
+// Reduced motion: no animation.
+// One credit (same at every width): a column, 4 px between its lines, 10 px top and bottom, a thin rule under it.
+// Line 1: the title (12 px, muted, line height 18 px), 8 px, the licence tag. Line 2 (only if the credit has a text):
+// 14 px / 500, ink, line height 20 px. Line 3: the author link alone on its line, 14 px / 500, orange
+// (text-accent-text, its hover is the site's rule for orange links), the site's ↗ 2 px after it (.ext-arr), new tab.
+// Licence tag: 18 px high, 6 px each side, 6 px corners as a squircle (the site's corner-shape: superellipse(3)),
+// ink at 7 %, 11 px / 600, muted, no outline. A tag with a link (CC BY, the licence asks for it): new tab, the ↗
+// 2 px after the text (same size and colour as the tag text), hover (mouse) = ink at 13 % and ink text (150 ms);
+// touch screens: that look at once, back in 300 ms (S362); an invisible 44 px tap area (as .ig-more-btn).
+// The button has NO hover; keyboard focus = the site's focus ring. Closed: the list is hidden (not reachable).
+// Tags without a link (CC0, Uppbeat licence, Pixabay licence): a plain label, no ↗, no hover.
+import type { GameCredit } from '../data/floatingIslands';
+interface Props { credits: GameCredit[]; note?: string; id: string }
+const { credits, note, id } = Astro.props;
+const listId = `${id}-credits`;
+---
+{credits.length > 0 && (
+	<div class="gc mt-title" data-game-credits>
+		<button type="button" class="gc-btn" aria-expanded="false" aria-controls={listId}>
+			<span>Music and sound credits</span>
+			<svg class="gc-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+		</button>
+		<div id={listId} class="gc-panel" hidden>
+			<ul class="gc-list">
+				{credits.map((c) => (
+					<li class="gc-item">
+						<span class="gc-l1">
+							<span class="gc-title">{c.title}</span>
+							{c.tag.href ? (
+								<a href={c.tag.href} target="_blank" rel="noopener" class="gc-tag gc-tag-link">{c.tag.text}<span class="ext-arr" aria-hidden="true">↗</span></a>
+							) : (
+								<span class="gc-tag">{c.tag.text}</span>
+							)}
+						</span>
+						{c.text && <span class="gc-l2">{c.text}</span>}
+						<span class="gc-l3"><a href={c.link.href} target="_blank" rel="noopener" class="gc-link text-accent-text">{c.link.text}<span class="ext-arr" aria-hidden="true">↗</span></a></span>
+					</li>
+				))}
+			</ul>
+			{note && <p class="gc-note">{note}</p>}
+		</div>
+	</div>
+)}
+
+<style>
+	.gc { max-width: 640px; }
+	.gc-btn {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		width: 100%;
+		min-height: 48px;
+		padding: 12px 0;
+		border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+		font-size: 14px;
+		line-height: 20px;
+		font-weight: 600;
+		color: var(--color-ink);
+		text-align: left;
+		cursor: pointer;
+	}
+	.gc-ic { flex-shrink: 0; transition: transform 750ms cubic-bezier(0.65, 0, 0.35, 1); }
+	.gc.is-open .gc-ic { transform: rotate(180deg); }
+	@media (prefers-reduced-motion: reduce) { .gc-ic { transition: none; } }
+	.gc-panel { overflow: hidden; }
+	.gc-panel[hidden] { display: none; }
+	.gc-item {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 10px 0;
+		border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+	}
+	.gc-l1 { display: flex; align-items: center; gap: 8px; }
+	.gc-title { font-size: 12px; line-height: 18px; color: var(--color-muted); }
+	.gc-tag {
+		display: inline-flex;
+		align-items: center;
+		height: 18px;
+		padding: 0 6px;
+		border-radius: 6px;
+		background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+		font-size: 11px;
+		line-height: 18px;
+		font-weight: 600;
+		color: var(--color-muted);
+		white-space: nowrap;
+	}
+	@supports (corner-shape: superellipse(3)) { .gc-tag { corner-shape: superellipse(3); } }
+	.gc-tag-link { position: relative; transition: background-color 150ms ease, color 150ms ease; }
+	@media (hover: hover) and (pointer: fine) {
+		.gc-tag-link:hover { background-color: color-mix(in srgb, var(--color-ink) 13%, transparent); color: var(--color-ink); }
+	}
+	/* S362 (consigne v31 version 2): touch screens, the hover look at once, back in 300 ms when the finger lifts */
+	@media (hover: none) {
+		.gc-tag-link { -webkit-tap-highlight-color: transparent; transition: background-color 300ms ease-out, color 300ms ease-out; }
+		.gc-tag-link:active { background-color: color-mix(in srgb, var(--color-ink) 13%, transparent); color: var(--color-ink); transition: none; }
+	}
+	/* 44 px tap area without changing the visible size (as .ig-more-btn) */
+	.gc-tag-link::after, .gc-link::after {
+		content: '';
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: max(100%, 44px);
+		height: 44px;
+		transform: translate(-50%, -50%);
+	}
+	.gc-l2 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-ink); }
+	.gc-l3 { display: block; font-size: 14px; line-height: 20px; }
+	.gc-link { position: relative; font-weight: 500; }
+	.gc-note { margin: 12px 0 4px; font-size: 12px; line-height: 16px; color: var(--color-muted); }
+</style>
+
+<script is:inline>
+	// V31, S353: open / close the credits (height only, 750 ms, the "Read more" curve; reduced motion: instant).
+	// A click during the animation goes back from the current height (no jump).
+	(function () {
+		var EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+		var still = matchMedia('(prefers-reduced-motion: reduce)');
+		document.querySelectorAll('[data-game-credits]').forEach(function (box) {
+			var btn = box.querySelector('.gc-btn');
+			var panel = box.querySelector('.gc-panel');
+			var anim = null;
+			btn.addEventListener('click', function () {
+				var opening = btn.getAttribute('aria-expanded') !== 'true';
+				var from = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+				if (anim) { anim.cancel(); anim = null; }
+				btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+				box.classList.toggle('is-open', opening);
+				panel.hidden = false;
+				var to = opening ? panel.scrollHeight : 0;
+				if (still.matches) { panel.hidden = !opening; return; }
+				anim = panel.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 750, easing: EASE });
+				var mine = anim;
+				anim.onfinish = function () {
+					if (anim !== mine) return;
+					anim = null;
+					if (!opening) panel.hidden = true;
+				};
+			});
+		});
+	})();
+</script>

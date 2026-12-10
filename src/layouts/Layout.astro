@@ -130,6 +130,11 @@ const personJsonLd = {
 		<slot />
 		<BackToTop />
 		<script is:inline>
+			// V31, S362: on iPhone, :active (the touch colour of the orange links) works only when the page listens to
+			// touches: an empty, passive touchstart listener (the site had none on the page).
+			document.addEventListener('touchstart', function () {}, { passive: true });
+		</script>
+		<script is:inline>
 			// Étape 15, S64: on Back / reload, the saved position is put back as
 			// soon as the page is parsed, before it is shown (see the script below).
 			(function () {

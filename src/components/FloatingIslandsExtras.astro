@@ -20,10 +20,11 @@
 // no viewer, no zoom-in cursor), no tabindex / role / aria-label (Tab does not stop on them); their alt texts do not
 // change. The viewer code that served only them (data-lb-src-m: useMobile / sizeMobile in Lightbox.astro) is kept.
 import { FI_IMAGES, FI_CREDITS } from '../data/floatingIslands';
+import GameCredits from './GameCredits.astro'; // V31, S353
 type Part = { file: string; w: number; h: number };
 type Big = { title: string; alt: string; file: string; w: number; h: number; mobile?: Part; mobileParts?: Part[] };
-interface Props { images?: Big[]; credits?: typeof FI_CREDITS; idPrefix?: string }
-const { images = FI_IMAGES as Big[], credits = FI_CREDITS, idPrefix = 'fi-h' } = Astro.props;
+interface Props { images?: Big[]; credits?: typeof FI_CREDITS; creditsNote?: string; idPrefix?: string } // V31, S353: creditsNote
+const { images = FI_IMAGES as Big[], credits = FI_CREDITS, creditsNote, idPrefix = 'fi-h' } = Astro.props;
 const srcset = (f: string) => [1200, 1800, 2400].map((w) => `${f}-${w}.webp ${w}w`).join(', ');
 const srcsetM = (f: string) => [684, 1026, 1368].map((w) => `${f}-${w}.webp ${w}w`).join(', ');
 const MOBILE = '(max-width: 1023.98px)';
@@ -58,20 +59,11 @@ const MOBILE = '(max-width: 1023.98px)';
 			))}
 		</div>
 		); })()}
-		{/* S285: the credits at the end of the page, under the 2 large images */}
+		{/* S285: the credits at the end of the page, under the 2 large images.
+		    V31, S353: the "Credits:" paragraph is replaced by the folding block (components/GameCredits.astro), same place,
+		    same space above; nothing at all when the page has no credits. */}
 		{i === images.length - 1 && credits.length > 0 && (
-			<p class="mt-title text-sm text-muted">
-				{/* V26, S312: one line per credit, normal line spacing */}
-				{credits.map((line) => (
-					<span class="block">
-						{line.map((part) =>
-							typeof part === 'string' ? part : (
-								<a href={part.href} target="_blank" rel="noopener" class="font-semibold text-accent-text">{part.text}<span class="ext-arr" aria-hidden="true">↗</span></a>
-							),
-						)}
-					</span>
-				))}
-			</p>
+			<GameCredits credits={credits} note={creditsNote} id={idPrefix} />
 		)}
 	</section>
 ))}

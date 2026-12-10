@@ -84,4 +84,10 @@ const text = tone === 'footer' ? 'text-white/70' : 'text-muted';
 		.cv-dl-link:hover { color: var(--color-accent-hover); }
 		.cv-dl-foot:hover { color: var(--color-footer-ink); }
 	}
+	/* V31, S362: touch screens (hover: none): the CV link of the pages takes the hover colour at once when touched,
+	   then goes back in 300 ms (ease-out); no grey flash. The footer variant (.cv-dl-foot) does not change. */
+	@media (hover: none) {
+		.cv-dl-link:not(.cv-dl-foot) { -webkit-tap-highlight-color: transparent; transition: color 300ms ease-out; }
+		.cv-dl-link:not(.cv-dl-foot):active { color: var(--color-accent-hover); transition: none; }
+	}
 </style>
