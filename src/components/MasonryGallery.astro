@@ -57,7 +57,7 @@ const wideSrcset = (url: string, w: number) =>
 	layout === 'phone' && tall.length > 0 && (
 		<div class:list={['pg', { 'pg-carousel': carousel }]} style={`--pg-max: ${caseMax}px`}>
 			{tall.map(({ url, size }, i) => (
-				<figure class:list={['pg-card', { 'mg-framed': framed }]}>
+				<figure class:list={['pg-card img-skeleton img-skeleton-box', { 'mg-framed': framed }]}>
 					<img
 						src={up(url) ? up(url).card[2][1] : shotSrc(url, size)}
 						srcset={up(url) ? srcset(up(url).card) : shotSrcset(url, size)}
@@ -90,7 +90,7 @@ const wideSrcset = (url: string, w: number) =>
 		<div class="mg" data-mg>
 			{tall.map(({ url, size }, i) => (
 				<figure
-					class:list={['mg-card', { 'mg-framed': framed }]}
+					class:list={['mg-card img-skeleton img-skeleton-box', { 'mg-framed': framed }]}
 					data-w={size?.[0]}
 					data-h={size?.[1]}
 					style={size ? `aspect-ratio: ${size[0]} / ${size[1]}; max-width: ${size[0]}px` : undefined}
@@ -169,6 +169,7 @@ const wideSrcset = (url: string, w: number) =>
 	wide.length > 0 && (
 		<div class:list={['mg-wide', { 'mt-10': tall.length > 0 }]}>
 			{wide.map(({ url, size }) => (
+				<div class="mg-wide-box img-skeleton img-skeleton-box" style={`max-width: min(100%, ${size![0]}px)`}>
 				<img
 					src={url.includes('/upload/') ? cld(url, 'c_limit,w_2000,q_100,f_auto,fl_progressive') : url}
 					srcset={wideSrcset(url, size![0])}
@@ -188,6 +189,7 @@ const wideSrcset = (url: string, w: number) =>
 					role="button"
 					aria-label={`${alt}: open image full size`}
 				/>
+				</div>
 			))}
 		</div>
 	)
@@ -226,6 +228,10 @@ const wideSrcset = (url: string, w: number) =>
 		overflow: hidden;
 		border-radius: var(--radius-box);
 		corner-shape: superellipse(3);
+	}
+	/* V33, S368: while the image loads, the loading effect (global.css); once loaded, the same quiet
+	   background as before (seen only where a capture is shorter than its case). */
+	.pg-card.is-loaded {
 		background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 	}
 	/* V15, S178 c: from 640 px, identical cases the size of a phone screen, 375 x 812 (was 375 x 800);
@@ -276,8 +282,11 @@ const wideSrcset = (url: string, w: number) =>
 		overflow: hidden;
 		border-radius: var(--radius-box);
 		corner-shape: superellipse(3);
-		/* Quiet placeholder while the image loads; the card already has the
-		   image’s exact shape, so nothing moves when it arrives. */
+	}
+	/* V33, S368: while the image loads, the loading effect (global.css) replaces the quiet placeholder
+	   (the card already has the image’s exact shape, so nothing moves when it arrives); once loaded,
+	   the same background as before. */
+	.mg-card.is-loaded {
 		background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 	}
 	/* étape 17, ajout 1: the 1 px outline is gone; the soft shadow stays. */
@@ -298,6 +307,13 @@ const wideSrcset = (url: string, w: number) =>
 		gap: 40px;
 	}
 	.mg-wide > img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	/* V33, S368: each wide image in a box of the loading effect (global.css), the image's size and place */
+	.mg-wide-box { width: 100%; }
+	.mg-wide-box > img {
 		display: block;
 		width: 100%;
 		height: auto;

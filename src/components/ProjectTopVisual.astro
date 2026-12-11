@@ -52,7 +52,8 @@ const dd = (d: { name: string; x: number; y: number; r: number; s: number; orang
 						<p class="ptv-t">{c.title}</p>
 						<p class="ptv-d">{c.desc}</p>
 					</figcaption>
-					<img src={c.src} width={c.w / 2} height={c.h / 2} alt={c.alt} loading="eager" decoding="async" class="ptv-img" />
+					{/* V33, S368: loading effect (global.css); the box takes the image's 12 px top space and 6 px corners */}
+					<div class="ptv-iw img-skeleton img-skeleton-box"><img src={c.src} width={c.w / 2} height={c.h / 2} alt={c.alt} loading="eager" decoding="async" class="ptv-img" /></div>
 				</figure>
 			))}
 			<div class="ptv-pill radius-box" style={`left:${L.pill.x}px;top:${L.pill.y}px;${L.pill.w ? `width:${L.pill.w}px;` : ''}${L.pill.bg ? `--pill-bg:${L.pill.bg};` : ''}`}>
@@ -149,8 +150,12 @@ const dd = (d: { name: string; x: number; y: number; r: number; s: number; orang
 		display: block;
 		width: 100%;
 		height: auto;
-		margin-top: 12px;
 		border-radius: 6px; /* concentric with the 16 px card */
+	}
+	/* V33, S368: the box of the loading effect, in the image's place (its 12 px top space moved here) */
+	.ptv-iw {
+		margin-top: 12px;
+		border-radius: 6px;
 	}
 	/* pill: white, 16 px squircle, soft shadow */
 	.ptv-pill {

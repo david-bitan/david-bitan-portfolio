@@ -599,8 +599,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 											tabindex="0"
 											role="button"
 											aria-label={`${project.title}: open image full size`}
-											onload="this.parentElement.classList.add('is-loaded')"
-											onerror="this.parentElement.classList.add('is-loaded')"
 										/>
 									</div>
 								))}
@@ -657,8 +655,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 												tabindex="0"
 												role="button"
 												aria-label={`${project.title}: open image full size`}
-												onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
-												onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
 											/></picture>}
 											{/* V17, S203 + S204 + S205: Wochat business card (branding-04) and UI/UX ui-ux-09: the
 											    enlarged files (boostImages.ts), AVIF first, WebP for the other browsers; in the page
@@ -684,8 +680,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 												tabindex="0"
 												role="button"
 												aria-label={`${project.title}: open image full size`}
-												onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
-												onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
 											/></picture>}
 											{!gtSr(url) && !boost(url) && <img
 												src={gtEnlarged(url) ? `/gamingtech/${fileName(url)}-1200.webp` : cld(url, FULL)}
@@ -707,8 +701,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 												tabindex="0"
 												role="button"
 												aria-label={`${project.title}: open image full size`}
-												onload="this.parentElement.classList.add('is-loaded')"
-												onerror="this.parentElement.classList.add('is-loaded')"
 											/>}
 										</div>
 									))}
@@ -734,8 +726,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 														tabindex="0"
 														role="button"
 														aria-label={`${project.title}: open image full size`}
-														onload="this.parentElement.classList.add('is-loaded')"
-														onerror="this.parentElement.classList.add('is-loaded')"
 													/>
 												</div>
 											))}
@@ -799,8 +789,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 															tabindex="0"
 															role="button"
 															aria-label={`${project.title}: open image full size`}
-															onload="this.closest('[data-desktop-item]').classList.add('is-loaded')"
-															onerror="this.closest('[data-desktop-item]').classList.add('is-loaded')"
 														/></picture>
 													</div>
 												))}
@@ -828,21 +816,7 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 	<div class="sec-gap"></div>
 
 	<style is:global>
-		/* Skeleton shimmer for image containers. Wrapper shows a pulsing gradient
-		   while the HD image loads underneath (opacity:0), then fades in on load.
-		   Preserves 100% source quality — placeholder is purely visual. Applied on
-		   desktop stack items + Other zone items. Mobile grid skipped (script
-		   mutation interferes; parked for future LQIP blur-up if needed). */
-		.img-skeleton {
-			position: relative;
-			background: linear-gradient(90deg,
-				color-mix(in srgb, var(--color-ink) 4%, transparent) 0%,
-				color-mix(in srgb, var(--color-ink) 9%, transparent) 50%,
-				color-mix(in srgb, var(--color-ink) 4%, transparent) 100%);
-			background-size: 200% 100%;
-			animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
-			min-height: 200px;
-		}
+		/* V33, S368: the image loading effect (.img-skeleton) is now in styles/global.css, for the whole site. */
 		/* V19, S218: mobile (< 640 px) only, 4 lines + "… Read more" (7 pages). The whole
 		   text stays in the page; the clamp is set by the script only when the text is
 		   longer than 4 lines (class is-clamped). The browser ellipsis takes the colour
@@ -922,29 +896,6 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		.trado-pair-item { flex: 1 1 0; min-width: 0; }
 		/* V19, S221: mobile (< 640 px), one banner per line, full width; same 40 px gap as the stack */
 		@media (max-width: 639.98px) { .trado-pair { flex-direction: column; } .trado-pair-item { flex: 0 0 auto; } }
-		/* V13 ajout 2, S165.6: "> picture > img" = the GamingTech banners wrapped in a <picture> */
-		.img-skeleton > img, .img-skeleton > picture > img {
-			opacity: 0;
-			transition: opacity 0.4s ease-out;
-			position: relative;
-			z-index: 1;
-		}
-		.img-skeleton.is-loaded {
-			animation: none;
-			background: transparent;
-			min-height: 0;
-		}
-		.img-skeleton.is-loaded > img, .img-skeleton.is-loaded > picture > img {
-			opacity: 1;
-		}
-		@keyframes img-skeleton-shimmer {
-			0%   { background-position: 200% 0; }
-			100% { background-position: -200% 0; }
-		}
-		@media (prefers-reduced-motion: reduce) {
-			.img-skeleton { animation: none; }
-			.img-skeleton > img, .img-skeleton > picture > img { transition: none; }
-		}
 
 		/* V15, S178: desktop captures, from 640 px (tablet, laptop, desktop): 2 per row, every case
 		   the same size (16:10), the image fills it from its top (the bottom is cut); a click opens

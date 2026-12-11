@@ -29,7 +29,8 @@ import { aiLabProjects } from '../data/aiLabProjects';
 					href={project.cardHref ?? `/lab/${project.slug}`}
 					class:list={['ai-lab-card group block overflow-hidden rounded-md bg-card', { 'is-portfolio': project.slug === 'portfolio-colophon' }]}
 				>
-					<div class="aspect-[4/3] overflow-hidden">
+					{/* V33, S368: loading effect (global.css) */}
+					<div class="img-skeleton img-skeleton-box aspect-[4/3] overflow-hidden">
 						<img
 							src={project.thumbnail}
 							alt={project.title}

@@ -35,7 +35,8 @@ const soon = {
 		{games.map((project) => <ProjectCard project={project} />)}
 		{/* V29 ajout 9, S357: same structure and classes as ProjectCard, without the link and the hover zoom */}
 		<div class="block overflow-hidden rounded-md bg-card">
-			<div class="relative aspect-[4/3] overflow-hidden">
+			{/* V33, S368: loading effect (global.css) */}
+			<div class="img-skeleton img-skeleton-box relative aspect-[4/3] overflow-hidden">
 				<img src={soon.img} alt={soon.alt} width="1200" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover object-top" />
 				{/* the tag is code over the picture, not in the file: removed the day the game comes out */}
 				<span class="soon-tag">Coming soon</span>
@@ -54,6 +55,7 @@ const soon = {
 	   white Manrope 12 px / 600; no outline, no shadow, does not move. */
 	.soon-tag {
 		position: absolute;
+		z-index: 2; /* V33, S368: stays over the picture, which is now raised by the loading effect (z-index 1) */
 		top: 12px;
 		right: 12px;
 		display: flex;

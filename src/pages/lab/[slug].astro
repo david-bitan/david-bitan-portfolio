@@ -66,6 +66,7 @@ const projectJsonLd = {
 
 const ds = project.designSystem;
 import MasonryGallery from '../../components/MasonryGallery.astro';
+import { imageSizes } from '../../data/imageSizes'; // V33, S368: size of the gallery captures
 import ScreensButton from '../../components/ScreensButton.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ZoneFilters from '../../components/ZoneFilters.astro';
@@ -330,9 +331,12 @@ const visual = topLayouts[project.slug];
 		<div id="screens" class="gap-cards grid grid-cols-1 sm:grid-cols-2 scroll-mt-28">
 			{
 				project.gallery.map((src, i) => (
-					<div class="ai-lab-shot block overflow-hidden rounded-md bg-card sm:aspect-[16/10]">
+					<div class="ai-lab-shot img-skeleton img-skeleton-box block overflow-hidden rounded-md bg-card sm:aspect-[16/10]">
+						{/* V33, S368: loading effect (global.css); width and height known before loading (imageSizes.ts) */}
 						<img
 							src={light1x(src) ?? src}
+							width={imageSizes[src]?.[0]}
+							height={imageSizes[src]?.[1]}
 							srcset={light1x(src) ? `${light1x(src)} 1x, ${src} 2x` : undefined}
 							data-lb-src={light1x(src) ? src : undefined}
 							alt={`${project.title}: screenshot ${i + 1}`}
