@@ -127,6 +127,50 @@ const personJsonLd = {
 				document.documentElement.style.scrollBehavior = 'auto';
 			}
 		</script>
+		<script is:inline>
+			// V33, S368: the loading effect of every content image (.img-skeleton, global.css), one script for the
+			// whole site. The first <img> of each .img-skeleton box is watched as soon as the page parser adds it:
+			// when it has loaded (or failed), the box gets "is-loaded" (the pulse stops, the image fades in).
+			// S368 2.3.5: an image already in the browser cache shows at once, with no fade ("img-skeleton-instant"):
+			// ready when added, ready before the first paint, ready within 120 ms, or loaded off screen.
+			(function () {
+				var painted = false;
+				requestAnimationFrame(function () { requestAnimationFrame(function () { painted = true; }); });
+				function seen(el) {
+					var r = el.getBoundingClientRect();
+					return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+				}
+				function done(box, instant) {
+					if (instant) box.classList.add('img-skeleton-instant');
+					box.classList.add('is-loaded');
+				}
+				function watch(img) {
+					var box = img.closest('.img-skeleton');
+					if (!box || img._sk || box.querySelector('img') !== img) return;
+					img._sk = 1;
+					if (img.complete && img.naturalWidth) { done(box, true); return; }
+					var t = performance.now();
+					var end = function () {
+						img.removeEventListener('load', end);
+						img.removeEventListener('error', end);
+						done(box, !painted || performance.now() - t < 120 || !seen(box));
+					};
+					img.addEventListener('load', end);
+					img.addEventListener('error', end);
+				}
+				function scan(n) {
+					if (n.nodeType !== 1) return;
+					if (n.tagName === 'IMG') watch(n);
+					else if (n.querySelectorAll) n.querySelectorAll('.img-skeleton img').forEach(watch);
+				}
+				new MutationObserver(function (list) {
+					list.forEach(function (m) { m.addedNodes.forEach(scan); });
+				}).observe(document.documentElement, { childList: true, subtree: true });
+			})();
+		</script>
+		{/* V33 ajout 1 (yes of David to "À valider 1"): without JavaScript, the images of the loading effect show at once
+		    (no fade-in, no pulse). Read by the browser only when JavaScript is off: nothing changes when it works. */}
+		<noscript><style is:inline>html .img-skeleton { animation: none; background: transparent; min-height: 0; } html .img-skeleton > img, html .img-skeleton > picture > img { opacity: 1; transition: none; }</style></noscript>
 	</head>
 	<body>
 		<a href="#main" class="skip-link">Skip to content</a>

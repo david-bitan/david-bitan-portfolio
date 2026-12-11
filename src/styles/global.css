@@ -840,3 +840,55 @@ section[data-zone-label="Gallery"] .narrow-masonry > [data-desktop-item] {
   .zf-leave,
   .zf-leave.is-stuck { transition: none !important; }
 }
+
+/* V33, S368: the image loading effect, moved here from pages/work/[slug].astro (same rules, word for word),
+   so that every page has the same one. Watched by the script of layouts/Layout.astro. */
+/* Skeleton shimmer for image containers. Wrapper shows a pulsing gradient
+   while the HD image loads underneath (opacity:0), then fades in on load.
+   Preserves 100% source quality — placeholder is purely visual. Applied on
+   desktop stack items + Other zone items. Mobile grid skipped (script
+   mutation interferes; parked for future LQIP blur-up if needed). */
+.img-skeleton {
+  position: relative;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--color-ink) 4%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 9%, transparent) 50%,
+    color-mix(in srgb, var(--color-ink) 4%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
+  min-height: 200px;
+}
+/* V13 ajout 2, S165.6: "> picture > img" = the GamingTech banners wrapped in a <picture> */
+.img-skeleton > img, .img-skeleton > picture > img {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  position: relative;
+  z-index: 1;
+}
+.img-skeleton.is-loaded {
+  animation: none;
+  background: transparent;
+  min-height: 0;
+}
+.img-skeleton.is-loaded > img, .img-skeleton.is-loaded > picture > img {
+  opacity: 1;
+}
+@keyframes img-skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-skeleton { animation: none; }
+  .img-skeleton > img, .img-skeleton > picture > img { transition: none; }
+}
+/* V33, S368 (new): a box that already has the exact shape of its image (width and height known before
+   loading): no 200 px minimum height, and the image's z-index stays inside the box (nothing drawn over
+   the box, such as a tag or a contour, goes under the image). */
+.img-skeleton-box {
+  min-height: 0;
+  isolation: isolate;
+}
+/* V33, S368 2.3.5: an image already in the browser cache shows at once, without the fade. */
+.img-skeleton.img-skeleton-instant > img, .img-skeleton.img-skeleton-instant > picture > img {
+  transition: none;
+}

@@ -50,6 +50,8 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 						data-category={item.category}
 						class="craft-figure min-w-0 scroll-mt-48"
 					>
+						{/* V33, S368: loading effect (global.css): the box has the thumbnail's square shape and corners */}
+						<div class="img-skeleton img-skeleton-box rounded-md">
 						<img
 							src={sq(item.image, 600)}
 							srcset={`${sq(item.image, 300)} 300w, ${sq(item.image, 400)} 400w, ${sq(item.image, 600)} 600w, ${sq(item.image, 800)} 800w`}
@@ -70,6 +72,7 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 							data-lb-thumb125={boost(item.image) ? '1' : undefined}
 							class="craft-thumb block aspect-square h-auto w-full cursor-zoom-in rounded-md bg-card object-cover"
 						/>
+						</div>
 						<figcaption class="craft-cap">
 							<h2 class="craft-title min-w-0 max-w-full break-words font-bold tracking-tight text-ink">{item.title}</h2>
 							<span class="craft-label text-sm text-muted">

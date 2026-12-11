@@ -44,7 +44,7 @@ const track = [...items, ...items];
 				{
 					track.map((item, i) => (
 						<li class="craft-tile shrink-0" aria-hidden={i >= items.length ? 'true' : undefined}>
-							<a href={`/craft#${item.slug}`} class="group block overflow-hidden rounded-md bg-card" draggable="false" tabindex={i >= items.length ? -1 : undefined}>
+							<a href={`/craft#${item.slug}`} class="img-skeleton img-skeleton-box group block overflow-hidden rounded-md bg-card" draggable="false" tabindex={i >= items.length ? -1 : undefined}>
 								<img
 									src={sq(item.image, 400)}
 									srcset={`${sq(item.image, 300)} 300w, ${sq(item.image, 400)} 400w, ${sq(item.image, 600)} 600w`}

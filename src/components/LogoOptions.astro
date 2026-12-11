@@ -25,7 +25,8 @@ const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 7
 <section class="zone-sec zone-first lo-sec" aria-label="Logo options">
 	{BLOCKS.map((b, i) => (
 		<div class="lo-block">
-			<picture>
+			{/* V33, S368: loading effect (global.css): the <picture> is the box, with the image's corners */}
+			<picture class="lo-pic img-skeleton img-skeleton-box">
 				<source type="image/avif" srcset={set(`${b.id}-mockup`, MOCK_W, 'avif')} sizes={MOCK_SIZES} />
 				{/* V23 ajout 6, S269.25: the 4 mockups open in the site's viewer (Lightbox.astro), 1 / 4 to 4 / 4;
 				    opened 15 % larger than in the page, never taller than 760 px (data-lb-grow, data-lb-maxh).
@@ -37,7 +38,7 @@ const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 7
 			<div class="lo-pair">
 				{[[b.h, 'horizontal version on dark blue and on white'], [b.s, 'stacked version on dark blue and on white']].map(([n, what]) => (
 					<div class="lo-line">
-						<picture>
+						<picture class="lo-pic img-skeleton img-skeleton-box">
 							<source type="image/avif" srcset={set(n, VER_W, 'avif')} sizes={VER_SIZES} />
 							<img class="lo-img" src={`${L}/${n}-1080.webp`} srcset={set(n, VER_W, 'webp')} sizes={VER_SIZES} width="2200" height="1375" alt={`Logo option: ${b.name}, ${what}`} loading="lazy" decoding="async" />
 						</picture>
@@ -51,6 +52,8 @@ const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 7
 <style is:global>
 	.lo-sec { display: flex; flex-direction: column; gap: var(--sp-sec); }
 	.lo-img { display: block; width: 100%; height: auto; border-radius: var(--radius-box); }
+	/* V33, S368: the box of the loading effect, same shape as the image */
+	.lo-pic { display: block; border-radius: var(--radius-box); }
 	.lo-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-cards); margin-top: var(--sp-cards); }
 	@media (min-width: 640px) { .lo-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	.lo-line { position: relative; border-radius: var(--radius-box); }
@@ -63,6 +66,6 @@ const VER_SIZES = '(min-width: 1248px) 588px, (min-width: 768px) calc((100vw - 7
 		pointer-events: none;
 	}
 	@supports (corner-shape: superellipse(3)) {
-		.lo-img, .lo-line, .lo-line::after { corner-shape: superellipse(3); }
+		.lo-img, .lo-line, .lo-line::after, .lo-pic { corner-shape: superellipse(3); }
 	}
 </style>
