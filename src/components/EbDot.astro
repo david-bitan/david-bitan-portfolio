@@ -1,0 +1,18 @@
+---
+// V34, point 3 (v34.md) + ajout 1 + ajout 2, point 7: the separator between the 2 parts of a small label
+// (« FITNESS · 2026 »): a small round DRAWN in CSS (not the « · » of the font, too small), the colour of the text
+// of the line, no outline. Hidden from screen readers (aria-hidden); for them, a real separator, a comma read
+// between the 2 parts (sr-only). Look: styles/global.css, classes .eb-dot and .eb-dot-<size>.
+// `size`: card (11 px capitals of the home cards), lab (14 px capitals of the AI Lab pages), craft (14 px, Craft
+// page), about (18 px, About page). `prev` / `next`: the 2 parts, so the spaces are measured on the VISIBLE
+// letters (3.3): from the ink of the last letter before the round, and to the ink of the first letter after it
+// (data/ebBearings.ts, ebMargins). `small`: Game UI cards only, the margins for the 10.5 px text too (ajout 3 v2,
+// method 1, used by global.css when the card is narrow). `class`: extra classes.
+import { ebMargins, EB_CARD_SMALL_FS, type EbSize } from '../data/ebBearings';
+interface Props { size: EbSize; prev: string; next: string; small?: boolean; class?: string }
+const { size, prev, next, small, class: cls } = Astro.props;
+const m = ebMargins(size, prev, next);
+const sm = small ? ebMargins(size, prev, next, EB_CARD_SMALL_FS) : null;
+const style = `--eb-ml:${m.ml}px;--eb-mr:${m.mr}px` + (sm ? `;--eb-ml-sm:${sm.ml}px;--eb-mr-sm:${sm.mr}px` : '');
+---
+<span class="sr-only">, </span><span class:list={['eb-dot', `eb-dot-${size}`, cls]} style={style} aria-hidden="true"></span>

@@ -1,0 +1,31 @@
+---
+// V34, point 5.4.1 (v34.md) + ajout 2, point 4: top of the O-Box 404 page, a grey block IN PLACE of the video and its composition (FloatingIslandsVideo.astro is NOT used: with no video it would
+// show a poster in a phone). Same place and same size as the zone of Pirate Stash Isles (.fi-zone of
+// FloatingIslandsVideo.astro, its values copied here): phones (< 640 px) the shape of the phone (932:1964), the
+// width of the content; from 640 px the 600:440 zone (750 x 550 at 1 440 px), 750 px at most and centred on
+// tablets; desktop (>= 1 024 px) right of the 450 px text column (--f), its top on the top of the tallest letter
+// of the title (--glyph), both set by the script of ProjectTopVisual.astro. Style of the empty blocks (5.4.3):
+// the grey of the Scope box (.game-box), 16 px squircle corners (radius-box), no outline. No text (ajout 3 v2,
+// point 1.4: David, « Il n'y a pas besoin de mettre coming soon ou quoi que ce soit »).
+---
+
+<div class="gsv-top">
+	<div class="gsv-zone game-soon radius-box" aria-hidden="true"></div>
+</div>
+
+<style>
+	.gsv-zone { width: 100%; aspect-ratio: 932 / 1964; }
+	@media (min-width: 640px) {
+		.gsv-zone { aspect-ratio: 600 / 440; }
+	}
+	@media (max-width: 1023.98px) {
+		.gsv-top { margin-top: var(--sp-title); }
+		.gsv-zone { max-width: 750px; margin-inline: auto; }
+	}
+	@media (min-width: 1024px) {
+		/* Demande de David n° 2 (14/12, 14:18): the block never touches the Scope box on its left: a space between them
+		   (--sp-cards, 24 px on desktop, the space between 2 cards) and the block made smaller in proportion (same
+		   600:440 shape, right edge unchanged). */
+		.gsv-top { position: relative; padding-top: var(--glyph, 8px); padding-left: calc(450px * var(--f, 1) + var(--sp-cards)); pointer-events: none; }
+	}
+</style>

@@ -1,0 +1,33 @@
+---
+// V34, point 5.4.2 (v34.md) + ajout 2, point 6 + ajout 3 v2, point 1 (answer of David to question 2): bottom of the
+// O-Box 404 page, until the real images come (then the gallery, the assets, the design system and the credits, as on
+// the 2 other game pages). Same titles, same order and same layout as Pirate Stash Isles: "Mobile" then a grey block
+// (id="screens": the "See the screens" button leads here), "Game assets" then a grey block, "Design System Foundation"
+// then a grey block, and the credits: a grey block under it (on Pirate Stash Isles the credits are in that last zone,
+// under its image). Same section markup as the real zones (zone-sec, zone-first on the first one: same spaces).
+// Grey blocks: no text (ajout 3 v2, 1.4), 320 px high on tablet and desktop, 200 px on phones, 96 px for the credits
+// (1.5); the grey of the Scope box, squircle corners, no outline (.game-soon + radius-box, global.css).
+const ZONES = [
+	{ title: 'Mobile', id: 'screens' },
+	{ title: 'Game assets' },
+	{ title: 'Design System Foundation', credits: true },
+];
+---
+
+{ZONES.map((z, i) => (
+	<section id={z.id} class:list={['zone-sec mx-auto max-w-[1200px]', { 'zone-first': i === 0, 'scroll-mt-32': !!z.id }]} aria-labelledby={`obox-z-${i}`} data-reveal>
+		<header class="grid grid-cols-12 gap-y-3 sm:gap-8">
+			<h2 id={`obox-z-${i}`} class="col-span-12 text-3xl font-extrabold tracking-tight text-ink sm:col-span-4 sm:text-4xl">{z.title}</h2>
+		</header>
+		<div class="gsb mt-title game-soon radius-box" aria-hidden="true"></div>
+		{z.credits && <div class="gsb-credits mt-title game-soon radius-box" aria-hidden="true"></div>}
+	</section>
+))}
+
+<style>
+	.gsb { height: 200px; }
+	@media (min-width: 640px) {
+		.gsb { height: 320px; }
+	}
+	.gsb-credits { height: 96px; }
+</style>

@@ -7,12 +7,14 @@
 import ProjectCard from './ProjectCard.astro';
 import { allProjects } from '../data/allProjects';
 import { GAMES } from '../data/caseLines';
+import EbDot from './EbDot.astro'; // V34, point 3
 const games = GAMES.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean);
 // V29 ajout 9, S357: the 3rd game, "Coming soon". Not a project (no page, no link, no filter, no sitemap):
 // only this card, the same look as ProjectCard but a plain block, not clickable, no hover zoom.
 const soon = {
 	title: 'Path of Secrets',
 	desc: 'Legacy of the Elemental Seal',
+	eyebrow: 'Hybrid-casual · Puzzle RPG', // V34, point 1.3.4 (ajout 2, 2.5: normal case, the style sets the capitals)
 	img: '/path-of-secrets/path-of-secrets-card.webp',
 	alt: 'An explorer holding a map and a compass beside a griffin, with a small fennec in goggles on his shoulder',
 };
@@ -41,8 +43,12 @@ const soon = {
 				{/* the tag is code over the picture, not in the file: removed the day the game comes out */}
 				<span class="soon-tag">Coming soon</span>
 			</div>
-			<div class="p-4">
-				<h3 class="text-base font-bold tracking-tight">{soon.title}</h3>
+			<div class="p-4 eb-cq">{/* V34 ajout 3 v2, point 2.1: size container, as ProjectCard.astro */}
+				{/* V34, point 1: the genre label above the title, as on the other cards of the section */}
+				<p class="eb-label text-[11px] font-semibold uppercase tracking-widest text-accent-text">
+					{soon.eyebrow.split(' · ').map((part, i, all) => <>{i > 0 && <EbDot size="card" prev={all[i - 1]} next={part} small />}{part}</>)}
+				</p>
+				<h3 class="mt-1.5 text-base font-bold tracking-tight">{soon.title}</h3>
 				<p class="mt-1.5 line-clamp-2 text-sm text-muted">{soon.desc}</p>
 			</div>
 		</div>

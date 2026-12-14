@@ -56,6 +56,12 @@ export interface FullProject {
 	tags: string[];
 	featured: boolean;
 	orientation: 'portrait' | 'landscape';
+	/** V34, point 1 (ajout 2, 2.5): genre label above the title of a Game UI card, written like the AI Lab
+	 *  eyebrows (normal case, the style sets the capitals; the parts are split on " · "). Shown only if present. */
+	eyebrow?: string;
+	/** V34, point 4.3 (ajout 2, point 3): the card keeps its 4:3 picture area but shows no image (no <img>, no
+	 *  loading effect): an empty area in the card colour. The image comes later in an ajout. */
+	noCardImage?: boolean;
 }
 
 // Sourced from ../portfolio-cms-v2.xlsx (Projects sheet). full_desc entries
@@ -794,7 +800,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI', 'UI/UX'],
-		shortDesc: `A spin-and-build game. I led its UI, UX and AI build.`, // V29 ajout 4, S345: short text validated by David on 08/12
+		shortDesc: `A sky village to build. I led its UI, UX and AI build.`, // V34, point 2.1 (was V29 ajout 4, S345: "A spin-and-build game. …")
+		eyebrow: 'Casual · Spin-and-build', // V34, point 1.3.1
 		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
 		scope: [
@@ -813,7 +820,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 			},
 			{
 				heading: 'Role',
-				body: `Game concept, UX, UI design and art direction. I defined the core loop, the screen flow and the design rules, and reviewed every element. Claude executed my instructions; I made the fine adjustments myself in Figma, where a hand edit is faster than a prompt.`,
+				// V34, point 6.1: "design system" added to the first sentence, one sentence added at the end
+				body: `Game concept, UX, UI design, design system and art direction. I defined the core loop, the screen flow and the design rules, and reviewed every element. Claude executed my instructions; I made the fine adjustments myself in Figma, where a hand edit is faster than a prompt. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
 			},
 			{
 				heading: 'Approach',
@@ -836,10 +844,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 				heading: 'How I used AI',
 				body: `I can illustrate this kind of art by hand, but AI image generation renders fine detail (textures, materials, reflections) much faster, so I kept my time for the design decisions. I generated the illustrations inside Figma, then cleaned up, color-corrected and assembled every image. Claude helped me build the layouts and the video, following my rules. Every decision and final approval was mine.`,
 			},
-			{
-				heading: 'What I took from it',
-				body: `Setting the rules up front made everything faster: I validated each new screen and asset against them instead of judging case by case.`,
-			},
+			// V34, point 6.2: the block "What I took from it" is removed (David does not want it any more). Its text was:
+			// `Setting the rules up front made everything faster: I validated each new screen and asset against them instead of judging case by case.`
 		],
 		// S283 c 1: phone screens without the word "mobile" in their names -> the Mobile zone
 		imageDeviceOverrides: { 'floating-islands-screen-': 'mobile' },
@@ -882,7 +888,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI'],
-		shortDesc: `A pirate merge game. I led its UI, UX and AI build.`, // V28 ajout 1, S332 (David, 08/12 10:10)
+		shortDesc: `A pirate loot trader. I led its UI, UX and AI build.`, // V34, point 2.2 (was V28 ajout 1, S332: "A pirate merge game. …")
+		eyebrow: 'Casual · Merge', // V34, point 1.3.2
 		thumbnail: '/pirate-stash-isles/pirate-stash-isles-card.jpg',
 		cardThumb: '/pirate-stash-isles/pirate-stash-isles-card.webp',
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
@@ -901,7 +908,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 			},
 			{
 				heading: 'Role',
-				body: `Game concept, UX, UI design and art direction. I defined the mechanics, the screen flows and the design rules, and reviewed every screen. Claude laid out the screens in Figma following my instructions; I made the fine adjustments myself, including new character poses edited with Figma's AI.`,
+				// V34, point 6.1: "design system" added to the first sentence, one sentence added at the end
+				body: `Game concept, UX, UI design, design system and art direction. I defined the mechanics, the screen flows and the design rules, and reviewed every screen. Claude laid out the screens in Figma following my instructions; I made the fine adjustments myself, including new character poses edited with Figma's AI. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
 			},
 			{
 				heading: 'Approach',
@@ -923,10 +931,8 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 				heading: 'How I used AI',
 				body: `I generated the illustrations in Figma and set one finishing recipe for all of them: the same clarity correction, upscaling for any image that looked soft at full size, and a separate shadow under each 3D object. When a validated character needed a new pose, I edited the existing image with a prompt instead of generating a new one, to keep the same face and outfit. Claude laid out the screens and built the video following my rules. I made every decision and gave the final approval.`,
 			},
-			{
-				heading: 'What I took from it',
-				body: `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`,
-			},
+			// V34, point 6.2: the block "What I took from it" is removed (David does not want it any more). Its text was:
+			// `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`
 		],
 		// V29, S335: the phone screens -> the Mobile zone, in the order of the consigne (08a before 08).
 		// V29 ajout 1, S340: 40 screens, 22f-contact-topics removed (its files are in hors-ligne\old-v29\).
@@ -977,5 +983,62 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		tags: ['Game UI', 'Mobile', 'Design System', 'AI'], // V29, S333 (as Floating Islands)
 		featured: false,
 		orientation: 'landscape',
+	},
+	// V34, points 4 and 5: new game "O-Box 404", 3rd card of the Game UI section (GAMES, caseLines.ts) and its page
+	// /games/o-box-404, on the model of Pirate Stash Isles. Texts of v34.md, word for word ("[XX]" as written: CL2 gives
+	// the numbers in an ajout). No image yet (point 4.3, choice A of David): noCardImage, no cardThumb, no
+	// imageDeviceOverrides, an empty gallery (ajout 2, points 2.1 to 2.4); the thumbnail is the site's default share
+	// image, used only for og:image and the JSON-LD, never shown on the card.
+	{
+		slug: 'o-box-404',
+		title: `O-Box 404`,
+		client: `Personal project`,
+		year: '2026',
+		category: 'Game UI',
+		categories: ['Game UI'],
+		shortDesc: `A robot drone courier. I led its UI, UX and AI build.`,
+		eyebrow: 'Hybrid-casual · Runner', // V34, point 1.3.3
+		thumbnail: '/og-image.png',
+		noCardImage: true,
+		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined [XX] mobile screens, [XX] robots and parts, the design system foundation behind them, and a gameplay video.`,
+		scope: [
+			`[XX] mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`Gameplay video`,
+			`[XX] robots and drone parts in 3D, in three rarity tiers`,
+			`Design System Foundation: buttons, type, colors, components`,
+		],
+		sections: [
+			{
+				heading: 'Context',
+				body: `After a spin-and-build game and a merge game, I wanted a third genre with a faster pace. I chose a hybrid-casual runner and wrote the brief myself: a core you understand in one second, upgrades between runs, and a delivery company that grows around the player.`,
+			},
+			{
+				heading: 'Role',
+				body: `Game concept, UX, UI design, design system and art direction. I defined the mechanics, the screen flows, the robot and the design rules, and reviewed every screen. Claude built the city, the robot and its drone in 3D and laid out the screens in Figma following my instructions; I made the fine adjustments myself. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
+			},
+			{
+				heading: 'Approach',
+				body: `As on any real product, I started with a competitive analysis of the leading hybrid-casual runners: what works, what frustrates players and what I could do better. Then I set my own rules. The road stays clear, so you spot parcels and obstacles in a second, and the detail goes on the rooftops, which you see the most from above. The orange robot is the only bright object on screen. Yellow buttons start a run, green buttons confirm or buy. Popups in the same flow keep the same size and position.`,
+			},
+			{
+				heading: 'Key challenge',
+				body: `Keeping the menus readable on a blue background. Blue panels disappeared on the blue screen, so I moved every window to a white panel and kept a pale blue area inside for the content. In the Garage, each rarity got its own color, azure for Rare, gold for Legendary and red for Mythic, and the selected card gets a thin navy border.`,
+			},
+			{
+				heading: 'What I shipped',
+				body: `[XX] screens covering the main loop and its side flows: loading, home, run, ring choice, level complete and failed, parcel opening, urgent delivery, garage with robots and parts, upgrades, neighborhood building, parcel collection, shop, starter pack, daily rewards, missions, settings and privacy.
+
+[XX] robots and drone parts rendered in 3D, a Design System Foundation page and a gameplay video.`,
+			},
+			{
+				heading: 'How I used AI',
+				body: `Claude built the city, the robot and the drone in three.js and rendered each image from code. I set the rules for every render: squircle shapes, even in 3D, one soft shadow under each object and the same clarity correction on every image. Claude laid out the screens in Figma and built the video following my rules. I made every decision and gave the final approval.`,
+			},
+		],
+		gallery: [], // ajout 2, point 2.2: the field must exist (the page reads its length)
+		tags: ['Game UI', 'Mobile', 'Design System', 'AI'],
+		featured: false,
+		orientation: 'landscape',
+		thumbAlt: 'O-Box 404', // ajout 2, point 2.4: no image is shown
 	},
 ];

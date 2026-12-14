@@ -10,6 +10,8 @@
  * expand transition).
  */
 import Layout from '../../layouts/Layout.astro';
+import EbDot from '../../components/EbDot.astro'; // V34 ajout 1
+import EbPair from '../../components/EbPair.astro'; // V34 ajout 3 v2, point 2.2
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import { aiLabProjects } from '../../data/aiLabProjects';
@@ -94,7 +96,8 @@ const visual = topLayouts[project.slug];
 		>
 
 		<p class="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">
-			{project.eyebrow.split(' · ').map((part, i) => <>{i > 0 && <span class="eb-gap"> </span>}{part}</>)}
+			{/* V34 ajout 1, point 1.1 (ajout 2, 7.1): the grey round of EbDot instead of the 16 px space */}
+			{project.eyebrow.split(' · ').map((part, i, all) => <>{i > 0 && <EbDot size="lab" prev={all[i - 1]} next={part} />}{part}</>)}
 		</p>
 		{/* Étape 14, ajout 1: the text on the left, the composition over the
 		    right part (desktop); phones: the composition under the text. */}
@@ -176,7 +179,7 @@ const visual = topLayouts[project.slug];
 		project.aiFeature && (
 			<section id="ai-feature" class="lab-sec mx-auto max-w-[1200px] scroll-mt-24 px-6 min-[1248px]:px-0" data-reveal>
 				<div class="box-line rounded-lg bg-card p-card">
-					<p class="text-sm font-semibold uppercase tracking-widest text-accent-text">{project.aiFeature.eyebrow.split(' · ').map((part, i) => <>{i > 0 && <span class="eb-gap"> </span>}{part}</>)}</p>
+					<p class="text-sm font-semibold uppercase tracking-widest text-accent-text">{/* V34 ajout 1, point 1.1 (ajout 2, 7.2): the orange round; ajout 3 v2, point 2.2: method 2 (EbPair) */}{(() => { const [a, ...rest] = project.aiFeature.eyebrow.split(' · '); return <EbPair size="lab" a={a} b={rest.join(' · ')} />; })()}</p>
 					<h2 class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{project.aiFeature.title}</h2>
 					<p class="mt-4 max-w-[68ch] proj-long leading-7">{project.aiFeature.lead}</p>
 					<a
