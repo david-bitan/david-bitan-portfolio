@@ -942,3 +942,19 @@ section[data-zone-label="Gallery"] .narrow-masonry > [data-desktop-item] {
 .img-skeleton.img-skeleton-instant > img, .img-skeleton.img-skeleton-instant > picture > img {
   transition: none;
 }
+/* V34, Demande de David n° 3 (14/12): the zoom of the thumbnails on hover (.thumb-hover-zoom, 900 ms) had become
+   instant since V33: the 2 rules above, stronger, replaced its transition. The zoom transition is written again
+   with them (the fade, or no fade for an image in cache), on every thumbnail that has the zoom; none when the
+   visitor asks for less motion. */
+.img-skeleton > img.thumb-hover-zoom, .img-skeleton > picture > img.thumb-hover-zoom {
+  transition: opacity 0.4s ease-out, transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.img-skeleton.img-skeleton-instant > img.thumb-hover-zoom, .img-skeleton.img-skeleton-instant > picture > img.thumb-hover-zoom {
+  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-skeleton > img.thumb-hover-zoom, .img-skeleton > picture > img.thumb-hover-zoom,
+  .img-skeleton.img-skeleton-instant > img.thumb-hover-zoom, .img-skeleton.img-skeleton-instant > picture > img.thumb-hover-zoom {
+    transition: none;
+  }
+}
