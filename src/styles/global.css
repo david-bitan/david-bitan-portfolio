@@ -198,7 +198,8 @@ select:not(:disabled) {
   .rounded-xl,
   .rounded-2xl,
   .rounded-3xl,
-  .radius-box {
+  .radius-box,
+  .game-box /* V34 ajout 4, point 2: the grey Scope box of the game pages, squircle too (David: every box, every game) */ {
     corner-shape: superellipse(3);
   }
 }

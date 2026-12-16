@@ -986,9 +986,10 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 	},
 	// V34, points 4 and 5: new game "O-Box 404", 3rd card of the Game UI section (GAMES, caseLines.ts) and its page
 	// /games/o-box-404, on the model of Pirate Stash Isles. Texts of v34.md, word for word ("[XX]" as written: CL2 gives
-	// the numbers in an ajout). No image yet (point 4.3, choice A of David): noCardImage, no cardThumb, no
-	// imageDeviceOverrides, an empty gallery (ajout 2, points 2.1 to 2.4); the thumbnail is the site's default share
-	// image, used only for og:image and the JSON-LD, never shown on the card.
+	// the numbers in an ajout). V34 ajout 4, point 1: the card image, exactly as Pirate Stash Isles (source
+	// consignes-CL1\o-box-404-vignette-descendue-1600.png, validated by David on 16/12, not retouched): the JPEG
+	// 1 600 x 1 200 (quality 92) is the share image (og:image, JSON-LD), the WebP 1 200 x 900 (quality 85) the card.
+	// Still no imageDeviceOverrides and an empty gallery (ajout 2, points 2.1 and 2.2): the page keeps its grey blocks.
 	{
 		slug: 'o-box-404',
 		title: `O-Box 404`,
@@ -998,8 +999,8 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		categories: ['Game UI'],
 		shortDesc: `A robot drone courier. I led its UI, UX and AI build.`,
 		eyebrow: 'Hybrid-casual · Runner', // V34, point 1.3.3
-		thumbnail: '/og-image.png',
-		noCardImage: true,
+		thumbnail: '/o-box-404/o-box-404-card.jpg', // V34 ajout 4, 1.3.2 (was '/og-image.png', and noCardImage: true)
+		cardThumb: '/o-box-404/o-box-404-card.webp', // V34 ajout 4, 1.3.3
 		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined [XX] mobile screens, [XX] robots and parts, the design system foundation behind them, and a gameplay video.`,
 		scope: [
 			`[XX] mobile screens at 1170 × 2532 (iPhone, @3x)`,
@@ -1039,6 +1040,6 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		tags: ['Game UI', 'Mobile', 'Design System', 'AI'],
 		featured: false,
 		orientation: 'landscape',
-		thumbAlt: 'O-Box 404', // ajout 2, point 2.4: no image is shown
+		thumbAlt: 'A small orange one-wheel robot racing along a seaside road to catch a gold coin, with a purple drone carrying parcels behind it', // V34 ajout 4, 1.3.4
 	},
 ];

@@ -75,7 +75,7 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 						/>
 						</div>
 						<figcaption class="craft-cap">
-							<h2 class="craft-title min-w-0 max-w-full break-words font-bold tracking-tight text-ink">{item.title}</h2>
+							<h2 class="craft-title min-w-0 max-w-full break-words font-bold tracking-tight text-ink"><span class="craft-title-in">{item.title}</span></h2>
 							<span class="craft-label text-sm text-muted">
 								<EbPair size="craft" a={item.category} b={item.year} />{/* V34 ajout 1, point 1.2 (ajout 2, 7.3): the round instead of the 16 px space; ajout 3 v2, point 2.2: method 2 (EbPair) */}
 							</span>
@@ -98,6 +98,15 @@ const sq = (url: string, w: number) => cld(url, `c_fill,ar_1:1,g_center,w_${w},q
 		   longest title; a row whose titles all fit on one line keeps no extra space.
 		   Filtered-out figures (.hidden) stay hidden. */
 		.craft-title { font-size: 14px; line-height: 17px; }
+		/* V34 ajout 4, point 3 (rule of David, 14/12): on the narrowest phones (cards under 121.5 px wide, about 320 px
+		   screens) « Hoverbike concept » was cut inside a word (« Hoverbike concep » then « t »). There, the titles get
+		   just small enough for it to fit (121.06 px wide at 14 px), the line height in the same proportion (17/14).
+		   The size follows the width of the title (cqw: 1 % of the title box, the width of the card), so the titles of
+		   one row (same width) keep the same size; from 121.5 px wide, 14 px and 17 px as before. The title box is the
+		   size container and the text inside it (.craft-title-in) takes the size: a container on the figure itself
+		   would break the shared rows (subgrid) that keep the labels of a row on the same line. */
+		.craft-title { container-type: inline-size; }
+		.craft-title-in { display: block; font-size: min(14px, 100cqw * 14 / 121.5); line-height: min(17px, 100cqw * 17 / 121.5); }
 		.craft-cap { margin-top: 1rem; } /* thumbnail to title: 16 px, as before (mt-4) */
 		.craft-label { display: block; }
 		@supports (grid-template-rows: subgrid) {
