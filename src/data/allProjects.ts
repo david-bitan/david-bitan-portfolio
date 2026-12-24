@@ -985,11 +985,12 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		orientation: 'landscape',
 	},
 	// V34, points 4 and 5: new game "O-Box 404", 3rd card of the Game UI section (GAMES, caseLines.ts) and its page
-	// /games/o-box-404, on the model of Pirate Stash Isles. Texts of v34.md, word for word ("[XX]" as written: CL2 gives
-	// the numbers in an ajout). V34 ajout 4, point 1: the card image, exactly as Pirate Stash Isles (source
-	// consignes-CL1\o-box-404-vignette-descendue-1600.png, validated by David on 16/12, not retouched): the JPEG
-	// 1 600 x 1 200 (quality 92) is the share image (og:image, JSON-LD), the WebP 1 200 x 900 (quality 85) the card.
-	// Still no imageDeviceOverrides and an empty gallery (ajout 2, points 2.1 and 2.2): the page keeps its grey blocks.
+	// /games/o-box-404, on the model of Pirate Stash Isles. Texts of v34.md, word for word. V34 ajout 4, point 1: the
+	// card image, exactly as Pirate Stash Isles (source consignes-CL1\o-box-404-vignette-descendue-1600.png, validated
+	// by David on 16/12, not retouched): the JPEG 1 600 x 1 200 (quality 92) is the share image (og:image, JSON-LD), the
+	// WebP 1 200 x 900 (quality 85) the card. V34 ajout 5: the page has its real content: the numbers (81 screens;
+	// 53 = 14 robots + 39 Garage parts), the 81 screens (gallery, imageDeviceOverrides); its video, decor, 2 large
+	// images and credits are in data/oBox404.ts.
 	{
 		slug: 'o-box-404',
 		title: `O-Box 404`,
@@ -1001,11 +1002,11 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		eyebrow: 'Hybrid-casual · Runner', // V34, point 1.3.3
 		thumbnail: '/o-box-404/o-box-404-card.jpg', // V34 ajout 4, 1.3.2 (was '/og-image.png', and noCardImage: true)
 		cardThumb: '/o-box-404/o-box-404-card.webp', // V34 ajout 4, 1.3.3
-		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined [XX] mobile screens, [XX] robots and parts, the design system foundation behind them, and a gameplay video.`,
+		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined 81 mobile screens, 53 robots and parts, the design system foundation behind them, and a gameplay video.`,
 		scope: [
-			`[XX] mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`81 mobile screens at 1170 × 2532 (iPhone, @3x)`,
 			`Gameplay video`,
-			`[XX] robots and drone parts in 3D, in three rarity tiers`,
+			`53 robots and drone parts in 3D, in three rarity tiers`,
 			`Design System Foundation: buttons, type, colors, components`,
 		],
 		sections: [
@@ -1027,16 +1028,100 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			},
 			{
 				heading: 'What I shipped',
-				body: `[XX] screens covering the main loop and its side flows: loading, home, run, ring choice, level complete and failed, parcel opening, urgent delivery, garage with robots and parts, upgrades, neighborhood building, parcel collection, shop, starter pack, daily rewards, missions, settings and privacy.
+				body: `81 screens covering the main loop and its side flows: loading, home, run, ring choice, level complete and failed, parcel opening, urgent delivery, garage with robots and parts, upgrades, neighborhood building, parcel collection, shop, starter pack, daily rewards, missions, settings and privacy.
 
-[XX] robots and drone parts rendered in 3D, a Design System Foundation page and a gameplay video.`,
+53 robots and drone parts rendered in 3D, a Design System Foundation page and a gameplay video.`,
 			},
 			{
 				heading: 'How I used AI',
 				body: `Claude built the city, the robot and the drone in three.js and rendered each image from code. I set the rules for every render: squircle shapes, even in 3D, one soft shadow under each object and the same clarity correction on every image. Claude laid out the screens in Figma and built the video following my rules. I made every decision and gave the final approval.`,
 			},
 		],
-		gallery: [], // ajout 2, point 2.2: the field must exist (the page reads its length)
+		// V34 ajout 5, points 6.3.6 and 7.3: the 81 phone screens -> the Mobile zone, in the order of the consigne (65b after 65)
+		imageDeviceOverrides: { 'o-box-404-screen-': 'mobile' },
+		gallery: [
+			'/o-box-404/o-box-404-screen-00-splash.webp',
+			'/o-box-404/o-box-404-screen-01-privacy.webp',
+			'/o-box-404/o-box-404-screen-02-home.webp',
+			'/o-box-404/o-box-404-screen-03-daily-rewards.webp',
+			'/o-box-404/o-box-404-screen-04-missions.webp',
+			'/o-box-404/o-box-404-screen-05-urgent-delivery.webp',
+			'/o-box-404/o-box-404-screen-06-tutorial.webp',
+			'/o-box-404/o-box-404-screen-07-drone-run.webp',
+			'/o-box-404/o-box-404-screen-08-ring-choice.webp',
+			'/o-box-404/o-box-404-screen-09-magnet-active.webp',
+			'/o-box-404/o-box-404-screen-10-star-ring.webp',
+			'/o-box-404/o-box-404-screen-11-power-up-choice.webp',
+			'/o-box-404/o-box-404-screen-12-pause.webp',
+			'/o-box-404/o-box-404-screen-13-rooftop-drop.webp',
+			'/o-box-404/o-box-404-screen-14-robot-run-coins.webp',
+			'/o-box-404/o-box-404-screen-15-robot-run-pearl.webp',
+			'/o-box-404/o-box-404-screen-16-ramp-jump.webp',
+			'/o-box-404/o-box-404-screen-17-robot-run-onyx.webp',
+			'/o-box-404/o-box-404-screen-18-fly-gate.webp',
+			'/o-box-404/o-box-404-screen-19-special-finish.webp',
+			'/o-box-404/o-box-404-screen-20-level-complete.webp',
+			'/o-box-404/o-box-404-screen-21-level-failed.webp',
+			'/o-box-404/o-box-404-screen-22-bonus-video-offer.webp',
+			'/o-box-404/o-box-404-screen-23-parcel-closed.webp',
+			'/o-box-404/o-box-404-screen-24-parcel-opening.webp',
+			'/o-box-404/o-box-404-screen-25-parcel-rewards.webp',
+			'/o-box-404/o-box-404-screen-26-new-parcel.webp',
+			'/o-box-404/o-box-404-screen-27-parcel-collection.webp',
+			'/o-box-404/o-box-404-screen-28-upgrades.webp',
+			'/o-box-404/o-box-404-screen-29-magnet-details.webp',
+			'/o-box-404/o-box-404-screen-30-upgrade-done.webp',
+			'/o-box-404/o-box-404-screen-31-my-town.webp',
+			'/o-box-404/o-box-404-screen-32-new-building.webp',
+			'/o-box-404/o-box-404-screen-33-rate-the-game.webp',
+			'/o-box-404/o-box-404-screen-34-garage-robots-rare.webp',
+			'/o-box-404/o-box-404-screen-35-garage-robots-legendary.webp',
+			'/o-box-404/o-box-404-screen-36-garage-robots-mythic.webp',
+			'/o-box-404/o-box-404-screen-37-garage-robot-parts.webp',
+			'/o-box-404/o-box-404-screen-38-garage-drone-parts.webp',
+			'/o-box-404/o-box-404-screen-39-skins.webp',
+			'/o-box-404/o-box-404-screen-40-new-skin.webp',
+			'/o-box-404/o-box-404-screen-41-shop.webp',
+			'/o-box-404/o-box-404-screen-42-starter-pack.webp',
+			'/o-box-404/o-box-404-screen-43-one-time-offer.webp',
+			'/o-box-404/o-box-404-screen-44-purchase-complete.webp',
+			'/o-box-404/o-box-404-screen-45-settings.webp',
+			'/o-box-404/o-box-404-screen-46-no-connection.webp',
+			'/o-box-404/o-box-404-screen-47-desert-drone.webp',
+			'/o-box-404/o-box-404-screen-48-desert-robot.webp',
+			'/o-box-404/o-box-404-screen-49-mountain-drone.webp',
+			'/o-box-404/o-box-404-screen-50-mountain-robot.webp',
+			'/o-box-404/o-box-404-screen-51-ice-drone.webp',
+			'/o-box-404/o-box-404-screen-52-ice-robot.webp',
+			'/o-box-404/o-box-404-screen-53-volcano-drone.webp',
+			'/o-box-404/o-box-404-screen-54-volcano-robot.webp',
+			'/o-box-404/o-box-404-screen-55-city-mines.webp',
+			'/o-box-404/o-box-404-screen-56-parcel-thief.webp',
+			'/o-box-404/o-box-404-screen-57-city-bombs.webp',
+			'/o-box-404/o-box-404-screen-58-open-parcel.webp',
+			'/o-box-404/o-box-404-screen-59-garage-onyx.webp',
+			'/o-box-404/o-box-404-screen-60-garage-blizzard.webp',
+			'/o-box-404/o-box-404-screen-61-garage-inferno-robot.webp',
+			'/o-box-404/o-box-404-screen-62-garage-inferno-drone.webp',
+			'/o-box-404/o-box-404-screen-63-garage-pearl-robot.webp',
+			'/o-box-404/o-box-404-screen-64-garage-pearl-drone.webp',
+			'/o-box-404/o-box-404-screen-65-mega-box-offer.webp',
+			'/o-box-404/o-box-404-screen-65b-mega-box-odds.webp',
+			'/o-box-404/o-box-404-screen-66-mega-box-growing.webp',
+			'/o-box-404/o-box-404-screen-67-mega-box-open.webp',
+			'/o-box-404/o-box-404-screen-68-robot-ears.webp',
+			'/o-box-404/o-box-404-screen-69-robot-eyes.webp',
+			'/o-box-404/o-box-404-screen-70-robot-chest.webp',
+			'/o-box-404/o-box-404-screen-71-robot-arms.webp',
+			'/o-box-404/o-box-404-screen-72-robot-wheel.webp',
+			'/o-box-404/o-box-404-screen-73-robot-paint.webp',
+			'/o-box-404/o-box-404-screen-74-drone-ears.webp',
+			'/o-box-404/o-box-404-screen-75-drone-eyes.webp',
+			'/o-box-404/o-box-404-screen-76-drone-chest.webp',
+			'/o-box-404/o-box-404-screen-77-drone-arms.webp',
+			'/o-box-404/o-box-404-screen-78-drone-wheel.webp',
+			'/o-box-404/o-box-404-screen-79-drone-paint.webp',
+		],
 		tags: ['Game UI', 'Mobile', 'Design System', 'AI'],
 		featured: false,
 		orientation: 'landscape',

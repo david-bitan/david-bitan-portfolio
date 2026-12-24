@@ -57,7 +57,7 @@ const listId = `${id}-credits`;
 								<span class="gc-tag">{c.tag.short && c.tag.text.startsWith(c.tag.short) ? (<>{c.tag.short}<span class="gc-tag-more">{'\u00a0' + c.tag.text.slice(c.tag.short.length).trimStart()}</span></>) : c.tag.text}</span>
 							)}
 						</span>
-						{c.text && <span class="gc-l2">{c.text}</span>}
+						{c.text && <span class:list={['gc-l2', { 'gc-wrap': c.wrap }]}>{c.text}</span>}
 						<span class="gc-l3"><a href={c.link.href} target="_blank" rel="noopener" class="gc-link text-accent-text">{c.link.text.includes(' ') ? c.link.text.slice(0, c.link.text.lastIndexOf(' ') + 1) : ''}<span class="gc-nw">{c.link.text.slice(c.link.text.lastIndexOf(' ') + 1)}<span class="ext-arr" aria-hidden="true">↗</span></span></a></span>
 					</li>
 				))}
@@ -161,6 +161,8 @@ const listId = `${id}-credits`;
 	.gc-nw { white-space: nowrap; }
 	/* V31 ajout 1, 3.5: from 768 px the 3 lines never wrap */
 	@media (min-width: 768px) { .gc-l1, .gc-l2, .gc-l3 { white-space: nowrap; } }
+	/* V34 ajout 5, 9.4: except a text marked "wrap" (the music of O-Box 404, too long for one line of a card) */
+	.gc-l2.gc-wrap { white-space: normal; }
 	/* V31 ajout 1, 4.2: 390 to 767 px, the tag stays next to the title */
 	@media (min-width: 390px) and (max-width: 767.98px) {
 		.gc-item { padding: 14px 10px; }

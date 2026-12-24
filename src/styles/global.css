@@ -270,11 +270,6 @@ select:not(:disabled) {
 [data-theme='dark'] .game-box { background: #1a2033; }
 .game-box li { font-size: 14px; line-height: 1.45; }
 .game-cs { margin-top: 24px; }
-/* V34, point 5.4.3 (+ ajout 2, point 6.3; ajout 3 v2, point 1): the empty grey blocks of the O-Box 404 page, no text:
-   the grey of the Scope box (.game-box, same values: there is no variable), 16 px corners in squircle (class
-   radius-box with it), no outline. */
-.game-soon { border-radius: var(--radius-box); background: #dfe3ea; }
-[data-theme='dark'] .game-soon { background: #1a2033; }
 @media (min-width: 1024px) {
   /* V26 ajout 10, S328 c 8 (replaces the 2 rows of S325): the box and the pieces of the Case study are laid
      directly on the header grid (.game-more and the Case study block "display: contents"):
