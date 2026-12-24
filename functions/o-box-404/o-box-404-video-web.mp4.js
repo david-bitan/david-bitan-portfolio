@@ -1,13 +1,15 @@
-// V34 ajout 5: the O-Box 404 video. Cloudflare Pages limits each file to 25 MiB, so the sharp video
-// is stored in 2 pieces (o-box-404-video-hd-1.bin, then -2.bin). This route joins them: the browser sees
-// ONE file, o-box-404-video-web.mp4, and can ask for any part of it (needed to seek, and by the iPhone).
+// V34 ajout 7: the O-Box 404 video. Cloudflare Pages limits each file to 25 MiB, so the sharp video
+// is stored in 24 small pieces (o-box-404-video-hd-01.bin ... -24.bin, 2 MiB each). This route joins them:
+// the browser sees ONE file, o-box-404-video-web.mp4, and can ask for any part of it (needed to seek, and by the iPhone).
+// Small pieces matter: to start in the middle of a piece, its beginning has to be read and thrown away, and the
+// free plan limits the computing time of a request. With 2 MiB pieces there is almost nothing to throw away.
 // If a piece is missing, or in local dev, the lighter o-box-404-video-web.mp4 is served instead.
-const PIECES = [
-	{ path: '/o-box-404/o-box-404-video-hd-1.bin', size: 24367764 },
-	{ path: '/o-box-404/o-box-404-video-hd-2.bin', size: 24367763 },
-];
-const SIZE = PIECES[0].size + PIECES[1].size; // 48735527
+const SIZE = 48735527; // the whole video
+const PIECE = 2097152; // every piece, except the last one (shorter)
+const CHUNK = 262144; // read this much at a time: by default the stream comes in small blocks, and each block costs computing time
+const COUNT = Math.ceil(SIZE / PIECE); // 24
 const ETAG = '"obx-hd-v17"'; // change it each time the video changes
+const path = (i) => `/o-box-404/o-box-404-video-hd-${String(i + 1).padStart(2, '0')}.bin`;
 
 export async function onRequest({ request, env, waitUntil }) {
 	if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
@@ -27,44 +29,42 @@ export async function onRequest({ request, env, waitUntil }) {
 	headers.set('content-length', String(end - start + 1));
 	if (request.method === 'HEAD') return new Response(null, { status, headers });
 
-	// only the piece(s) that hold the bytes asked for
-	const jobs = [];
-	let offset = 0;
-	for (const p of PIECES) {
-		const a = Math.max(start, offset) - offset, b = Math.min(end, offset + p.size - 1) - offset;
-		if (a <= b) jobs.push({ p, a, b });
-		offset += p.size;
-	}
-	const files = await Promise.all(jobs.map(({ p }) => env.ASSETS.fetch(new Request(new URL(p.path, request.url)))));
-	if (files.some((f) => f.status !== 200 || !f.body || (f.headers.get('content-type') || '').includes('text/html'))) {
-		files.forEach((f) => f.body?.cancel());
+	const load = (i) => env.ASSETS.fetch(new Request(new URL(path(i), request.url)));
+	const first = Math.floor(start / PIECE), last = Math.floor(end / PIECE);
+	const file = await load(first);
+	if (!isPiece(file)) {
+		file.body?.cancel();
 		return env.ASSETS.fetch(request); // a piece is missing: the lighter video
 	}
 	const { readable, writable } = new FixedLengthStream(end - start + 1);
-	waitUntil(join(files, jobs, writable).catch(() => {})); // the visitor closed the page or moved in the video
+	waitUntil(join({ load, file, first, last, start, end, writable }).catch((e) => writable.abort(e).catch(() => {}))); // the visitor closed the page or moved in the video
 	return new Response(readable, { status, headers });
 }
 
-async function join(files, jobs, writable) {
-	for (let i = 0; i < files.length; i++) {
-		const { p, a, b } = jobs[i];
-		if (b === p.size - 1) { // up to the end of the piece: skip the start, then copy the rest without reading it
-			let rest = files[i].body;
+const isPiece = (f) => f.status === 200 && f.body && !(f.headers.get('content-type') || '').includes('text/html');
+
+async function join({ load, file, first, last, start, end, writable }) {
+	for (let i = first; i <= last; i++) {
+		if (i > first) file = await load(i); // one piece at a time, only when it is needed
+		if (!isPiece(file)) throw new Error('missing piece');
+		const size = i === COUNT - 1 ? SIZE - i * PIECE : PIECE;
+		const a = i === first ? start - i * PIECE : 0, b = i === last ? end - i * PIECE : size - 1;
+		if (b === size - 1) { // up to the end of the piece: skip the start, then copy the rest without reading it
 			if (a > 0) {
-				const reader = rest.getReader(), writer = writable.getWriter();
+				const reader = file.body.getReader({ mode: 'byob' }), writer = writable.getWriter();
 				for (let pos = 0; pos < a;) {
-					const { done, value } = await reader.read();
+					const { done, value } = await reader.readAtLeast(Math.min(CHUNK, size - pos), new Uint8Array(CHUNK));
 					if (done) break;
 					if (pos + value.length > a) await writer.write(value.subarray(a - pos));
 					pos += value.length;
 				}
 				reader.releaseLock(); writer.releaseLock();
 			}
-			await rest.pipeTo(writable, { preventClose: true });
+			await file.body.pipeTo(writable, { preventClose: true });
 		} else { // a small part in the middle of the piece
-			const reader = files[i].body.getReader(), writer = writable.getWriter();
+			const reader = file.body.getReader({ mode: 'byob' }), writer = writable.getWriter();
 			for (let pos = 0; pos <= b;) {
-				const { done, value } = await reader.read();
+				const { done, value } = await reader.readAtLeast(Math.min(CHUNK, size - pos), new Uint8Array(CHUNK));
 				if (done) break;
 				if (pos + value.length > a) await writer.write(value.subarray(Math.max(0, a - pos), Math.min(value.length, b + 1 - pos)));
 				pos += value.length;
