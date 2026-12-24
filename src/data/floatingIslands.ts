@@ -51,7 +51,7 @@ export const FI_IMAGES = [
 // "StarNinjas (OpenGameArt)", too wide with its ↗ in a 320 px card).
 // V31 ajout 1: no more "by" / "via" in the texts, "and" -> "&"; tag.short = the shorter tag text shown from 390 to
 // 767 px only ("Pixabay licence" -> "Pixabay").
-export type GameCredit = { title: string; tag: { text: string; href?: string; short?: string }; text?: string; link: { text: string; href: string } };
+export type GameCredit = { title: string; tag: { text: string; href?: string; short?: string }; text?: string; wrap?: boolean; link: { text: string; href: string } }; // V34 ajout 5, 9.4: wrap = this text may wrap at every width (a title too long for a card)
 export const FI_CREDITS: GameCredit[] = [
 	{ title: 'Music', tag: { text: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' }, text: '“Market on the Sea” (edited)', link: { text: 'Jonathan Shaw', href: 'https://jshaw.co.uk' } },
 	{ title: 'Sound effects', tag: { text: 'CC0' }, link: { text: 'Kenney', href: 'https://kenney.nl' } },

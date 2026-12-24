@@ -7,6 +7,7 @@
  * with a warm accent eyebrow kept as the distinguishing signal.
  */
 import { aiLabProjects } from '../data/aiLabProjects';
+import EbDot from './EbDot.astro'; // V34, point 3
 ---
 
 <section
@@ -40,8 +41,8 @@ import { aiLabProjects } from '../data/aiLabProjects';
 					</div>
 					<div class="p-4">
 						<p class="text-[11px] font-semibold uppercase tracking-widest text-accent-text">
-							{/* Étape 15, S62: no « · », a 16 px space instead */}
-							{project.eyebrow.split(' · ').map((part, i) => <>{i > 0 && <span class="eb-gap"> </span>}{part}</>)}
+							{/* Étape 15, S62: no « · », a 16 px space instead. V34, point 3: the round of EbDot instead of the space */}
+							{project.eyebrow.split(' · ').map((part, i, all) => <>{i > 0 && <EbDot size="card" prev={all[i - 1]} next={part} />}{part}</>)}
 						</p>
 						<h3 class="mt-1.5 text-base font-bold tracking-tight">{project.title}</h3>
 						<p class="mt-1.5 line-clamp-2 text-sm text-muted">{project.shortDesc}</p>

@@ -21,6 +21,7 @@ import FloatingIslandsVideo from '../../components/FloatingIslandsVideo.astro'; 
 import FloatingIslandsExtras from '../../components/FloatingIslandsExtras.astro'; // V25, S283 d + S285
 import { fiScreenAlt } from '../../data/floatingIslands'; // V25, S283 c 4
 import { PSI_VIDEO, PSI_COMPOSITION, PSI_IMAGES, PSI_CREDITS, psiScreenAlt } from '../../data/pirateStashIsles'; // V29, S334 to S336; ajout 5, S350; V32, S364: no more note
+import { OBX_VIDEO, OBX_COMPOSITION, OBX_IMAGES, OBX_CREDITS, obxScreenAlt } from '../../data/oBox404'; // V34 ajout 5, point 6
 
 export function getStaticPaths() {
 	// V26 ajout 4, S300: the games are served at /games/<slug> (pages/games/[slug].astro renders this same page)
@@ -116,6 +117,8 @@ const gtRows = gtNames
 		})
 	: [];
 
+// V34, point 5: O-Box 404 (its real content since V34 ajout 5: no more empty grey blocks)
+const isObox = project.slug === 'o-box-404';
 // V15, S179: the page has a gallery (zones of images) -> "See the screens" button.
 const hasScreens = project.gallery.length > 0;
 
@@ -155,10 +158,12 @@ const visual = topLayouts[project.slug];
 // compositions of the other pages; ProjectTopVisual only brings its script there: --glyph and --f).
 // V29, S334: Pirate Stash Isles has the same top visual (its phone, its decor; the video comes with v29-ajout-1).
 const isPsi = project.slug === 'pirate-stash-isles';
-const hasVideo = project.slug === 'floating-islands' || isPsi;
+const hasVideo = project.slug === 'floating-islands' || isPsi || isObox; // V34 ajout 5, 6.3.1: O-Box 404 too
+// V34, ajout 2, point 4.2: O-Box 404 gets the same 2-column header (fi-hero, data-ptv-hero)
+const gameTop = hasVideo || isObox;
 // V29, S335: the 2 game galleries (phone screens): carousel on phones, whole screen in the viewer, alt texts from the names
-const gameScreens = project.slug === 'floating-islands' || isPsi;
-const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
+const gameScreens = project.slug === 'floating-islands' || isPsi || isObox; // V34 ajout 5, 6.3.1
+const screenAlt = isObox ? obxScreenAlt : isPsi ? psiScreenAlt : fiScreenAlt; // V34 ajout 5, 6.3.2
 ---
 
 <Layout
@@ -178,7 +183,8 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		{/* Étape 14, ajout 1: the text on the left, the composition over the
 		    right part (desktop); phones: the composition under the text. */}
 		{/* V25 ajout 4, S297 c: "fi-hero" = Floating Islands, a narrower text column (450 px) for a 750 px visual */}
-		<div class:list={['ptv-hero mt-4', { 'fi-hero': hasVideo, 'game-hero': isGame }]} data-ptv-hero={visual || hasVideo ? '' : undefined}>
+		{/* V34, ajout 2, point 4.2: gameTop = the 2 video pages and O-Box 404 */}
+		<div class:list={['ptv-hero mt-4', { 'fi-hero': gameTop, 'game-hero': isGame }]} data-ptv-hero={visual || gameTop ? '' : undefined}>
 		<div class="ptv-text">
 		<h1 class="max-w-3xl text-[1.85rem] font-extrabold tracking-tight min-[374px]:text-4xl sm:text-5xl">{project.title}</h1>
 		{introGame ? (
@@ -208,13 +214,13 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		{/* V23 (David, 02/12 16:06, point 4): no empty line when the project has no tags. */}
 		{project.tags.length > 0 && <p class="mt-4 text-sm text-muted">{project.tags.join(' · ')}</p>}
 		{/* V15, S179: "See the screens" next to "Visit live site" (alone when there is no live site) */}
-		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual || hasVideo ? 'text' : 'always'} screens={hasScreens} />}
+		{(project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place={visual || gameTop ? 'text' : 'always'} screens={hasScreens} />}
 		</div>
 
-		{(visual || hasVideo) && <ProjectTopVisual slug={project.slug} />}
-		{hasVideo && (isPsi ? <FloatingIslandsVideo video={PSI_VIDEO} composition={PSI_COMPOSITION} /> : <FloatingIslandsVideo />)}
+		{(visual || gameTop) && <ProjectTopVisual slug={project.slug} />}
+		{hasVideo && (isObox ? <FloatingIslandsVideo video={OBX_VIDEO} composition={OBX_COMPOSITION} /> : isPsi ? <FloatingIslandsVideo video={PSI_VIDEO} composition={PSI_COMPOSITION} /> : <FloatingIslandsVideo />)}
 		{/* V15, S179 (answer A to question 3): below 1024 px, "See the screens" is shown here too when there is no live site (alone, full width) */}
-		{(visual || hasVideo) && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
+		{(visual || gameTop) && (project.liveUrl || hasScreens) && <LiveSiteButton href={project.liveUrl} place="visual" screens={hasScreens} />}
 		{/* V26 ajout 8, S325: game pages, the 4 points of the Scope in a box (no "Scope" title), then the Case study.
 		    Desktop: in the left column under "See the screens"; phones and tablets: under the button below the video. */}
 		{isGame && (project.scope || project.sections) && (
@@ -810,6 +816,8 @@ const screenAlt = isPsi ? psiScreenAlt : fiScreenAlt;
 		{project.slug === 'floating-islands' && <FloatingIslandsExtras />}
 		{/* V29, S336: Pirate Stash Isles, the same 2 large images (mobile version in 2 parts), no credits yet */}
 		{isPsi && <FloatingIslandsExtras images={PSI_IMAGES} credits={PSI_CREDITS} idPrefix="psi-h" />}
+		{/* V34 ajout 5, 6.3.4: O-Box 404, the same 2 large images (mobile version in 2 parts) and its credits */}
+		{isObox && <FloatingIslandsExtras images={OBX_IMAGES} credits={OBX_CREDITS} idPrefix="obx-h" />}
 		</div>
 	</div>
 

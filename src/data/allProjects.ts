@@ -56,6 +56,12 @@ export interface FullProject {
 	tags: string[];
 	featured: boolean;
 	orientation: 'portrait' | 'landscape';
+	/** V34, point 1 (ajout 2, 2.5): genre label above the title of a Game UI card, written like the AI Lab
+	 *  eyebrows (normal case, the style sets the capitals; the parts are split on " · "). Shown only if present. */
+	eyebrow?: string;
+	/** V34, point 4.3 (ajout 2, point 3): the card keeps its 4:3 picture area but shows no image (no <img>, no
+	 *  loading effect): an empty area in the card colour. The image comes later in an ajout. */
+	noCardImage?: boolean;
 }
 
 // Sourced from ../portfolio-cms-v2.xlsx (Projects sheet). full_desc entries
@@ -794,7 +800,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI', 'UI/UX'],
-		shortDesc: `A spin-and-build game. I led its UI, UX and AI build.`, // V29 ajout 4, S345: short text validated by David on 08/12
+		shortDesc: `A sky village to build. I led its UI, UX and AI build.`, // V34, point 2.1 (was V29 ajout 4, S345: "A spin-and-build game. …")
+		eyebrow: 'Casual · Spin-and-build', // V34, point 1.3.1
 		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
 		scope: [
@@ -813,7 +820,8 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 			},
 			{
 				heading: 'Role',
-				body: `Game concept, UX, UI design and art direction. I defined the core loop, the screen flow and the design rules, and reviewed every element. Claude executed my instructions; I made the fine adjustments myself in Figma, where a hand edit is faster than a prompt.`,
+				// V34, point 6.1: "design system" added to the first sentence, one sentence added at the end
+				body: `Game concept, UX, UI design, design system and art direction. I defined the core loop, the screen flow and the design rules, and reviewed every element. Claude executed my instructions; I made the fine adjustments myself in Figma, where a hand edit is faster than a prompt. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
 			},
 			{
 				heading: 'Approach',
@@ -836,10 +844,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 				heading: 'How I used AI',
 				body: `I can illustrate this kind of art by hand, but AI image generation renders fine detail (textures, materials, reflections) much faster, so I kept my time for the design decisions. I generated the illustrations inside Figma, then cleaned up, color-corrected and assembled every image. Claude helped me build the layouts and the video, following my rules. Every decision and final approval was mine.`,
 			},
-			{
-				heading: 'What I took from it',
-				body: `Setting the rules up front made everything faster: I validated each new screen and asset against them instead of judging case by case.`,
-			},
+			// V34, point 6.2: the block "What I took from it" is removed (David does not want it any more). Its text was:
+			// `Setting the rules up front made everything faster: I validated each new screen and asset against them instead of judging case by case.`
 		],
 		// S283 c 1: phone screens without the word "mobile" in their names -> the Mobile zone
 		imageDeviceOverrides: { 'floating-islands-screen-': 'mobile' },
@@ -882,7 +888,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		year: '2026',
 		category: 'Game UI',
 		categories: ['Game UI'],
-		shortDesc: `A pirate merge game. I led its UI, UX and AI build.`, // V28 ajout 1, S332 (David, 08/12 10:10)
+		shortDesc: `A pirate loot trader. I led its UI, UX and AI build.`, // V34, point 2.2 (was V28 ajout 1, S332: "A pirate merge game. …")
+		eyebrow: 'Casual · Merge', // V34, point 1.3.2
 		thumbnail: '/pirate-stash-isles/pirate-stash-isles-card.jpg',
 		cardThumb: '/pirate-stash-isles/pirate-stash-isles-card.webp',
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
@@ -901,7 +908,8 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 			},
 			{
 				heading: 'Role',
-				body: `Game concept, UX, UI design and art direction. I defined the mechanics, the screen flows and the design rules, and reviewed every screen. Claude laid out the screens in Figma following my instructions; I made the fine adjustments myself, including new character poses edited with Figma's AI.`,
+				// V34, point 6.1: "design system" added to the first sentence, one sentence added at the end
+				body: `Game concept, UX, UI design, design system and art direction. I defined the mechanics, the screen flows and the design rules, and reviewed every screen. Claude laid out the screens in Figma following my instructions; I made the fine adjustments myself, including new character poses edited with Figma's AI. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
 			},
 			{
 				heading: 'Approach',
@@ -923,10 +931,8 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 				heading: 'How I used AI',
 				body: `I generated the illustrations in Figma and set one finishing recipe for all of them: the same clarity correction, upscaling for any image that looked soft at full size, and a separate shadow under each 3D object. When a validated character needed a new pose, I edited the existing image with a prompt instead of generating a new one, to keep the same face and outfit. Claude laid out the screens and built the video following my rules. I made every decision and gave the final approval.`,
 			},
-			{
-				heading: 'What I took from it',
-				body: `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`,
-			},
+			// V34, point 6.2: the block "What I took from it" is removed (David does not want it any more). Its text was:
+			// `Clicking through each flow as a player showed me what was missing. A button with nowhere to go meant a screen to design, and settings, help and contact grew from one popup into six screens.`
 		],
 		// V29, S335: the phone screens -> the Mobile zone, in the order of the consigne (08a before 08).
 		// V29 ajout 1, S340: 40 screens, 22f-contact-topics removed (its files are in hors-ligne\old-v29\).
@@ -977,5 +983,147 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		tags: ['Game UI', 'Mobile', 'Design System', 'AI'], // V29, S333 (as Floating Islands)
 		featured: false,
 		orientation: 'landscape',
+	},
+	// V34, points 4 and 5: new game "O-Box 404", 3rd card of the Game UI section (GAMES, caseLines.ts) and its page
+	// /games/o-box-404, on the model of Pirate Stash Isles. Texts of v34.md, word for word. V34 ajout 4, point 1: the
+	// card image, exactly as Pirate Stash Isles (source consignes-CL1\o-box-404-vignette-descendue-1600.png, validated
+	// by David on 16/12, not retouched): the JPEG 1 600 x 1 200 (quality 92) is the share image (og:image, JSON-LD), the
+	// WebP 1 200 x 900 (quality 85) the card. V34 ajout 5: the page has its real content: the numbers (80 screens;
+	// 53 = 14 robots + 39 Garage parts), the 80 screens (gallery, imageDeviceOverrides); its video, decor, 2 large
+	// images and credits are in data/oBox404.ts.
+	{
+		slug: 'o-box-404',
+		title: `O-Box 404`,
+		client: `Personal project`,
+		year: '2026',
+		category: 'Game UI',
+		categories: ['Game UI'],
+		shortDesc: `A robot drone courier. I led its UI, UX and AI build.`,
+		eyebrow: 'Hybrid-casual · Runner', // V34, point 1.3.3
+		thumbnail: '/o-box-404/o-box-404-card.jpg', // V34 ajout 4, 1.3.2 (was '/og-image.png', and noCardImage: true)
+		cardThumb: '/o-box-404/o-box-404-card.webp', // V34 ajout 4, 1.3.3
+		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined 80 mobile screens, 53 robots and parts, the design system foundation behind them, and a gameplay video.`,
+		scope: [
+			`80 mobile screens at 1170 × 2532 (iPhone, @3x)`,
+			`Gameplay video`,
+			`53 robots and drone parts in 3D, in three rarity tiers`,
+			`Design System Foundation: buttons, type, colors, components`,
+		],
+		sections: [
+			{
+				heading: 'Context',
+				body: `After a spin-and-build game and a merge game, I wanted a third genre with a faster pace. I chose a hybrid-casual runner and wrote the brief myself: a core you understand in one second, upgrades between runs, and a delivery company that grows around the player.`,
+			},
+			{
+				heading: 'Role',
+				body: `Game concept, UX, UI design, design system and art direction. I defined the mechanics, the screen flows, the robot and the design rules, and reviewed every screen. Claude built the city, the robot and its drone in 3D and laid out the screens in Figma following my instructions; I made the fine adjustments myself. The design system on this page is an extract: in Figma, it holds the components the screens are built from, organized and reused across all of them.`,
+			},
+			{
+				heading: 'Approach',
+				body: `As on any real product, I started with a competitive analysis of the leading hybrid-casual runners: what works, what frustrates players and what I could do better. Then I set my own rules. The road stays clear, so you spot parcels and obstacles in a second, and the detail goes on the rooftops, which you see the most from above. The orange robot is the only bright object on screen. Yellow buttons start a run, green buttons confirm or buy. Popups in the same flow keep the same size and position.`,
+			},
+			{
+				heading: 'Key challenge',
+				body: `Keeping the menus readable on a blue background. Blue panels disappeared on the blue screen, so I moved every window to a white panel and kept a pale blue area inside for the content. In the Garage, each rarity got its own color, azure for Rare, gold for Legendary and red for Mythic, and the selected card gets a thin navy border.`,
+			},
+			{
+				heading: 'What I shipped',
+				body: `80 screens covering the main loop and its side flows: loading, home, run, ring choice, level complete and failed, parcel opening, urgent delivery, garage with robots and parts, upgrades, neighborhood building, parcel collection, shop, starter pack, daily rewards, missions, settings and privacy.
+
+53 robots and drone parts rendered in 3D, a Design System Foundation page and a gameplay video.`,
+			},
+			{
+				heading: 'How I used AI',
+				body: `Claude built the city, the robot and the drone in three.js and rendered each image from code. I set the rules for every render: squircle shapes, even in 3D, one soft shadow under each object and the same clarity correction on every image. Claude laid out the screens in Figma and built the video following my rules. I made every decision and gave the final approval.`,
+			},
+		],
+		// V34 ajout 8, point 4: the 80 phone screens -> the Mobile zone, 20 full rows of 4 on desktop, in the order validated by David (the file numbers do not follow each other: on purpose)
+		imageDeviceOverrides: { 'o-box-404-screen-': 'mobile' },
+		gallery: [
+			'/o-box-404/o-box-404-screen-00-splash.webp',
+			'/o-box-404/o-box-404-screen-01-privacy.webp',
+			'/o-box-404/o-box-404-screen-02-home.webp',
+			'/o-box-404/o-box-404-screen-03-daily-rewards.webp',
+			'/o-box-404/o-box-404-screen-04-missions.webp',
+			'/o-box-404/o-box-404-screen-05-urgent-delivery.webp',
+			'/o-box-404/o-box-404-screen-06-swipe-to-steer.webp',
+			'/o-box-404/o-box-404-screen-07-hold-to-fly-up.webp',
+			'/o-box-404/o-box-404-screen-08-ring-choice.webp',
+			'/o-box-404/o-box-404-screen-09-magnet-active.webp',
+			'/o-box-404/o-box-404-screen-10-star-ring.webp',
+			'/o-box-404/o-box-404-screen-11-power-up-choice.webp',
+			'/o-box-404/o-box-404-screen-14-robot-run-coins.webp',
+			'/o-box-404/o-box-404-screen-15-robot-run-pearl.webp',
+			'/o-box-404/o-box-404-screen-17-robot-run-onyx.webp',
+			'/o-box-404/o-box-404-screen-16-ramp-jump.webp',
+			'/o-box-404/o-box-404-screen-18-fly-gate.webp',
+			'/o-box-404/o-box-404-screen-13-rooftop-drop.webp',
+			'/o-box-404/o-box-404-screen-19-special-finish.webp',
+			'/o-box-404/o-box-404-screen-20-level-complete.webp',
+			'/o-box-404/o-box-404-screen-55-city-mines.webp',
+			'/o-box-404/o-box-404-screen-56-parcel-thief.webp',
+			'/o-box-404/o-box-404-screen-57-city-bombs.webp',
+			'/o-box-404/o-box-404-screen-58-open-parcel.webp',
+			'/o-box-404/o-box-404-screen-47-desert-drone.webp',
+			'/o-box-404/o-box-404-screen-48-desert-robot.webp',
+			'/o-box-404/o-box-404-screen-49-mountain-drone.webp',
+			'/o-box-404/o-box-404-screen-50-mountain-robot.webp',
+			'/o-box-404/o-box-404-screen-51-ice-drone.webp',
+			'/o-box-404/o-box-404-screen-52-ice-robot.webp',
+			'/o-box-404/o-box-404-screen-53-volcano-drone.webp',
+			'/o-box-404/o-box-404-screen-54-volcano-robot.webp',
+			'/o-box-404/o-box-404-screen-21-level-failed.webp',
+			'/o-box-404/o-box-404-screen-22-bonus-video-offer.webp',
+			'/o-box-404/o-box-404-screen-23-parcel-closed.webp',
+			'/o-box-404/o-box-404-screen-24-parcel-opening.webp',
+			'/o-box-404/o-box-404-screen-25-parcel-rewards.webp',
+			'/o-box-404/o-box-404-screen-26-new-parcel.webp',
+			'/o-box-404/o-box-404-screen-27-parcel-collection.webp',
+			'/o-box-404/o-box-404-screen-28-upgrades.webp',
+			'/o-box-404/o-box-404-screen-29-magnet-details.webp',
+			'/o-box-404/o-box-404-screen-30-upgrade-done.webp',
+			'/o-box-404/o-box-404-screen-31-my-town.webp',
+			'/o-box-404/o-box-404-screen-32-new-building.webp',
+			'/o-box-404/o-box-404-screen-34-garage-robots-rare.webp',
+			'/o-box-404/o-box-404-screen-35-garage-robots-legendary.webp',
+			'/o-box-404/o-box-404-screen-59-garage-onyx.webp',
+			'/o-box-404/o-box-404-screen-36-garage-robots-mythic.webp',
+			'/o-box-404/o-box-404-screen-60-garage-blizzard.webp',
+			'/o-box-404/o-box-404-screen-40-new-skin.webp',
+			'/o-box-404/o-box-404-screen-37-garage-robot-parts.webp',
+			'/o-box-404/o-box-404-screen-38-garage-drone-parts.webp',
+			'/o-box-404/o-box-404-screen-61-garage-inferno-robot.webp',
+			'/o-box-404/o-box-404-screen-62-garage-inferno-drone.webp',
+			'/o-box-404/o-box-404-screen-63-garage-pearl-robot.webp',
+			'/o-box-404/o-box-404-screen-64-garage-pearl-drone.webp',
+			'/o-box-404/o-box-404-screen-68-robot-ears.webp',
+			'/o-box-404/o-box-404-screen-74-drone-ears.webp',
+			'/o-box-404/o-box-404-screen-69-robot-eyes.webp',
+			'/o-box-404/o-box-404-screen-75-drone-eyes.webp',
+			'/o-box-404/o-box-404-screen-70-robot-chest.webp',
+			'/o-box-404/o-box-404-screen-76-drone-chest.webp',
+			'/o-box-404/o-box-404-screen-71-robot-arms.webp',
+			'/o-box-404/o-box-404-screen-77-drone-arms.webp',
+			'/o-box-404/o-box-404-screen-72-robot-wheel.webp',
+			'/o-box-404/o-box-404-screen-78-drone-wheel.webp',
+			'/o-box-404/o-box-404-screen-73-robot-paint.webp',
+			'/o-box-404/o-box-404-screen-79-drone-paint.webp',
+			'/o-box-404/o-box-404-screen-41-shop.webp',
+			'/o-box-404/o-box-404-screen-43-one-time-offer.webp',
+			'/o-box-404/o-box-404-screen-42-starter-pack.webp',
+			'/o-box-404/o-box-404-screen-44-purchase-complete.webp',
+			'/o-box-404/o-box-404-screen-65-mega-box-offer.webp',
+			'/o-box-404/o-box-404-screen-65b-mega-box-odds.webp',
+			'/o-box-404/o-box-404-screen-66-mega-box-growing.webp',
+			'/o-box-404/o-box-404-screen-67-mega-box-open.webp',
+			'/o-box-404/o-box-404-screen-12-pause.webp',
+			'/o-box-404/o-box-404-screen-33-rate-the-game.webp',
+			'/o-box-404/o-box-404-screen-45-settings.webp',
+			'/o-box-404/o-box-404-screen-46-no-connection.webp',
+		],
+		tags: ['Game UI', 'Mobile', 'Design System', 'AI'],
+		featured: false,
+		orientation: 'landscape',
+		thumbAlt: 'A small orange one-wheel robot racing along a seaside road to catch a gold coin, with a purple drone carrying parcels behind it', // V34 ajout 4, 1.3.4
 	},
 ];

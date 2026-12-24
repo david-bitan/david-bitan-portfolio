@@ -2,6 +2,7 @@
 import { cld, cldFile, LANDSCAPE } from '../lib/cloudinary';
 import type { FullProject } from '../data/allProjects';
 import { projectHref } from '../data/caseLines';
+import EbDot from './EbDot.astro'; // V34, point 3
 
 interface Props {
 	project: FullProject;
@@ -21,7 +22,12 @@ const cardCategories = (project.categories ?? [project.category]).join('|');
 	data-categories={cardCategories}
 	class="group block overflow-hidden rounded-md bg-card"
 >
-	{/* V33, S368: loading effect (global.css) */}
+	{/* V34, point 4.3 (ajout 2, point 3): a card without image (noCardImage) keeps the same 4:3 area, empty, in the
+	    card colour: no <img> (no broken-image icon) and no loading effect (it would never stop). */}
+	{project.noCardImage ? (
+		<div class="aspect-[4/3] overflow-hidden"></div>
+	) : (
+	/* V33, S368: loading effect (global.css) */
 	<div class="img-skeleton img-skeleton-box aspect-[4/3] overflow-hidden">
 		<img
 			src={project.cardThumb ? cldFile(project.cardThumb) : cld(project.thumbnail, LANDSCAPE)}
@@ -33,8 +39,18 @@ const cardCategories = (project.categories ?? [project.category]).join('|');
 			class="thumb-hover-zoom h-full w-full object-cover object-top"
 		/>
 	</div>
-	<div class="p-4">
-		<h3 class="text-base font-bold tracking-tight">{project.title}</h3>
+	)}
+	{/* V34 ajout 3 v2, point 2.1: eb-cq = the card text is a size container (global.css: the label goes down to 10.5 px
+	    when the card is too narrow for it on one line, the same on the 4 cards of the row, which are the same width) */}
+	<div class:list={['p-4', { 'eb-cq': !!project.eyebrow }]}>
+		{/* V34, point 1: the genre label above the title (only when the project has one: the Game UI cards), the style
+		    of the AI Lab Work cards (AILabSection.astro), the 2 parts split by the round of EbDot (point 3) */}
+		{project.eyebrow && (
+			<p class="eb-label text-[11px] font-semibold uppercase tracking-widest text-accent-text">
+				{project.eyebrow.split(' · ').map((part, i, all) => <>{i > 0 && <EbDot size="card" prev={all[i - 1]} next={part} small />}{part}</>)}
+			</p>
+		)}
+		<h3 class:list={['text-base font-bold tracking-tight', { 'mt-1.5': !!project.eyebrow }]}>{project.title}</h3>
 		<p class="mt-1.5 line-clamp-2 text-sm text-muted">{project.shortDesc}</p>
 	</div>
 </a>

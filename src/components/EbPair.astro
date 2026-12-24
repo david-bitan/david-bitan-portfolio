@@ -1,0 +1,16 @@
+---
+// V34 ajout 3 v2, point 2.2 (method 2, answer of David to question 3): a label in 2 parts whose line may break at the
+// round (About, Craft, « AI UX · … » of the AI Lab pages: the text would have to shrink too much for method 1).
+// When the 2 parts fit on one line: « part 1 · part 2 », exactly as EbDot. When they do not: the round disappears and
+// part 2 starts on the next line, at the left edge, its normal size. Done in CSS only (no script, so no flash at
+// load): the 2 parts are 2 items of a wrapping flex row, shifted left by the width of the round and its 2 spaces
+// (--ebp-s); part 2 begins with the round (text-indent), so when part 2 goes to the next line the round falls left
+// of the label, where it is cut off (clip-path). styles/global.css, classes .ebp*.
+import EbDot from './EbDot.astro';
+import { ebMargins, type EbSize } from '../data/ebBearings';
+interface Props { size: EbSize; a: string; b: string; bClass?: string }
+const { size, a, b, bClass } = Astro.props;
+const m = ebMargins(size, a, b);
+const s = +(m.ml + m.d + m.mr).toFixed(3);
+---
+<span class="ebp"><span class="ebp-in" style={`--ebp-s:${s}px`}><span class="ebp-a">{a}</span><span class:list={['ebp-b', bClass]}><EbDot size={size} prev={a} next={b} />{b}</span></span></span>
