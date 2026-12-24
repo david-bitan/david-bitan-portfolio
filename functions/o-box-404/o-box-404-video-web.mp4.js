@@ -4,11 +4,11 @@
 // Small pieces matter: to start in the middle of a piece, its beginning has to be read and thrown away, and the
 // free plan limits the computing time of a request. With 2 MiB pieces there is almost nothing to throw away.
 // If a piece is missing, or in local dev, the lighter o-box-404-video-web.mp4 is served instead.
-const SIZE = 48735527; // the whole video
+const SIZE = 48722972; // the whole video
 const PIECE = 2097152; // every piece, except the last one (shorter)
 const CHUNK = 262144; // read this much at a time: by default the stream comes in small blocks, and each block costs computing time
 const COUNT = Math.ceil(SIZE / PIECE); // 24
-const ETAG = '"obx-hd-v17"'; // change it each time the video changes
+const ETAG = '"obx-hd-v18"'; // change it each time the video changes
 const path = (i) => `/o-box-404/o-box-404-video-hd-${String(i + 1).padStart(2, '0')}.bin`;
 
 export async function onRequest({ request, env, waitUntil }) {
