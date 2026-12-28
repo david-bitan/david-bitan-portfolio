@@ -37,7 +37,7 @@ export function obxScreenAlt(url: string): string {
 // 1 368 px wide, also 684 and 1 026 px). The Design System files have transparent corners (WebP with transparency).
 export const OBX_IMAGES = [
 	{ title: 'Game assets', alt: 'O-Box 404 – Game assets', file: `${D}/o-box-404-game-assets`, w: 2400, h: 8960, mobileParts: [{ file: `${D}/o-box-404-assets-bento-mobile-1`, w: 1368, h: 11787 }, { file: `${D}/o-box-404-assets-bento-mobile-2`, w: 1368, h: 12787 }] },
-	{ title: 'Design System Foundation', alt: 'O-Box 404 – Design System Foundation', file: `${D}/o-box-404-design-system-foundation`, w: 2400, h: 8499, mobileParts: [{ file: `${D}/o-box-404-design-system-foundation-mobile-1`, w: 1368, h: 14941 }, { file: `${D}/o-box-404-design-system-foundation-mobile-2`, w: 1368, h: 15692 }] },
+	{ title: 'Design System Foundation', alt: 'O-Box 404 – Design System Foundation', file: `${D}/o-box-404-design-system-foundation`, w: 2400, h: 8499, mobileParts: [{ file: `${D}/o-box-404-design-system-foundation-mobile-1`, w: 1368, h: 14861 }, { file: `${D}/o-box-404-design-system-foundation-mobile-2`, w: 1368, h: 15692 }] },
 ];
 
 // Point 9: the credits, all CC0 (tag without a link), music first (components/GameCredits.astro).

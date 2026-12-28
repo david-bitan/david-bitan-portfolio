@@ -227,8 +227,9 @@ const screenAlt = isObox ? obxScreenAlt : isPsi ? psiScreenAlt : fiScreenAlt; //
 			<div class="game-more">
 				{project.scope && (
 					<ul class="game-box" aria-label="Scope">
-						{project.scope.map((item) => (
-							<li class="flex items-start gap-3 proj-long">
+						{/* V35, point 2: "Tools: …" first, the full width of the box (2 columns on desktop) */}
+						{[...(project.tools ? [`Tools: ${project.tools}`] : []), ...project.scope].map((item, i) => (
+							<li class:list={['flex items-start gap-3 proj-long', { 'col-span-full': project.tools && i === 0 }]}>
 								<span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
 								<span>{item}</span>
 							</li>
