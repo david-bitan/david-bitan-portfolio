@@ -807,7 +807,7 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		eyebrow: 'Casual · Spin-and-build', // V34, point 1.3.1
 		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
-		tools: 'Claude, Figma, HTML, GSAP', // V35, point 2
+		tools: 'Claude Opus 5.5, Figma, HTML, GSAP', // V35, point 2
 		scope: [
 			// V26 ajout 9, S327: new order, the points of the same height side by side on desktop (2 lines, then 3)
 			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
@@ -899,7 +899,7 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
 		// V29, S333: the full game page, built like Floating Islands (texts of the consigne v29.md, word for word)
 		pageIntro: `Pirate Stash Isles is a pirate merge game I invented to show my game UI/UX work, in a new genre and a new art style after Floating Islands. Players merge loot on the board, fill customer orders, haggle over prices in a dagger-throwing mini-game, win back their gold from a pirate raid and unlock new islands. I defined 40 mobile screens, 57 game assets and the design system foundation behind them, and directed a gameplay video with sound.`,
-		tools: 'Claude, Figma', // V35, point 2
+		tools: 'Claude Opus 5.5, Figma', // V35, point 2
 		scope: [
 			`40 mobile screens at 1170 × 2532 (iPhone, @3x)`, // V29 ajout 1, S340 b (was 41)
 			`Gameplay video with sound and music`,
@@ -1008,7 +1008,7 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		thumbnail: '/o-box-404/o-box-404-card.jpg', // V34 ajout 4, 1.3.2 (was '/og-image.png', and noCardImage: true)
 		cardThumb: '/o-box-404/o-box-404-card.webp', // V34 ajout 4, 1.3.3
 		pageIntro: `O-Box 404 is a delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined 80 mobile screens, 53 robots and parts, the design system foundation behind them, and a gameplay video.`,
-		tools: 'Claude, Figma, Figma Weave, three.js', // V35, point 2
+		tools: 'Claude Opus 5.5 and 5.6, Figma, Figma Weave, three.js', // V35, point 2
 		scope: [
 			`80 mobile screens at 1170 × 2532 (iPhone, @3x)`,
 			`Gameplay video`,
