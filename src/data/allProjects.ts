@@ -33,6 +33,9 @@ export interface FullProject {
 	 * data is confidential, and nothing here may be invented (2026-11-12
 	 * brief). Shown open, above the collapsed case study. */
 	scope?: string[];
+	/** V35, point 2: the tools of a game page, shown as "Tools: …" on the first line of the grey box (game-box), above
+	 *  the lines of `scope`, full width. Only the 3 games have it. */
+	tools?: string;
 	/** Optional CTA to the live product. Rendered as a button after the
 	 * case study body. */
 	liveUrl?: string;
@@ -804,6 +807,7 @@ My work quickly took on the most visible projects. Deliverables covered game lob
 		eyebrow: 'Casual · Spin-and-build', // V34, point 1.3.1
 		// V29, S338 b: "to show my game UI work." -> "to show my game UI/UX work."
 		pageIntro: `Floating Islands is a casual spin-and-build game I invented to show my game UI/UX work. Players spin a lucky wheel to win coins, build their village on a floating island, raid friends and climb the sky map. I designed 14 mobile screens, 51 game assets and the design system foundation behind them, then animated a 30-second gameplay video with sound.`,
+		tools: 'Claude, Figma, HTML, GSAP', // V35, point 2
 		scope: [
 			// V26 ajout 9, S327: new order, the points of the same height side by side on desktop (2 lines, then 3)
 			`14 mobile screens at 1170 × 2532 (iPhone, @3x)`,
@@ -895,6 +899,7 @@ I built the 14 screens in Figma on one shared component library, so a fix in one
 		thumbAlt: 'A smiling pirate captain holding up a gold coin above an open treasure chest',
 		// V29, S333: the full game page, built like Floating Islands (texts of the consigne v29.md, word for word)
 		pageIntro: `Pirate Stash Isles is a pirate merge game I invented to show my game UI/UX work, in a new genre and a new art style after Floating Islands. Players merge loot on the board, fill customer orders, haggle over prices in a dagger-throwing mini-game, win back their gold from a pirate raid and unlock new islands. I defined 40 mobile screens, 57 game assets and the design system foundation behind them, and directed a gameplay video with sound.`,
+		tools: 'Claude, Figma', // V35, point 2
 		scope: [
 			`40 mobile screens at 1170 × 2532 (iPhone, @3x)`, // V29 ajout 1, S340 b (was 41)
 			`Gameplay video with sound and music`,
@@ -999,10 +1004,11 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		category: 'Game UI',
 		categories: ['Game UI'],
 		shortDesc: `A robot drone courier. I led its UI, UX and AI build.`,
-		eyebrow: 'Hybrid-casual · Runner', // V34, point 1.3.3
+		eyebrow: 'Mobile game · Runner', // V34, point 1.3.3; V35, point 3.1
 		thumbnail: '/o-box-404/o-box-404-card.jpg', // V34 ajout 4, 1.3.2 (was '/og-image.png', and noCardImage: true)
 		cardThumb: '/o-box-404/o-box-404-card.webp', // V34 ajout 4, 1.3.3
-		pageIntro: `O-Box 404 is a hybrid-casual delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined 80 mobile screens, 53 robots and parts, the design system foundation behind them, and a gameplay video.`,
+		pageIntro: `O-Box 404 is a delivery runner I invented to show my game UI/UX work. A small orange robot turns into a drone, catches parcels in its net, picks a ring to multiply them and drops the stack on the right rooftop. With the coins, you upgrade the robot and build your own neighborhood. I defined 80 mobile screens, 53 robots and parts, the design system foundation behind them, and a gameplay video.`,
+		tools: 'Claude, Figma, Figma Weave, three.js', // V35, point 2
 		scope: [
 			`80 mobile screens at 1170 × 2532 (iPhone, @3x)`,
 			`Gameplay video`,
@@ -1012,7 +1018,7 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 		sections: [
 			{
 				heading: 'Context',
-				body: `After a spin-and-build game and a merge game, I wanted a third genre with a faster pace. I chose a hybrid-casual runner and wrote the brief myself: a core you understand in one second, upgrades between runs, and a delivery company that grows around the player.`,
+				body: `After a spin-and-build game and a merge game, I wanted a third genre with a faster pace. I chose a runner and wrote the brief myself: a core you understand in one second, upgrades between runs, and a delivery company that grows around the player.`,
 			},
 			{
 				heading: 'Role',
@@ -1020,7 +1026,7 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			},
 			{
 				heading: 'Approach',
-				body: `As on any real product, I started with a competitive analysis of the leading hybrid-casual runners: what works, what frustrates players and what I could do better. Then I set my own rules. The road stays clear, so you spot parcels and obstacles in a second, and the detail goes on the rooftops, which you see the most from above. The orange robot is the only bright object on screen. Yellow buttons start a run, green buttons confirm or buy. Popups in the same flow keep the same size and position.`,
+				body: `As on any real product, I started with a competitive analysis of the leading mobile runners: what works, what frustrates players and what I could do better. Then I set my own rules. The road stays clear, so you spot parcels and obstacles in a second, and the detail goes on the rooftops, which you see the most from above. The orange robot is the only bright object on screen. Yellow buttons start a run, green buttons confirm or buy. Popups in the same flow keep the same size and position.`,
 			},
 			{
 				heading: 'Key challenge',
@@ -1034,7 +1040,7 @@ Dialogue bubbles got their own colors so they never blend into the brown interfa
 			},
 			{
 				heading: 'How I used AI',
-				body: `Claude built the city, the robot and the drone in three.js and rendered each image from code. I set the rules for every render: squircle shapes, even in 3D, one soft shadow under each object and the same clarity correction on every image. Claude laid out the screens in Figma and built the video following my rules. I made every decision and gave the final approval.`,
+				body: `Claude built the city, the robot and the drone in three.js and rendered each image from code. The one exception is the loading screen image, which I generated in Figma Weave. I set the rules for every render: squircle shapes, even in 3D, one soft shadow under each object and the same clarity correction on every image. Claude laid out the screens in Figma and built the video following my rules. I made every decision and gave the final approval.`,
 			},
 		],
 		// V34 ajout 8, point 4: the 80 phone screens -> the Mobile zone, 20 full rows of 4 on desktop, in the order validated by David (the file numbers do not follow each other: on purpose)
